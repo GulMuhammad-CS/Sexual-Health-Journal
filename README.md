@@ -1,8 +1,14 @@
-# Sample GitLab Project
+# Sexual Health Journal
 
-This sample project shows how a project in GitLab looks for demonstration purposes. It contains issues, merge requests and Markdown files in many branches,
-named and filled with lorem ipsum.
+This is a sexual health journal developing prototype for COMP2300
 
-You can look around to get an idea how to structure your project and, when done, you can safely delete this project.
+## Group 46 Members
 
-[Learn more about creating GitLab projects.](https://docs.gitlab.com/ee/gitlab-basics/create-project.html)
+- Christian Gleitzman 
+  - cg5n24@soton.ac.uk
+- Patrick Lawlor
+  - pl2g24@soton.ac.uk
+- Elliott Jelbert
+  - ej1g24@soton.ac.uk
+- Gul Muhammad
+  - gm2f23@soton.ac.uk
