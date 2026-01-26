@@ -1,5 +1,101 @@
-/* Pink or Teal Colour Theme? */
+/* Pastel Green/Teal Colour Theme */
 
-body {
+/* Global Variables for Colour Theme and General Styling */
 
+.root {
+    -fx-color-dark: #2F5233;
+    -fx-color-med: #9FD4A3;
+    -fx-color-soft: #AEDCAE;
+
+    -fx-color-bg-main: #F8FDF5;
+    -fx-color-bg-panel: #ECFADC;
+    -fx-color-accent:     #4C8C5E;
+
+    -fx-text-primary: #1E3320;
+    -fx-text-secondary: #5A7D60;
+
+    -fx-text-light: #FFFFFF;
+
+    -fx-color-success: #2A9D8F;
+    -fx-color-error: #D64045;
+
+    -fx-background-color: -fx-color-bg-main;
+    -fx-font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -font-size: 14px;
+}
+
+/* Reusable Component Styling */
+
+.label {
+    -fx-text-fill: -fx-text-primary;
+}
+
+.h1 {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-dark;
+}
+
+.h2 {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+}
+
+.button {
+    -fx-background-color: #CDEBC5;
+    -fx-text-fill: -fx-color-dark;
+    -fx-background-radius: 6px;
+    -fx-padding: 10px 20px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-border-color: #9FD4A3;
+    -fx-border-radius: 6px;
+}
+
+.button:hover {
+    -fx-background-color: #BEE3BA;
+}
+
+.button:armed {
+    -fx-background-color: #AEDCAE;
+}
+
+.button-primary {
+    -fx-background-color: -fx-color-dark;
+    -fx-text-fill: -fx-text-light;
+    -fx-border-color: transparent;
+}
+
+.button-primary:hover {
+    -fx-background-color: derive(-fx-color-dark, 10%);
+}
+
+/* --- INPUTS --- */
+.text-field, .text-area {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #9FD4A3;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 8px;
+}
+
+.text-field:focused, .text-area:focused {
+    -fx-border-color: -fx-color-accent;
+    -fx-border-width: 2px;
+    -fx-background-insets: 0;
+}
+
+.sidebar {
+    -fx-background-color: -fx-color-bg-panel;
+    -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
+}
+
+.content-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #DDF2D1;
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 2);
 }
