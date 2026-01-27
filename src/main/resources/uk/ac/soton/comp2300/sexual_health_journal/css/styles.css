@@ -42,6 +42,15 @@
     -fx-text-fill: -fx-color-accent;
 }
 
+.title-banner {
+    -fx-background-color: -fx-color-bg-panel;
+    -fx-border-color: -fx-color-med;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
+    -fx-padding: 20px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+}
+
 .button {
     -fx-background-color: #CDEBC5;
     -fx-text-fill: -fx-color-dark;
@@ -61,6 +70,13 @@
     -fx-background-color: #AEDCAE;
 }
 
+.button:disabled {
+    -fx-background-color: #E0E0E0;
+    -fx-text-fill: #A0A0A0;
+    -fx-border-color: #D0D0D0;
+    -fx-opacity: 0.8;
+}
+
 .button-primary {
     -fx-background-color: -fx-color-dark;
     -fx-text-fill: -fx-text-light;
@@ -71,7 +87,6 @@
     -fx-background-color: derive(-fx-color-dark, 10%);
 }
 
-/* --- INPUTS --- */
 .text-field, .text-area {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #9FD4A3;
@@ -98,4 +113,23 @@
     -fx-border-color: #DDF2D1;
     -fx-border-width: 2px;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 2);
+}
+
+.response-label {
+    -fx-font-weight: bold;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 8px;
+    -fx-alignment: CENTER;
+}
+.success-label {
+    -fx-text-fill: -fx-color-success;
+    -fx-background-color: derive(-fx-color-success, 90%);
+    -fx-border-color: -fx-color-success;
+}
+
+.error-label {
+    -fx-text-fill: -fx-color-error;
+    -fx-background-color: derive(-fx-color-error, 90%);
+    -fx-border-color: -fx-color-error;
 }
