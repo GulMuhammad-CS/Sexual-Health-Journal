@@ -30,7 +30,7 @@ public class App extends Application {
         primaryStage.setTitle("Sexual Health Journal");
         primaryStage.setScene(scene);
 
-        switchToLogin();
+        switchToRegistration();
         primaryStage.show();
     }
 

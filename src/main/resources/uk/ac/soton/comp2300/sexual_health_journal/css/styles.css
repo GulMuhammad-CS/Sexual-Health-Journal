@@ -51,6 +51,7 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
 }
 
+/* Button Styling */
 .button {
     -fx-background-color: #CDEBC5;
     -fx-text-fill: -fx-color-dark;
@@ -80,27 +81,40 @@
 .button-primary {
     -fx-background-color: -fx-color-dark;
     -fx-text-fill: -fx-text-light;
+    -fx-background-radius: 6px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 20px;
+    -fx-cursor: hand;
     -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 2, 0, 0, 1);
 }
 
 .button-primary:hover {
-    -fx-background-color: derive(-fx-color-dark, 10%);
+    -fx-background-color: derive(-fx-color-dark, 15%);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 3);
 }
 
+.button-primary:armed {
+    -fx-background-color: derive(-fx-color-dark, -10%);
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1);
+}
+
+/* Text Input Styles */
 .text-field, .text-area {
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #9FD4A3;
+    -fx-border-color: -fx-color-med;
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-padding: 8px;
+    -fx-prompt-text-fill: -fx-text-secondary;
 }
 
 .text-field:focused, .text-area:focused {
-    -fx-border-color: -fx-color-accent;
-    -fx-border-width: 2px;
+    -fx-background-color: #FFFFFF;
     -fx-background-insets: 0;
 }
 
+/* Reused Component Styles */
 .sidebar {
     -fx-background-color: -fx-color-bg-panel;
     -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
@@ -115,6 +129,7 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 2);
 }
 
+/* Input Response Label Styles */
 .response-label {
     -fx-font-weight: bold;
     -fx-border-width: 1px;
@@ -132,4 +147,17 @@
     -fx-text-fill: -fx-color-error;
     -fx-background-color: derive(-fx-color-error, 90%);
     -fx-border-color: -fx-color-error;
+}
+
+/* Focuses for accessibility */
+.button:focused,
+.text-field:focused,
+.text-area:focused,
+.date-picker:focused,
+.check-box:focused {
+    -fx-border-color: -fx-color-accent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 6px;
+
+    -fx-effect: dropshadow(three-pass-box, rgba(76, 140, 94, 0.6), 8, 0, 0, 0);
 }

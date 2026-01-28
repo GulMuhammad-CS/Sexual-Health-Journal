@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.TextFlow?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.TermsController">
+   <children>
+      <ScrollPane prefHeight="200.0" prefWidth="200.0">
+         <content>
+            <TextFlow />
+         </content>
+      </ScrollPane>
+      <VBox prefHeight="200.0" prefWidth="100.0">
+         <children>
+            <Label styleClass="h2" text="Select and agree to our terms below:" />
+            <CheckBox fx:id="termsCheck" mnemonicParsing="false" text="Agree to our general terms" />
+            <CheckBox fx:id="processingCheck" mnemonicParsing="false" text="Opt-in to journal processing" />
+            <CheckBox fx:id="deleteCheck" mnemonicParsing="false" text="Delete journals after 90 days" />
+         </children>
+      </VBox>
+      <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+         <children>
+            <Button fx:id="acceptButton" defaultButton="true" mnemonicParsing="false" text="Accept" />
+            <Button fx:id="rejectButton" cancelButton="true" mnemonicParsing="false" text="Reject" />
+         </children>
+      </HBox>
+   </children>
+</VBox>

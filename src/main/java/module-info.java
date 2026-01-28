@@ -3,6 +3,7 @@ module uk.ac.soton.comp2300.sexual_health_journal {
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.web;
+    requires javafx.media;
 
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.bootstrapfx.core;
