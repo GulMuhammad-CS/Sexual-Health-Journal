@@ -6,4 +6,5 @@ public class LoginView extends UIView {
     public LoginView(App app) {
         super(app, "login-view.fxml");
     }
+
 }

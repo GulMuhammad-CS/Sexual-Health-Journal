@@ -26,7 +26,7 @@
 
 /* Reusable Component Styling */
 
-.label {
+.root.label {
     -fx-text-fill: -fx-text-primary;
 }
 
@@ -43,7 +43,7 @@
 }
 
 .title-banner {
-    -fx-background-color: -fx-color-bg-panel;
+    -fx-background-color: -fx-color-accent;
     -fx-border-color: -fx-color-med;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
@@ -101,7 +101,11 @@
     -fx-background-insets: 0;
 }
 
-.sidebar {
+.primary-sidebar {
+    -fx-background-color: -fx-color-accent;
+    -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
+}
+.secondary-sidebar {
     -fx-background-color: -fx-color-bg-panel;
     -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
 }
