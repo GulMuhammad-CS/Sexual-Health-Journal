@@ -33,7 +33,6 @@ public class UIView {
         String cssPath = Objects.requireNonNull(App.class.getResource("css/styles.css")).toExternalForm();
         this.root.getStylesheets().add(cssPath);
     }
-
     public Parent getRoot() {
         return root;
     }

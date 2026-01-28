@@ -8,9 +8,7 @@ import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
-import uk.ac.soton.comp2300.sexual_health_journal.view.HomeView;
-import uk.ac.soton.comp2300.sexual_health_journal.view.LoginView;
-import uk.ac.soton.comp2300.sexual_health_journal.view.RegistrationView;
+import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 
 import java.io.IOException;
 
@@ -41,7 +39,7 @@ public class App extends Application {
     public void loadBaseLayout() {
         if (baseLayout == null) {
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("view/main-layout.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("view/main-view.fxml"));
                 baseLayout = (BorderPane) loader.load();
 
                 scene.setRoot(baseLayout);
@@ -51,20 +49,46 @@ public class App extends Application {
         }
     }
 
-    public void switchToLogin() {
-        LoginView loginView = new LoginView(this);
-        scene.setRoot(loginView.getRoot());
+
+    public void switchToDetailedReading() {
+        loadBaseLayout();
+        DetailedReadingView view = new DetailedReadingView(this);
+        baseLayout.setCenter(view.getRoot());
+    }
+    public void switchDigest() {
+        loadBaseLayout();
+        DigestView view = new DigestView(this);
+        baseLayout.setCenter(view.getRoot());
     }
 
     public void switchToHome() {
         loadBaseLayout();
-
         HomeView view = new HomeView(this);
         baseLayout.setCenter(view.getRoot());
     }
-
+    public void switchToJournalInput() {
+        loadBaseLayout();
+        JournalInputView view = new JournalInputView(this);
+        baseLayout.setCenter(view.getRoot());
+    }
+    public void switchToLogin() {
+        LoginView loginView = new LoginView(this);
+        scene.setRoot(loginView.getRoot());
+    }
+    public void switchToReadingSummaryView() {
+        ReadingsSummaryView readingsSummaryView = new ReadingsSummaryView(this);
+        scene.setRoot(readingsSummaryView.getRoot());
+    }
     public void switchToRegistration() {
         RegistrationView registrationView = new RegistrationView(this);
         scene.setRoot(registrationView.getRoot());
+    }
+    public void switchToSettingsView() {
+        SettingsView view = new SettingsView(this);
+        scene.setRoot(view.getRoot());
+    }
+    public void switchToTutorialView() {
+        TutorialView view = new TutorialView(this);
+        scene.setRoot(view.getRoot());
     }
 }

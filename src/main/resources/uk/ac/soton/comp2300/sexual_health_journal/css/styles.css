@@ -26,7 +26,7 @@
 
 /* Reusable Component Styling */
 
-.label {
+.root.label {
     -fx-text-fill: -fx-text-primary;
 }
 
