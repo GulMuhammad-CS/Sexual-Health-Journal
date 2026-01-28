@@ -7,8 +7,7 @@ import java.util.Objects;
 
 public abstract class BaseController {
     protected App app;
-    private AudioClip successSound;
-    private AudioClip errorSound;
+
 
     public void setApp(App app) {
         this.app = app;
