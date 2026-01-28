@@ -3,10 +3,15 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 
 public class Database {
-    private static final String db_url="jdbc:sqlite:journal_db";
-    public static void createDatabase(){
+    private static final Logger logger=Logger.getLogger(Database.class.getName());
+    public static void createDatabase() throws SQLException{
+
         String url="jdbc:sqlite:journal_db";
         String createUserTable="CREATE TABLE IF NOT EXISTS Users (" +
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -42,9 +47,11 @@ public class Database {
             statement.execute(createUserTable);
             statement.execute(createPreferencesTable);
             statement.execute(createResourcesTable);
+            logger.info("Database initialized successfully");
         }
-        catch (Exception e){
-            e.printStackTrace();
+        catch (SQLException e){
+            logger.log(Level.SEVERE, "Database creation failed", e);
+            throw e;
         }
     }
 
