@@ -114,8 +114,11 @@
     -fx-background-insets: 0;
 }
 
-/* Reused Component Styles */
-.sidebar {
+.primary-sidebar {
+    -fx-background-color: -fx-color-accent;
+    -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
+}
+.secondary-sidebar {
     -fx-background-color: -fx-color-bg-panel;
     -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
 }

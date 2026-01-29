@@ -1,16 +1,13 @@
 package uk.ac.soton.comp2300.sexual_health_journal;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
-import uk.ac.soton.comp2300.sexual_health_journal.view.HomeView;
-import uk.ac.soton.comp2300.sexual_health_journal.view.LoginView;
-import uk.ac.soton.comp2300.sexual_health_journal.view.RegistrationView;
+import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 
 import java.io.IOException;
 
@@ -22,6 +19,7 @@ public class App extends Application {
     private User currentUser;
     private Database database;
     private JournalProcessor journalProcessor;
+
     @Override
     public void start(Stage stage) throws IOException {
         this.primaryStage = stage;
@@ -40,31 +38,68 @@ public class App extends Application {
 
     public void loadBaseLayout() {
         if (baseLayout == null) {
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("view/main-layout.fxml"));
-                baseLayout = (BorderPane) loader.load();
-
-                scene.setRoot(baseLayout);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            MainView mainView = new MainView(this);
+            baseLayout = (BorderPane) mainView.getRoot();
+            scene.setRoot(baseLayout);
         }
     }
 
+    private void clearBaseLayout() {
+        baseLayout = null;
+    }
+
     public void switchToLogin() {
+        clearBaseLayout();
         LoginView loginView = new LoginView(this);
         scene.setRoot(loginView.getRoot());
     }
 
     public void switchToHome() {
         loadBaseLayout();
-
         HomeView view = new HomeView(this);
-        baseLayout.setCenter(view.getRoot());
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
+    public void switchToDetailedReading() {
+        loadBaseLayout();
+        DetailedReadingView view = new DetailedReadingView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
+    public void switchDigest() {
+        loadBaseLayout();
+        DigestView view = new DigestView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
+    public void switchToJournalInput() {
+        loadBaseLayout();
+        JournalInputView view = new JournalInputView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
 
     public void switchToRegistration() {
+        clearBaseLayout();
         RegistrationView registrationView = new RegistrationView(this);
         scene.setRoot(registrationView.getRoot());
     }
+
+    public void switchToSettingsView() {
+        loadBaseLayout();
+        SettingsView view = new SettingsView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
+    public void switchToReadingSummaryView() {
+        loadBaseLayout();
+        ReadingsSummaryView view = new ReadingsSummaryView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
+    public void switchToTutorialView() {
+        loadBaseLayout();
+        TutorialView view = new TutorialView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }
+
 }

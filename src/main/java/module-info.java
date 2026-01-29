@@ -11,6 +11,7 @@ module uk.ac.soton.comp2300.sexual_health_journal {
 
     requires java.sql;
     requires org.xerial.sqlitejdbc;
+    requires java.desktop;
 
     opens uk.ac.soton.comp2300.sexual_health_journal to javafx.fxml;
     opens uk.ac.soton.comp2300.sexual_health_journal.controller to javafx.fxml;

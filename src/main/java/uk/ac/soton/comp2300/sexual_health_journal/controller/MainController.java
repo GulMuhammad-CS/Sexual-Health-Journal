@@ -1,0 +1,30 @@
+package uk.ac.soton.comp2300.sexual_health_journal.controller;
+
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+
+public class MainController extends BaseController {
+    @Override
+    public void attachEvents() {
+        HomeButton.setOnAction((ActionEvent event) -> {app.switchToHome();});
+        InputButton.setOnAction((ActionEvent event) -> {app.switchToJournalInput();});
+        DigestButton.setOnAction((ActionEvent event) -> {app.switchDigest();});
+        PreviousButton.setOnAction((ActionEvent event) -> {app.switchToDetailedReading();});
+        TutorialButton.setOnAction((ActionEvent event) -> {app.switchToTutorialView();});
+        SettingsButton.setOnAction((ActionEvent event) -> {app.switchToSettingsView();});
+        LogInButton.setOnAction((ActionEvent event) -> {app.switchToLogin();});
+    }
+    @FXML private Button HomeButton;
+    @FXML private Button InputButton;
+    @FXML private Button DigestButton;
+    @FXML private Button PreviousButton;
+    @FXML private Button TutorialButton;
+    @FXML private Button SettingsButton;
+    @FXML private Button LogInButton;
+
+
+
+
+}
