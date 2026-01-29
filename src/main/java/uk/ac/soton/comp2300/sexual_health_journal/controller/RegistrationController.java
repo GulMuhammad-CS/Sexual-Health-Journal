@@ -119,6 +119,7 @@ public class RegistrationController extends BaseController {
             // Format username, password, user preferences
             // e.g. userQueries.saveNewUser(username, password, prefs)
             displaySuccess(String.format("Successfully registered user: %s", username));
+            // Reset terms preferences etc.
         } catch (Exception e) {
             // Exception catches for save failure - e.g. database error or non-unique username
             displayError("Failed to register user");
