@@ -56,6 +56,21 @@ public class Database {
     public static Connection getConnection() throws SQLException{
         return DriverManager.getConnection(url);
     }
+    public static void executeUpdate(String sql, Object... args) throws SQLException{
+        try(Connection connection=getConnection();
+        java.sql.PreparedStatement statement=connection.prepareStatement(sql)){
+            for(int i=0;i<args.length;i++){
+                statement.setObject(i+1,args[i]);
+            }
+            statement.executeUpdate();
+            logger.info("Database updated successfully"+sql
+            );
+        }
+        catch (SQLException e){
+            logger.log(Level.SEVERE, "Database update failed"+sql, e);
+            throw e;
+        }
+    }
     public static void executeQuery(String query) throws SQLException{
         try (Connection connection = getConnection();
         Statement statement=connection.createStatement()){
@@ -94,8 +109,9 @@ public class Database {
 //            }
 //
 //            // test insertion query execution
-//            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES ('TestPref')";
-//            executeQuery(testQuery);
+//            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES (?)";
+//            String preference="testPref";
+//            executeUpdate(testQuery,  preference);
 //            System.out.println("PASS: executeQuery ran without error.");
 //
 //        } catch (Exception e) {
