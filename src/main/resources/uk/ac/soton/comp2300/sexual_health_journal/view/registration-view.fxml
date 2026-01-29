@@ -46,12 +46,15 @@
       </VBox>
       <VBox alignment="CENTER" prefHeight="200.0" prefWidth="245.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
          <children>
-            <Label fx:id="responseLabel" styleClass="response-label" textAlignment="CENTER" wrapText="true">
+            <Label fx:id="responseLabel" minHeight="-Infinity" styleClass="response-label" textAlignment="CENTER" wrapText="true">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
+               <VBox.margin>
+                  <Insets bottom="10.0" />
+               </VBox.margin>
             </Label>
-            <Button fx:id="termsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-underline: true;" text="Read Our Terms" VBox.vgrow="ALWAYS" />
+            <Button fx:id="termsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-underline: true;" text="Read Our Terms Before Registering" VBox.vgrow="ALWAYS" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
                <children>
                   <Button fx:id="submitButton" defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="button-primary" text="Submit" HBox.hgrow="ALWAYS" />

@@ -10,6 +10,7 @@ import java.util.Objects;
 
 public class UIView {
     private Parent root;
+    private BaseController controller;
 
     public UIView(App app, String fxmlPath) {
         try {
@@ -19,9 +20,9 @@ public class UIView {
             setStyle();
             Object controller = loader.getController();
             if (controller instanceof BaseController) {
-                BaseController baseController = (BaseController) controller;
-                baseController.setApp(app);
-                baseController.attachEvents();
+                this.controller = (BaseController) controller;
+                this.controller.setApp(app);
+                this.controller.attachEvents();
             }
 
         } catch (IOException e) {
@@ -35,5 +36,9 @@ public class UIView {
     }
     public Parent getRoot() {
         return root;
+    }
+
+    public BaseController getController() {
+        return controller;
     }
 }

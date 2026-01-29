@@ -1,9 +1,9 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
-import javafx.event.ActionEvent;
+import javafx.scene.media.AudioClip;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
 
-import javax.swing.*;
+import java.util.Objects;
 
 public abstract class BaseController {
     protected App app;
@@ -16,4 +16,20 @@ public abstract class BaseController {
 
     }
 
+    protected void playSound(String fileName) {
+        try {
+            String path = Objects.requireNonNull(App.class.getResource("audio/" + fileName)).toExternalForm();
+            new AudioClip(path).play();
+        } catch (Exception e) {
+            System.out.println("Error playing sound: " + e.getMessage());
+        }
+    }
+
+    protected void playSuccessSound() {
+        playSound("success.mp3");
+    }
+
+    protected void playErrorSound() {
+        playSound("error.mp3");
+    }
 }
