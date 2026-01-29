@@ -8,27 +8,27 @@
    <left>
         <VBox prefHeight="356.0" prefWidth="135.0" styleClass="primary-sidebar" BorderPane.alignment="CENTER">
             <children>
-                <Button mnemonicParsing="false" onAction="#toHome" prefHeight="40.0" prefWidth="105.0" text="Home">
+                <Button mnemonicParsing="false" fx:id="HomeButton" prefHeight="40.0" prefWidth="105.0" text="Home">
                     <VBox.margin>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                     </VBox.margin>
                 </Button>
-                <Button mnemonicParsing="false" onAction="#toInputPage" prefHeight="40.0" prefWidth="105.0" text="New">
+                <Button mnemonicParsing="false" fx:id="InputButton" prefHeight="40.0" prefWidth="105.0" text="New">
                     <VBox.margin>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                     </VBox.margin>
                 </Button>
-                <Button mnemonicParsing="false" onAction="#toPreviousEntries" prefHeight="40.0" prefWidth="105.0" text="Previous">
+                <Button mnemonicParsing="false" fx:id="PreviousButton" prefHeight="40.0" prefWidth="105.0" text="Previous">
                     <VBox.margin>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                     </VBox.margin>
                 </Button>
-                <Button mnemonicParsing="false" onAction="#toDigest" prefHeight="40.0" prefWidth="105.0" text="Digest">
+                <Button mnemonicParsing="false" fx:id="DigestButton" prefHeight="40.0" prefWidth="105.0" text="Digest">
                     <VBox.margin>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                     </VBox.margin>
                 </Button>
-                <Button mnemonicParsing="false" onAction="#toTutorial" prefHeight="40.0" prefWidth="105.0" text="Tutorial">
+                <Button mnemonicParsing="false" fx:id="TutorialButton" prefHeight="40.0" prefWidth="105.0" text="Tutorial">
                     <VBox.margin>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                     </VBox.margin>
@@ -45,12 +45,12 @@
                        <Region HBox.hgrow="ALWAYS" />
 
                        <!-- Buttons aligned to the right -->
-                       <Button alignment="CENTER" mnemonicParsing="false" onAction="#toLogIn" prefHeight="40.0" prefWidth="100.0" text="Log out">
+                       <Button alignment="CENTER" mnemonicParsing="false" fx:id="LogInButton" prefHeight="40.0" prefWidth="100.0" text="Log out">
                            <HBox.margin>
                                <Insets bottom="20.0" left="10.0" right="10.0" top="30.0" />
                            </HBox.margin>
                        </Button>
-                       <Button alignment="CENTER" mnemonicParsing="false" onAction="#toSettings" prefHeight="40.0" prefWidth="100.0" text="Settings">
+                       <Button alignment="CENTER" mnemonicParsing="false" fx:id="SettingsButton" prefHeight="40.0" prefWidth="100.0" text="Settings">
                            <HBox.margin>
                                <Insets bottom="20.0" left="10.0" right="10.0" top="30.0" />
                            </HBox.margin>

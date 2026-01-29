@@ -6,8 +6,8 @@
 <AnchorPane prefHeight="400.0" prefWidth="600.0" styleClass="root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.LoginController">
    <children>
       <Button layoutX="34.0" layoutY="29.0" mnemonicParsing="false" text="Login Page" />
-      <Button layoutX="79.0" layoutY="98.0" mnemonicParsing="false" onAction="#toHome" text="Go to Home" />
+      <Button layoutX="79.0" layoutY="98.0" mnemonicParsing="false" fx:id="HomeButton" text="Go to Home" />
       <VBox layoutX="-50.0" layoutY="67.0" prefHeight="62.0" prefWidth="153.0" />
-      <Button layoutX="94.0" layoutY="145.0" mnemonicParsing="false" text="Register" onAction="#toRegistration"/>
+      <Button layoutX="94.0" layoutY="145.0" mnemonicParsing="false" text="Register" fx:id="RegisterButton"/>
    </children>
 </AnchorPane>

@@ -11,7 +11,7 @@
 
     <Label fx:id="welcomeText" />
     <Button text="Home Page" textFill="#d31f1f" />
-    <Button onAction="#toPreviousEntries" text="Previous entries" />
-    <Button onAction="#toInputPage" text="Write a new one" />
+    <Button fx:id="PreviousButton" text="Previous entries" />
+    <Button fx:id="InputButton" text="Write a new one" />
 
 </VBox>
