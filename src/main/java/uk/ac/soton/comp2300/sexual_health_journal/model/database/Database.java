@@ -9,14 +9,13 @@ import java.util.logging.Logger;
 
 
 public class Database {
+    private static final String url="jdbc:sqlite:journal_db.db";
     private static final Logger logger=Logger.getLogger(Database.class.getName());
     public static void createDatabase() throws SQLException{
 
-        String url="jdbc:sqlite:journal_db";
         String createUserTable="CREATE TABLE IF NOT EXISTS Users (" +
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserName TEXT NOT NULL," +
-                "Password TEXT NOT NULL," +
                 "PreferenceID INTEGER NOT NULL," +
                 "Hash TEXT NOT NULL," +
                 "SaltHash TEXT NOT NULL," +
@@ -28,8 +27,8 @@ public class Database {
                 "JournalID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserID INTEGER NOT NULL," +
                 "Date TEXT NOT NULL," +
-                "Content TEXT NOT NULL," +
-                "Topics  TEXT NOT NULL," +
+                "Content BLOB NOT NULL," +
+                "Topics BLOB NOT NULL," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable="CREATE TABLE IF NOT EXISTS Resources(" +
                 "ResourceID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -54,6 +53,57 @@ public class Database {
             throw e;
         }
     }
+    public static Connection getConnection() throws SQLException{
+        return DriverManager.getConnection(url);
+    }
+    public static void executeQuery(String query) throws SQLException{
+        try (Connection connection = getConnection();
+        Statement statement=connection.createStatement()){
+            statement.execute(query);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
+
+//    public static void main(String[] args) {
+//        System.out.println("--- Starting Database Test ---");
+//
+//        try {
+//            // delete old db to start fresh (cleanup)
+//            java.io.File dbFile = new java.io.File("journal_db");
+//            if (dbFile.exists()) {
+//                boolean deleted = dbFile.delete();
+//                System.out.println("Old database file deleted: " + deleted);
+//            }
+//
+//            // test creation
+//            createDatabase();
+//            if (dbFile.exists()) {
+//                System.out.println("PASS: Database file created.");
+//            } else {
+//                System.err.println("FAIL: Database file missing.");
+//            }
+//
+//            // test connection
+//            try (Connection conn = getConnection()) {
+//                if (conn.isValid(2)) {
+//                    System.out.println("PASS: Connection established.");
+//                }
+//            }
+//
+//            // test insertion query execution
+//            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES ('TestPref')";
+//            executeQuery(testQuery);
+//            System.out.println("PASS: executeQuery ran without error.");
+//
+//        } catch (Exception e) {
+//            System.err.println("FAIL: Exception occurred.");
+//            e.printStackTrace();
+//        }
+//
+//        System.out.println("--- Test Finished ---");
+//    }
 }
+
