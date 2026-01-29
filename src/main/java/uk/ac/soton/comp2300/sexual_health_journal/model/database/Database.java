@@ -56,6 +56,7 @@ public class Database {
     public static Connection getConnection() throws SQLException{
         return DriverManager.getConnection(url);
     }
+    //must be used for any insertion, or editing queries to prevent sql injection attacks, see example in test to see example input
     public static void executeUpdate(String sql, Object... args) throws SQLException{
         try(Connection connection=getConnection();
         java.sql.PreparedStatement statement=connection.prepareStatement(sql)){
@@ -71,6 +72,7 @@ public class Database {
             throw e;
         }
     }
+    //can be used to fetch information
     public static void executeQuery(String query) throws SQLException{
         try (Connection connection = getConnection();
         Statement statement=connection.createStatement()){
