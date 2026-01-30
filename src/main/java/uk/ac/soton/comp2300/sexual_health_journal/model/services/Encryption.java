@@ -26,35 +26,33 @@ public class Encryption {
     }
 
     // Decryption method
-    public static String decrypt(SecretKey userKey, byte[] data) throws NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidAlgorithmParameterException, InvalidKeyException {
+    public static String decrypt(SecretKey userKey, byte[] data) throws Exception {
         Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         GCMParameterSpec spec = new GCMParameterSpec(128, iv);
         decryptionCipher.init(Cipher.DECRYPT_MODE, userKey, spec);
         byte[] decryptedBytes = decryptionCipher.doFinal(data);
         return new String(decryptedBytes);
-
     }
 
 
-    //  Generates the key
-    public static SecretKey generateKey(String password, String salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
+    // Generates the encryption key
+    public static SecretKey generateKey(String password, String salt) throws Exception {
         SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
         KeySpec spec = new PBEKeySpec(password.toCharArray(), salt.getBytes(), 310000, 256);
         byte[] keyBytes = factory.generateSecret(spec).getEncoded();
         return new SecretKeySpec(keyBytes, "AES");
-
     }
 
-
-    public static String hashPassword(String password, String salt) throws NoSuchAlgorithmException {
+    // Generates the hash of the password based on salt and password
+    public static String hashPassword(String password, String salt) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] messageDigest = md.digest((password + salt).getBytes());
         BigInteger bigInt = new BigInteger(1, messageDigest);
         return bigInt.toString(16);
     }
 
-    ///  Not In UML
-    /// Generates 32 bit Salt
+    // ! Not in UML
+    // Generates Salt
     public static String generateSalt() {
         SecureRandom random = new SecureRandom();
         byte[] salt = new byte[16];
@@ -63,6 +61,7 @@ public class Encryption {
         return bi.toString(16);
     }
 
+    // Testing
     public static void main(String[] args) {
         try {
             // Test generateSalt
