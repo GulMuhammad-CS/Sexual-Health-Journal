@@ -84,44 +84,44 @@ public class Database {
 
 
 
-//    public static void main(String[] args) {
-//        System.out.println("--- Starting Database Test ---");
-//
-//        try {
-//            // delete old db to start fresh (cleanup)
-//            java.io.File dbFile = new java.io.File("journal_db");
-//            if (dbFile.exists()) {
-//                boolean deleted = dbFile.delete();
-//                System.out.println("Old database file deleted: " + deleted);
-//            }
-//
-//            // test creation
-//            createDatabase();
-//            if (dbFile.exists()) {
-//                System.out.println("PASS: Database file created.");
-//            } else {
-//                System.err.println("FAIL: Database file missing.");
-//            }
-//
-//            // test connection
-//            try (Connection conn = getConnection()) {
-//                if (conn.isValid(2)) {
-//                    System.out.println("PASS: Connection established.");
-//                }
-//            }
-//
-//            // test insertion query execution
-//            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES (?)";
-//            String preference="testPref";
-//            executeUpdate(testQuery,  preference);
-//            System.out.println("PASS: executeQuery ran without error.");
-//
-//        } catch (Exception e) {
-//            System.err.println("FAIL: Exception occurred.");
-//            e.printStackTrace();
-//        }
-//
-//        System.out.println("--- Test Finished ---");
-//    }
+    public static void main(String[] args) {
+        System.out.println("--- Starting Database Test ---");
+
+        try {
+            // delete old db to start fresh (cleanup)
+            java.io.File dbFile = new java.io.File("journal_db");
+            if (dbFile.exists()) {
+                boolean deleted = dbFile.delete();
+                System.out.println("Old database file deleted: " + deleted);
+            }
+
+            // test creation
+            createDatabase();
+            if (dbFile.exists()) {
+                System.out.println("PASS: Database file created.");
+            } else {
+                System.err.println("FAIL: Database file missing.");
+            }
+
+            // test connection
+            try (Connection conn = getConnection()) {
+                if (conn.isValid(2)) {
+                    System.out.println("PASS: Connection established.");
+                }
+            }
+
+            // test insertion query execution
+            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES (?)";
+            String preference="testPref";
+            executeUpdate(testQuery,  preference);
+            System.out.println("PASS: executeQuery ran without error.");
+
+        } catch (Exception e) {
+            System.err.println("FAIL: Exception occurred.");
+            e.printStackTrace();
+        }
+
+        System.out.println("--- Test Finished ---");
+    }
 }
 
