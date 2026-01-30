@@ -1,9 +1,8 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
-import java.sql.SQLException;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
+
+import java.sql.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -72,56 +71,29 @@ public class Database {
             throw e;
         }
     }
-    //can be used to fetch information
-    public static void executeQuery(String query) throws SQLException{
-        try (Connection connection = getConnection();
-        Statement statement=connection.createStatement()){
-            statement.execute(query);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+
+    public static User getUser(String username) throws SQLException{
+        String query="SELECT UserID, UserName, PreferenceID, Hash, SaltHash FROM Users WHERE UserName= ?;";
+        try (Connection connection=getConnection();
+        PreparedStatement statement=connection.prepareStatement(query)){
+            statement.setString(1, username);
+            try (ResultSet resultSet=statement.executeQuery()){
+                if(resultSet.next()){
+                    return new User(
+                            resultSet.getInt("UserID"),
+                            resultSet.getString("UserName"),
+                            resultSet.getInt("PreferenceID"),
+                            resultSet.getString("Hash"),
+                            resultSet.getString("SaltHash")
+                    );
+                } else {return null;}
+
+            }
         }
     }
 
 
 
-//    public static void main(String[] args) {
-//        System.out.println("--- Starting Database Test ---");
-//
-//        try {
-//            // delete old db to start fresh (cleanup)
-//            java.io.File dbFile = new java.io.File("journal_db");
-//            if (dbFile.exists()) {
-//                boolean deleted = dbFile.delete();
-//                System.out.println("Old database file deleted: " + deleted);
-//            }
-//
-//            // test creation
-//            createDatabase();
-//            if (dbFile.exists()) {
-//                System.out.println("PASS: Database file created.");
-//            } else {
-//                System.err.println("FAIL: Database file missing.");
-//            }
-//
-//            // test connection
-//            try (Connection conn = getConnection()) {
-//                if (conn.isValid(2)) {
-//                    System.out.println("PASS: Connection established.");
-//                }
-//            }
-//
-//            // test insertion query execution
-//            String testQuery = "INSERT INTO Preferences (PreferenceName) VALUES (?)";
-//            String preference="testPref";
-//            executeUpdate(testQuery,  preference);
-//            System.out.println("PASS: executeQuery ran without error.");
-//
-//        } catch (Exception e) {
-//            System.err.println("FAIL: Exception occurred.");
-//            e.printStackTrace();
-//        }
-//
-//        System.out.println("--- Test Finished ---");
-//    }
+
 }
 
