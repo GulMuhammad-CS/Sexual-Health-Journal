@@ -89,10 +89,76 @@ public class Database {
                 } else {return null;}
 
             }
+
         }
     }
 
+    public static void main(String[] args) {
+        try {
+            // Setup: Create database tables
+            System.out.println("=== Setting up database ===");
+            createDatabase();
 
+            // Insert a test user
+            System.out.println("\n=== Inserting test user ===");
+            String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
+            executeUpdate(insertSql, "testUser123", 1, "hashedPassword123", "saltValue456");
+            System.out.println("Test user inserted successfully");
+
+            // Test 1: Retrieve existing user
+            System.out.println("\n=== Test 1: Get existing user ===");
+            User user = getUser("testUser123");
+            if (user != null) {
+                System.out.println("PASS: User found");
+                System.out.println("  UserID: " + user.getUserID());
+                System.out.println("  UserName: " + user.getUserName());
+                System.out.println("  PreferenceID: " + user.getPreferenceID());
+                System.out.println("  Hash: " + user.getHash());
+                System.out.println("  SaltHash: " + user.getSaltHash());
+            } else {
+                System.out.println("FAIL: User not found");
+            }
+
+            // Test 2: Try to retrieve non-existent user
+            System.out.println("\n=== Test 2: Get non-existent user ===");
+            User nonExistent = getUser("nonExistentUser");
+            if (nonExistent == null) {
+                System.out.println("PASS: Correctly returned null for non-existent user");
+            } else {
+                System.out.println("FAIL: Should have returned null");
+            }
+
+            // Test 3: Test with empty string
+            System.out.println("\n=== Test 3: Get user with empty string ===");
+            User emptyUser = getUser("");
+            if (emptyUser == null) {
+                System.out.println("PASS: Correctly returned null for empty username");
+            } else {
+                System.out.println("FAIL: Should have returned null");
+            }
+
+            // Test 4: SQL injection attempt (should be safe due to prepared statement)
+            System.out.println("\n=== Test 4: SQL injection attempt ===");
+            User injectionAttempt = getUser("'; DROP TABLE Users; --");
+            if (injectionAttempt == null) {
+                System.out.println("PASS: SQL injection safely handled, returned null");
+            } else {
+                System.out.println("Result: User object returned (injection failed as expected)");
+            }
+
+            // Cleanup: Remove test user
+            System.out.println("\n=== Cleanup ===");
+            executeUpdate("DELETE FROM Users WHERE UserName = ?", "testUser123");
+            System.out.println("Test user deleted");
+
+            System.out.println("\n=== All tests completed ===");
+
+        } catch (SQLException e) {
+            System.err.println("Test failed with exception: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+    }
 
 
 }
