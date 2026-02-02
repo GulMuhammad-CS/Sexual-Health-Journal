@@ -4,12 +4,15 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.controller.LoginController;
+import uk.ac.soton.comp2300.sexual_health_journal.controller.RegistrationController;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class App extends Application {
     private Stage primaryStage;
@@ -22,6 +25,15 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        try{
+            Database database=new Database("journal_db.db");
+            database.createDatabase();
+            LoginController loginController=new LoginController(database);
+            RegistrationController registrationController=new RegistrationController(database);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         this.primaryStage = stage;
         this.scene = new Scene(new BorderPane(), 800, 600);
 

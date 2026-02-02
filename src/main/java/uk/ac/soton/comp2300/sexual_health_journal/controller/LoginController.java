@@ -13,6 +13,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 import java.util.Dictionary;
@@ -26,6 +27,11 @@ public class LoginController extends BaseController {
     @FXML private Button submitButton;
     @FXML private Button clearButton;
     @FXML private Button registerButton;
+
+    private Database database;
+    public LoginController(Database database) {
+        this.database = database;
+    }
 
     @Override
     public void attachEvents() {

@@ -2,6 +2,7 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 
+import java.io.File;
 import java.sql.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -97,21 +98,38 @@ public class Database {
         }
     }
 
+    //AI GENERATED TEST CASES
     public static void main(String[] args) {
+        // Use a specific test database file so we don't overwrite the real "journal_db.db"
+        String testDbName = "test_journal.db";
+
+        // 1. Ensure a clean slate by deleting previous test db if it exists
+        File dbFile = new File(testDbName);
+        if (dbFile.exists()) {
+            dbFile.delete();
+        }
+
         try {
-            // Setup: Create database tables
-            System.out.println("=== Setting up database ===");
-            createDatabase();
+            // Setup: Instantiate the database object
+            System.out.println("=== Setting up database instance ===");
+            Database db = new Database(testDbName);
+            db.createDatabase();
+
+            // Insert a dummy preference first (Required because of Foreign Key constraint)
+            System.out.println("\n=== Inserting dependency (Preference) ===");
+            db.executeUpdate("INSERT INTO Preferences (PreferenceName) VALUES (?)", "Default Config");
 
             // Insert a test user
-            System.out.println("\n=== Inserting test user ===");
+            System.out.println("=== Inserting test user ===");
             String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
-            executeUpdate(insertSql, "testUser123", 1, "hashedPassword123", "saltValue456");
+
+            // We use '1' for PreferenceID, which matches the preference we just inserted
+            db.executeUpdate(insertSql, "testUser123", 1, "hashedPassword123", "saltValue456");
             System.out.println("Test user inserted successfully");
 
             // Test 1: Retrieve existing user
             System.out.println("\n=== Test 1: Get existing user ===");
-            User user = getUser("testUser123");
+            User user = db.getUser("testUser123"); // Calling method on 'db' instance
             if (user != null) {
                 System.out.println("PASS: User found");
                 System.out.println("  UserID: " + user.getUserID());
@@ -125,7 +143,7 @@ public class Database {
 
             // Test 2: Try to retrieve non-existent user
             System.out.println("\n=== Test 2: Get non-existent user ===");
-            User nonExistent = getUser("nonExistentUser");
+            User nonExistent = db.getUser("nonExistentUser");
             if (nonExistent == null) {
                 System.out.println("PASS: Correctly returned null for non-existent user");
             } else {
@@ -134,16 +152,16 @@ public class Database {
 
             // Test 3: Test with empty string
             System.out.println("\n=== Test 3: Get user with empty string ===");
-            User emptyUser = getUser("");
+            User emptyUser = db.getUser("");
             if (emptyUser == null) {
                 System.out.println("PASS: Correctly returned null for empty username");
             } else {
                 System.out.println("FAIL: Should have returned null");
             }
 
-            // Test 4: SQL injection attempt (should be safe due to prepared statement)
+            // Test 4: SQL injection attempt
             System.out.println("\n=== Test 4: SQL injection attempt ===");
-            User injectionAttempt = getUser("'; DROP TABLE Users; --");
+            User injectionAttempt = db.getUser("'; DROP TABLE Users; --");
             if (injectionAttempt == null) {
                 System.out.println("PASS: SQL injection safely handled, returned null");
             } else {
@@ -152,7 +170,7 @@ public class Database {
 
             // Cleanup: Remove test user
             System.out.println("\n=== Cleanup ===");
-            executeUpdate("DELETE FROM Users WHERE UserName = ?", "testUser123");
+            db.executeUpdate("DELETE FROM Users WHERE UserName = ?", "testUser123");
             System.out.println("Test user deleted");
 
             System.out.println("\n=== All tests completed ===");
@@ -160,8 +178,10 @@ public class Database {
         } catch (SQLException e) {
             System.err.println("Test failed with exception: " + e.getMessage());
             e.printStackTrace();
+        } finally {
+            // Optional: Delete the file at the end to clean up disk space
+            // if(dbFile.exists()) dbFile.delete();
         }
-
     }
 
 
