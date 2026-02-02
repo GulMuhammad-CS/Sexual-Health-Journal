@@ -8,9 +8,13 @@ import java.util.logging.Logger;
 
 
 public class Database {
+    private final String connectionString;
     private static final String url="jdbc:sqlite:journal_db.db";
     private static final Logger logger=Logger.getLogger(Database.class.getName());
-    public static void createDatabase() throws SQLException{
+    public Database(String dbPath) {
+        this.connectionString="jdbc:sqlite:"+dbPath;
+    }
+    public void createDatabase() throws SQLException{
 
         String createUserTable="CREATE TABLE IF NOT EXISTS Users (" +
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -38,7 +42,7 @@ public class Database {
                 "ScenarioInfo TEXT NOT NULL," +
                 "url TEXT NOT NULL," +
                 "relatedTopics TEXT NOT NULL);";
-        try (Connection connection = DriverManager.getConnection(url);
+        try (Connection connection = getConnection();
         Statement statement=connection.createStatement()){
             statement.execute("PRAGMA foreign_keys=ON");
             statement.execute(createJournalTable);
@@ -52,11 +56,11 @@ public class Database {
             throw e;
         }
     }
-    public static Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(url);
+    public Connection getConnection() throws SQLException{
+        return DriverManager.getConnection(this.connectionString);
     }
     //must be used for any insertion, or editing queries to prevent sql injection attacks, see example in test to see example input
-    public static void executeUpdate(String sql, Object... args) throws SQLException{
+    public void executeUpdate(String sql, Object... args) throws SQLException{
         try(Connection connection=getConnection();
         java.sql.PreparedStatement statement=connection.prepareStatement(sql)){
             for(int i=0;i<args.length;i++){
@@ -72,7 +76,7 @@ public class Database {
         }
     }
 
-    public static User getUser(String username) throws SQLException{
+    public User getUser(String username) throws SQLException{
         String query="SELECT UserID, UserName, PreferenceID, Hash, SaltHash FROM Users WHERE UserName= ?;";
         try (Connection connection=getConnection();
         PreparedStatement statement=connection.prepareStatement(query)){
