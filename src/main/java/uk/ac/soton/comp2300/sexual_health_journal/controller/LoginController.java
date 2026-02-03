@@ -28,10 +28,10 @@ public class LoginController extends BaseController {
     @FXML private Button clearButton;
     @FXML private Button registerButton;
 
-//    private Database database;
-//    public LoginController(Database database) {
-//        this.database = database;
-//    }
+
+    public LoginController() {
+    }
+
 
     @Override
     public void attachEvents() {

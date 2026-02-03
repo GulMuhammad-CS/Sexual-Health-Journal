@@ -2,14 +2,19 @@ package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
 import javafx.scene.media.AudioClip;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 
 import java.util.Objects;
 
 public abstract class BaseController {
     protected App app;
-
+    protected Database database;
     public void setApp(App app) {
+
         this.app = app;
+        if (app != null){
+            this.database = app.getDatabase();
+        };
     }
 
     public void attachEvents() {
