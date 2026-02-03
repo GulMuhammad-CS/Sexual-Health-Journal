@@ -26,7 +26,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         try{
-            this.database=new Database("journal_db.db");
+            this.database=new Database(Database.name);
             this.database.createDatabase();
 
 

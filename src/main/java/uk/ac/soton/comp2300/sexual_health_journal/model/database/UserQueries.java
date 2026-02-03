@@ -66,7 +66,7 @@ public class UserQueries {
             System.out.println("SETUP: Initializing database");
             System.out.println("=".repeat(60));
 
-            db = new Database("journal_db.db");
+            db = new Database(Database.name);
             db.createDatabase();
             userQueries = new UserQueries(db);
 
