@@ -3,6 +3,7 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 public class User {
     public static String currentUserName=null;
     public static int currentUserID=0;
+    public static String currentKey=null;
     private int userID;
     private String userName;
     private int preferenceID;
@@ -50,6 +51,12 @@ public class User {
     }
     public void setCurrentUserID(int currentUserID) {
         User.currentUserID = currentUserID;
+    }
+    public String getCurrentUserKey() {
+        return currentKey;
+    }
+    public void setCurrentUserKey(String currentUserKey) {
+        User.currentKey = currentUserKey;
     }
     @Override
     public String toString() {

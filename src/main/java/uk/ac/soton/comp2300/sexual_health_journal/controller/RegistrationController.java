@@ -10,6 +10,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 import java.util.Dictionary;
@@ -29,6 +30,10 @@ public class RegistrationController extends BaseController {
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
     private Dictionary<String, Boolean> preferences = new Hashtable<String, Boolean>();
+    private Database database;
+    public RegistrationController(Database database) {
+        this.database = database;
+    }
 
     @Override
     public void attachEvents() {
