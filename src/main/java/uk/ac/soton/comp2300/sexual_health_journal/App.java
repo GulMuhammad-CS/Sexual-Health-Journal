@@ -28,8 +28,8 @@ public class App extends Application {
         try{
             Database database=new Database("journal_db.db");
             database.createDatabase();
-            LoginController loginController=new LoginController(database);
-            RegistrationController registrationController=new RegistrationController(database);
+//            LoginController loginController=new LoginController(database);
+//            RegistrationController registrationController=new RegistrationController(database);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
