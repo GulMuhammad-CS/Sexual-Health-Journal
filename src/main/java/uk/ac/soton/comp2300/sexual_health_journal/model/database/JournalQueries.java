@@ -7,9 +7,10 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import javax.crypto.SecretKey;
 import java.io.File;
 import java.sql.SQLException;
-import java.util.Date;
+import java.util.List;
 
 public class JournalQueries {
+
     private Database database;
 
     public JournalQueries (Database database) {
@@ -34,9 +35,16 @@ public class JournalQueries {
         if (journalEntry == null) {
             throw new Exception("Journal doesn't exist");
         }
+
         String sqlStatement =  "DELETE FROM JournalEntries WHERE JournalID = ?";
         database.executeUpdate(sqlStatement, id);
+
     }
+
+    public List<JournalEntry> getAllEntries(int userid) throws Exception {
+        return database.getJournalEntriesByUserID(userid);
+    }
+
 
     public static void main(String[] args) {
         int passed = 0;
