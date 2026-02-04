@@ -37,10 +37,15 @@
                       VBox.vgrow="ALWAYS"/>
         </VBox>
 
+        <Label fx:id="responseLabel"
+               text=""
+               styleClass="response-label"
+               visible="false"
+               wrapText="true"
+               maxWidth="Infinity" />
+
         <HBox spacing="15" alignment="CENTER_RIGHT">
             <children>
-                <Label fx:id="responseLabel" text="" style="-fx-text-fill: -fx-text-secondary;" visible="false"/>
-
                 <Region HBox.hgrow="ALWAYS" />
 
                 <Button fx:id="cancelButton" text="Cancel" cancelButton="true" styleClass="button"/>
