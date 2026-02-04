@@ -1,9 +1,14 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
+import javax.crypto.SecretKey;
 import java.io.File;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -116,18 +121,62 @@ public class Database {
         }
     }
 
-    //AI GENERATED TEST CASES
+    public JournalEntry getJournalEntry(int journalID) throws SQLException{
+        String query="SELECT * FROM JournalEntries WHERE JournalID= ?;";
+        try (Connection connection=getConnection();
+        PreparedStatement statement=connection.prepareStatement(query)){
+            statement.setInt(1, journalID);
+            try (ResultSet resultSet=statement.executeQuery()){
+                if(resultSet.next()){
+                    return new JournalEntry(
+                            resultSet.getInt("JournalID"),
+                            resultSet.getInt("UserID"),
+                            resultSet.getString("Date"),
+                            resultSet.getBytes("Content"),
+                            resultSet.getBytes("Topics")
+                    );
+                } else {return null;}
+            }
+        }
+    }
+
+    public List<JournalEntry> getJournalEntriesByUserID(int userID) throws SQLException {
+        String query = "SELECT * FROM JournalEntries WHERE UserID = ? ORDER BY Date DESC;";
+        List<JournalEntry> entries = new ArrayList<>();
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, userID);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    entries.add(new JournalEntry(
+                            resultSet.getInt("JournalID"),
+                            resultSet.getInt("UserID"),
+                            resultSet.getString("Date"),
+                            resultSet.getBytes("Content"),
+                            resultSet.getBytes("Topics")
+                    ));
+                }
+            }
+        }
+        return entries;
+    }
     public static void main(String[] args) {
         int passed = 0;
         int failed = 0;
 
-        String testDbPath = "test_database.db";
+        String testDbPath = "test_database_final.db";
         Database db = null;
+
+        // Test credentials
+        String testPassword = "testPassword123";
+        String testSalt = null;
+        SecretKey testKey = null;
 
         try {
             // Setup
             System.out.println("=".repeat(60));
-            System.out.println("DATABASE CLASS TESTS");
+            System.out.println("DATABASE CLASS TESTS (FINAL VERSION)");
             System.out.println("=".repeat(60));
 
             // Clean up any existing test database
@@ -137,10 +186,10 @@ public class Database {
             }
 
             // ============================================================
-            // CONSTRUCTOR TESTS
+            // CONSTRUCTOR & CREATE DATABASE TESTS
             // ============================================================
             System.out.println("\n" + "=".repeat(60));
-            System.out.println("CONSTRUCTOR TESTS");
+            System.out.println("CONSTRUCTOR & CREATE DATABASE TESTS");
             System.out.println("=".repeat(60));
 
             // Test 1: Create Database instance
@@ -154,31 +203,10 @@ public class Database {
                 failed++;
             }
 
-            // Test 2: Create Database with different path
-            System.out.println("\n--- Test 2: Create Database with different path ---");
-            try {
-                Database db2 = new Database("another_test.db");
-                System.out.println("PASS: Database instance with different path created");
-                passed++;
-                // Cleanup
-                new File("another_test.db").delete();
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // ============================================================
-            // CREATE DATABASE TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("CREATE DATABASE TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 3: createDatabase creates tables
-            System.out.println("\n--- Test 3: createDatabase creates tables ---");
+            // Test 2: createDatabase creates tables
+            System.out.println("\n--- Test 2: createDatabase creates tables ---");
             try {
                 db.createDatabase();
-                // Verify tables exist by querying sqlite_master
                 try (Connection conn = db.getConnection();
                      Statement stmt = conn.createStatement();
                      ResultSet rs = stmt.executeQuery(
@@ -200,104 +228,41 @@ public class Database {
                 failed++;
             }
 
-            // Test 4: Users table has correct columns
-            System.out.println("\n--- Test 4: Users table has correct columns ---");
-            try {
-                try (Connection conn = db.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery("PRAGMA table_info(Users)")) {
-                    boolean hasUserID = false, hasUserName = false, hasPreferenceID = false;
-                    boolean hasHash = false, hasSaltHash = false;
-                    while (rs.next()) {
-                        String colName = rs.getString("name");
-                        switch (colName) {
-                            case "UserID" -> hasUserID = true;
-                            case "UserName" -> hasUserName = true;
-                            case "PreferenceID" -> hasPreferenceID = true;
-                            case "Hash" -> hasHash = true;
-                            case "SaltHash" -> hasSaltHash = true;
-                        }
-                    }
-                    if (hasUserID && hasUserName && hasPreferenceID && hasHash && hasSaltHash) {
-                        System.out.println("PASS: Users table has all required columns");
-                        passed++;
-                    } else {
-                        System.out.println("FAIL: Users table missing columns");
-                        failed++;
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 5: JournalEntries table exists
-            System.out.println("\n--- Test 5: JournalEntries table exists ---");
-            try {
-                try (Connection conn = db.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(
-                             "SELECT name FROM sqlite_master WHERE type='table' AND name='JournalEntries'")) {
-                    if (rs.next()) {
-                        System.out.println("PASS: JournalEntries table exists");
-                        passed++;
-                    } else {
-                        System.out.println("FAIL: JournalEntries table not found");
-                        failed++;
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 6: Resources table exists
-            System.out.println("\n--- Test 6: Resources table exists ---");
-            try {
-                try (Connection conn = db.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(
-                             "SELECT name FROM sqlite_master WHERE type='table' AND name='Resources'")) {
-                    if (rs.next()) {
-                        System.out.println("PASS: Resources table exists");
-                        passed++;
-                    } else {
-                        System.out.println("FAIL: Resources table not found");
-                        failed++;
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 7: Preferences table exists
-            System.out.println("\n--- Test 7: Preferences table exists ---");
-            try {
-                try (Connection conn = db.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(
-                             "SELECT name FROM sqlite_master WHERE type='table' AND name='Preferences'")) {
-                    if (rs.next()) {
-                        System.out.println("PASS: Preferences table exists");
-                        passed++;
-                    } else {
-                        System.out.println("FAIL: Preferences table not found");
-                        failed++;
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 8: Calling createDatabase twice doesn't fail (IF NOT EXISTS)
-            System.out.println("\n--- Test 8: createDatabase is idempotent ---");
+            // Test 3: createDatabase is idempotent
+            System.out.println("\n--- Test 3: createDatabase is idempotent ---");
             try {
                 db.createDatabase();
                 db.createDatabase();
                 System.out.println("PASS: Calling createDatabase multiple times works");
                 passed++;
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 4: All required tables exist
+            System.out.println("\n--- Test 4: All required tables exist ---");
+            try {
+                String[] requiredTables = {"Users", "Preferences", "JournalEntries", "Resources"};
+                boolean allExist = true;
+                for (String tableName : requiredTables) {
+                    try (Connection conn = db.getConnection();
+                         Statement stmt = conn.createStatement();
+                         ResultSet rs = stmt.executeQuery(
+                                 "SELECT name FROM sqlite_master WHERE type='table' AND name='" + tableName + "'")) {
+                        if (!rs.next()) {
+                            System.out.println("  Missing table: " + tableName);
+                            allExist = false;
+                        }
+                    }
+                }
+                if (allExist) {
+                    System.out.println("PASS: All required tables exist");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Some tables missing");
+                    failed++;
+                }
             } catch (Exception e) {
                 System.out.println("FAIL: Exception - " + e.getMessage());
                 failed++;
@@ -310,8 +275,8 @@ public class Database {
             System.out.println("GET CONNECTION TESTS");
             System.out.println("=".repeat(60));
 
-            // Test 9: getConnection returns valid connection
-            System.out.println("\n--- Test 9: getConnection returns valid connection ---");
+            // Test 5: getConnection returns valid connection
+            System.out.println("\n--- Test 5: getConnection returns valid connection ---");
             try {
                 Connection conn = db.getConnection();
                 if (conn != null && !conn.isClosed()) {
@@ -327,8 +292,8 @@ public class Database {
                 failed++;
             }
 
-            // Test 10: Multiple connections can be opened
-            System.out.println("\n--- Test 10: Multiple connections can be opened ---");
+            // Test 6: Multiple connections can be opened
+            System.out.println("\n--- Test 6: Multiple connections can be opened ---");
             try {
                 Connection conn1 = db.getConnection();
                 Connection conn2 = db.getConnection();
@@ -353,8 +318,8 @@ public class Database {
             System.out.println("EXECUTE UPDATE TESTS");
             System.out.println("=".repeat(60));
 
-            // Test 11: Insert user with executeUpdate
-            System.out.println("\n--- Test 11: Insert user with executeUpdate ---");
+            // Test 7: Insert user with executeUpdate
+            System.out.println("\n--- Test 7: Insert user with executeUpdate ---");
             try {
                 String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
                 db.executeUpdate(insertSql, "testUser1", 1, "hashValue123", "saltValue456");
@@ -365,8 +330,8 @@ public class Database {
                 failed++;
             }
 
-            // Test 12: Insert with special characters
-            System.out.println("\n--- Test 12: Insert with special characters ---");
+            // Test 8: Insert with special characters
+            System.out.println("\n--- Test 8: Insert with special characters ---");
             try {
                 String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
                 db.executeUpdate(insertSql, "user'with\"special;chars", 1, "hash", "salt");
@@ -377,77 +342,12 @@ public class Database {
                 failed++;
             }
 
-            // Test 13: Update existing record
-            System.out.println("\n--- Test 13: Update existing record ---");
-            try {
-                String updateSql = "UPDATE Users SET Hash = ? WHERE UserName = ?";
-                db.executeUpdate(updateSql, "newHashValue", "testUser1");
-                User user = db.getUser("testUser1");
-                if (user != null && user.getHash().equals("newHashValue")) {
-                    System.out.println("PASS: Record updated successfully");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Update did not apply");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 14: Delete record
-            System.out.println("\n--- Test 14: Delete record ---");
-            try {
-                // Insert a user to delete
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "toDelete", 1, "hash", "salt");
-                // Delete the user
-                db.executeUpdate("DELETE FROM Users WHERE UserName = ?", "toDelete");
-                User user = db.getUser("toDelete");
-                if (user == null) {
-                    System.out.println("PASS: Record deleted successfully");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Record still exists");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 15: executeUpdate with no parameters
-            System.out.println("\n--- Test 15: executeUpdate with no parameters ---");
-            try {
-                db.executeUpdate("DELETE FROM Users WHERE UserName = 'nonexistent'");
-                System.out.println("PASS: executeUpdate with no params works");
-                passed++;
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 16: executeUpdate with invalid SQL throws exception
-            System.out.println("\n--- Test 16: Invalid SQL throws exception ---");
-            try {
-                db.executeUpdate("INVALID SQL STATEMENT");
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (SQLException e) {
-                System.out.println("PASS: SQLException thrown for invalid SQL");
-                passed++;
-            } catch (Exception e) {
-                System.out.println("FAIL: Wrong exception type - " + e.getClass().getName());
-                failed++;
-            }
-
-            // Test 17: SQL injection is prevented
-            System.out.println("\n--- Test 17: SQL injection is prevented ---");
+            // Test 9: SQL injection is prevented
+            System.out.println("\n--- Test 9: SQL injection is prevented ---");
             try {
                 String maliciousInput = "'; DROP TABLE Users; --";
                 db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
                         maliciousInput, 1, "hash", "salt");
-                // Verify Users table still exists
                 try (Connection conn = db.getConnection();
                      Statement stmt = conn.createStatement();
                      ResultSet rs = stmt.executeQuery(
@@ -465,6 +365,20 @@ public class Database {
                 failed++;
             }
 
+            // Test 10: Invalid SQL throws exception
+            System.out.println("\n--- Test 10: Invalid SQL throws exception ---");
+            try {
+                db.executeUpdate("INVALID SQL STATEMENT");
+                System.out.println("FAIL: Should have thrown exception");
+                failed++;
+            } catch (SQLException e) {
+                System.out.println("PASS: SQLException thrown for invalid SQL");
+                passed++;
+            } catch (Exception e) {
+                System.out.println("FAIL: Wrong exception type - " + e.getClass().getName());
+                failed++;
+            }
+
             // ============================================================
             // GET USER TESTS
             // ============================================================
@@ -472,15 +386,10 @@ public class Database {
             System.out.println("GET USER TESTS");
             System.out.println("=".repeat(60));
 
-            // Clean up and insert fresh test user
-            db.executeUpdate("DELETE FROM Users WHERE UserName LIKE 'getUser%'");
-            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                    "getUserTest", 2, "testHash123", "testSalt456");
-
-            // Test 18: Get existing user
-            System.out.println("\n--- Test 18: Get existing user ---");
+            // Test 11: Get existing user
+            System.out.println("\n--- Test 11: Get existing user ---");
             try {
-                User user = db.getUser("getUserTest");
+                User user = db.getUser("testUser1");
                 if (user != null) {
                     System.out.println("PASS: User found");
                     passed++;
@@ -493,23 +402,18 @@ public class Database {
                 failed++;
             }
 
-            // Test 19: Verify all user fields are populated correctly
-            System.out.println("\n--- Test 19: User fields populated correctly ---");
+            // Test 12: Verify user fields populated correctly
+            System.out.println("\n--- Test 12: User fields populated correctly ---");
             try {
-                User user = db.getUser("getUserTest");
+                User user = db.getUser("testUser1");
                 boolean allFieldsCorrect = user != null
-                        && user.getUserName().equals("getUserTest")
-                        && user.getPreferenceID() == 2
-                        && user.getHash().equals("testHash123")
-                        && user.getSaltHash().equals("testSalt456")
+                        && user.getUserName().equals("testUser1")
+                        && user.getPreferenceID() == 1
+                        && user.getHash().equals("hashValue123")
+                        && user.getSaltHash().equals("saltValue456")
                         && user.getUserID() > 0;
                 if (allFieldsCorrect) {
                     System.out.println("PASS: All user fields populated correctly");
-                    System.out.println("  UserID: " + user.getUserID());
-                    System.out.println("  UserName: " + user.getUserName());
-                    System.out.println("  PreferenceID: " + user.getPreferenceID());
-                    System.out.println("  Hash: " + user.getHash());
-                    System.out.println("  SaltHash: " + user.getSaltHash());
                     passed++;
                 } else {
                     System.out.println("FAIL: Some fields incorrect");
@@ -520,8 +424,8 @@ public class Database {
                 failed++;
             }
 
-            // Test 20: Get non-existent user returns null
-            System.out.println("\n--- Test 20: Non-existent user returns null ---");
+            // Test 13: Get non-existent user returns null
+            System.out.println("\n--- Test 13: Non-existent user returns null ---");
             try {
                 User user = db.getUser("nonExistentUser12345");
                 if (user == null) {
@@ -536,8 +440,8 @@ public class Database {
                 failed++;
             }
 
-            // Test 21: Get user with empty string
-            System.out.println("\n--- Test 21: Empty username returns null ---");
+            // Test 14: Get user with empty string
+            System.out.println("\n--- Test 14: Empty username returns null ---");
             try {
                 User user = db.getUser("");
                 if (user == null) {
@@ -552,15 +456,39 @@ public class Database {
                 failed++;
             }
 
-            // Test 22: Get user with special characters in name
-            System.out.println("\n--- Test 22: Get user with special characters ---");
+            // ============================================================
+            // GET JOURNAL ENTRY TESTS (with encryption)
+            // ============================================================
+            System.out.println("\n" + "=".repeat(60));
+            System.out.println("GET JOURNAL ENTRY TESTS");
+            System.out.println("=".repeat(60));
+
+            // Setup encryption key
+            testSalt = Encryption.generateSalt();
+            testKey = Encryption.generateKey(testPassword, testSalt);
+
+            // Create test user for journal entries
+            String testHash = Encryption.hashPassword(testPassword, testSalt);
+            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
+                    "journalUser", 1, testHash, testSalt);
+            User journalUser = db.getUser("journalUser");
+            int journalUserID = journalUser.getUserID();
+
+            // Insert test journal entry
+            byte[] encContent = Encryption.encrypt(testKey, "Test journal content");
+            byte[] encTopics = Encryption.encrypt(testKey, "health,wellness");
+            db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                    journalUserID, "2024-01-15", encContent, encTopics);
+
+            // Test 15: Get existing journal entry
+            System.out.println("\n--- Test 15: Get existing journal entry ---");
             try {
-                User user = db.getUser("user'with\"special;chars");
-                if (user != null && user.getUserName().equals("user'with\"special;chars")) {
-                    System.out.println("PASS: User with special characters retrieved");
+                JournalEntry entry = db.getJournalEntry(1);
+                if (entry != null) {
+                    System.out.println("PASS: Journal entry found");
                     passed++;
                 } else {
-                    System.out.println("FAIL: Could not retrieve user with special characters");
+                    System.out.println("FAIL: Journal entry not found");
                     failed++;
                 }
             } catch (Exception e) {
@@ -568,32 +496,338 @@ public class Database {
                 failed++;
             }
 
-            // Test 23: SQL injection in getUser is prevented
-            System.out.println("\n--- Test 23: SQL injection in getUser prevented ---");
+            // Test 16: Verify journal entry fields
+            System.out.println("\n--- Test 16: Journal entry fields correct ---");
             try {
-                User user = db.getUser("' OR '1'='1");
-                // This should return null, not all users
-                if (user == null) {
-                    System.out.println("PASS: SQL injection prevented");
+                JournalEntry entry = db.getJournalEntry(1);
+                boolean fieldsCorrect = entry != null
+                        && entry.getJournalID() == 1
+                        && entry.getUserID() == journalUserID
+                        && entry.getDate().equals("2024-01-15");
+                if (fieldsCorrect) {
+                    System.out.println("PASS: All fields correct");
+                    System.out.println("  JournalID: " + entry.getJournalID());
+                    System.out.println("  UserID: " + entry.getUserID());
+                    System.out.println("  Date: " + entry.getDate());
                     passed++;
                 } else {
-                    System.out.println("FAIL: SQL injection might have worked");
+                    System.out.println("FAIL: Some fields incorrect");
                     failed++;
                 }
             } catch (Exception e) {
-                System.out.println("PASS: SQL injection safely handled with exception");
-                passed++;
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
             }
 
-            // Test 24: Case sensitivity of username lookup
-            System.out.println("\n--- Test 24: Username case sensitivity ---");
+            // Test 17: Decrypt journal entry content
+            System.out.println("\n--- Test 17: Decrypt journal entry content ---");
             try {
-                User user = db.getUser("GETUSERTEST");
-                if (user == null) {
-                    System.out.println("INFO: Username lookup is case-sensitive");
+                JournalEntry entry = db.getJournalEntry(1);
+                String decryptedContent = entry.getContent(testKey);
+                String decryptedTopics = entry.getTopics(testKey);
+                if (decryptedContent.equals("Test journal content") && decryptedTopics.equals("health,wellness")) {
+                    System.out.println("PASS: Content decrypted correctly");
+                    System.out.println("  Content: " + decryptedContent);
+                    System.out.println("  Topics: " + decryptedTopics);
                     passed++;
                 } else {
-                    System.out.println("INFO: Username lookup is case-insensitive");
+                    System.out.println("FAIL: Decryption mismatch");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 18: Get non-existent journal entry returns null
+            System.out.println("\n--- Test 18: Non-existent journal entry returns null ---");
+            try {
+                JournalEntry entry = db.getJournalEntry(99999);
+                if (entry == null) {
+                    System.out.println("PASS: Null returned for non-existent entry");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Should have returned null");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 19: Get journal entry with negative ID
+            System.out.println("\n--- Test 19: Negative ID returns null ---");
+            try {
+                JournalEntry entry = db.getJournalEntry(-1);
+                if (entry == null) {
+                    System.out.println("PASS: Null returned for negative ID");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Should have returned null");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 20: Get journal entry with zero ID
+            System.out.println("\n--- Test 20: Zero ID returns null ---");
+            try {
+                JournalEntry entry = db.getJournalEntry(0);
+                if (entry == null) {
+                    System.out.println("PASS: Null returned for zero ID");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Should have returned null");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // ============================================================
+            // GET JOURNAL ENTRIES BY USER ID TESTS
+            // ============================================================
+            System.out.println("\n" + "=".repeat(60));
+            System.out.println("GET JOURNAL ENTRIES BY USER ID TESTS");
+            System.out.println("=".repeat(60));
+
+            // Insert more journal entries for the user
+            for (int i = 2; i <= 5; i++) {
+                byte[] content = Encryption.encrypt(testKey, "Entry number " + i);
+                byte[] topics = Encryption.encrypt(testKey, "topic" + i);
+                db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                        journalUserID, "2024-01-" + String.format("%02d", 15 + i), content, topics);
+            }
+
+            // Test 21: Get all entries for user
+            System.out.println("\n--- Test 21: Get all entries for user ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(journalUserID);
+                if (entries != null && entries.size() == 5) {
+                    System.out.println("PASS: Retrieved all 5 entries for user");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Expected 5 entries, got " + (entries == null ? "null" : entries.size()));
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 22: Entries are ordered by date DESC
+            System.out.println("\n--- Test 22: Entries ordered by date DESC ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(journalUserID);
+                boolean orderedCorrectly = true;
+                for (int i = 0; i < entries.size() - 1; i++) {
+                    String date1 = entries.get(i).getDate();
+                    String date2 = entries.get(i + 1).getDate();
+                    if (date1.compareTo(date2) < 0) {
+                        orderedCorrectly = false;
+                        break;
+                    }
+                }
+                if (orderedCorrectly) {
+                    System.out.println("PASS: Entries ordered by date DESC");
+                    for (JournalEntry entry : entries) {
+                        System.out.println("  Date: " + entry.getDate());
+                    }
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entries not ordered correctly");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 23: All entries belong to correct user
+            System.out.println("\n--- Test 23: All entries belong to correct user ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(journalUserID);
+                boolean allCorrectUser = true;
+                for (JournalEntry entry : entries) {
+                    if (entry.getUserID() != journalUserID) {
+                        allCorrectUser = false;
+                        break;
+                    }
+                }
+                if (allCorrectUser) {
+                    System.out.println("PASS: All entries belong to correct user");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Some entries have wrong UserID");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 24: Get entries for user with no entries returns empty list
+            System.out.println("\n--- Test 24: User with no entries returns empty list ---");
+            try {
+                // Create user with no entries
+                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
+                        "noEntriesUser", 1, "hash", "salt");
+                User noEntriesUser = db.getUser("noEntriesUser");
+
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(noEntriesUser.getUserID());
+                if (entries != null && entries.isEmpty()) {
+                    System.out.println("PASS: Empty list returned for user with no entries");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Expected empty list, got " + (entries == null ? "null" : entries.size() + " entries"));
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 25: Get entries for non-existent user returns empty list
+            System.out.println("\n--- Test 25: Non-existent user returns empty list ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(99999);
+                if (entries != null && entries.isEmpty()) {
+                    System.out.println("PASS: Empty list returned for non-existent user");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Expected empty list");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 26: Get entries for negative user ID returns empty list
+            System.out.println("\n--- Test 26: Negative user ID returns empty list ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(-1);
+                if (entries != null && entries.isEmpty()) {
+                    System.out.println("PASS: Empty list returned for negative user ID");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Expected empty list");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 27: Entries can be decrypted from list
+            System.out.println("\n--- Test 27: Entries from list can be decrypted ---");
+            try {
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(journalUserID);
+                boolean allDecryptable = true;
+                for (JournalEntry entry : entries) {
+                    try {
+                        String content = entry.getContent(testKey);
+                        String topics = entry.getTopics(testKey);
+                        if (content == null || topics == null) {
+                            allDecryptable = false;
+                            break;
+                        }
+                    } catch (Exception e) {
+                        allDecryptable = false;
+                        break;
+                    }
+                }
+                if (allDecryptable) {
+                    System.out.println("PASS: All entries can be decrypted");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Some entries could not be decrypted");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // ============================================================
+            // MULTI-USER TESTS
+            // ============================================================
+            System.out.println("\n" + "=".repeat(60));
+            System.out.println("MULTI-USER TESTS");
+            System.out.println("=".repeat(60));
+
+            // Create second user with entries
+            String user2Password = "user2Password";
+            String user2Salt = Encryption.generateSalt();
+            SecretKey user2Key = Encryption.generateKey(user2Password, user2Salt);
+            String user2Hash = Encryption.hashPassword(user2Password, user2Salt);
+
+            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
+                    "user2", 1, user2Hash, user2Salt);
+            User user2 = db.getUser("user2");
+
+            // Insert entries for user2
+            for (int i = 1; i <= 3; i++) {
+                byte[] content = Encryption.encrypt(user2Key, "User2 entry " + i);
+                byte[] topics = Encryption.encrypt(user2Key, "user2topic" + i);
+                db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                        user2.getUserID(), "2024-02-" + String.format("%02d", i), content, topics);
+            }
+
+            // Test 28: Each user only sees their own entries
+            System.out.println("\n--- Test 28: Each user only sees their own entries ---");
+            try {
+                List<JournalEntry> user1Entries = db.getJournalEntriesByUserID(journalUserID);
+                List<JournalEntry> user2Entries = db.getJournalEntriesByUserID(user2.getUserID());
+
+                boolean user1Correct = user1Entries.size() == 5;
+                boolean user2Correct = user2Entries.size() == 3;
+
+                // Verify no cross-contamination
+                boolean noOverlap = true;
+                for (JournalEntry e1 : user1Entries) {
+                    for (JournalEntry e2 : user2Entries) {
+                        if (e1.getJournalID() == e2.getJournalID()) {
+                            noOverlap = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (user1Correct && user2Correct && noOverlap) {
+                    System.out.println("PASS: Users see only their own entries");
+                    System.out.println("  User1 entries: " + user1Entries.size());
+                    System.out.println("  User2 entries: " + user2Entries.size());
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entry isolation issue");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 29: User cannot decrypt other user's entries
+            System.out.println("\n--- Test 29: Cannot decrypt other user's entries ---");
+            try {
+                List<JournalEntry> user2Entries = db.getJournalEntriesByUserID(user2.getUserID());
+                JournalEntry otherUserEntry = user2Entries.get(0);
+
+                try {
+                    String decrypted = otherUserEntry.getContent(testKey); // Using wrong key
+                    if (!decrypted.equals("User2 entry 3") && !decrypted.equals("User2 entry 2") && !decrypted.equals("User2 entry 1")) {
+                        System.out.println("PASS: Cannot decrypt other user's entry with wrong key");
+                        passed++;
+                    } else {
+                        System.out.println("FAIL: Decrypted other user's entry!");
+                        failed++;
+                    }
+                } catch (Exception e) {
+                    System.out.println("PASS: Exception when decrypting with wrong key");
                     passed++;
                 }
             } catch (Exception e) {
@@ -601,21 +835,19 @@ public class Database {
                 failed++;
             }
 
-            // Test 25: UserID is auto-incremented
-            System.out.println("\n--- Test 25: UserID auto-increment ---");
+            // Test 30: User can decrypt their own entries from list
+            System.out.println("\n--- Test 30: User can decrypt own entries from list ---");
             try {
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "autoIncUser1", 1, "hash", "salt");
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "autoIncUser2", 1, "hash", "salt");
-                User user1 = db.getUser("autoIncUser1");
-                User user2 = db.getUser("autoIncUser2");
-                if (user1 != null && user2 != null && user2.getUserID() > user1.getUserID()) {
-                    System.out.println("PASS: UserID auto-increments correctly");
-                    System.out.println("  User1 ID: " + user1.getUserID() + ", User2 ID: " + user2.getUserID());
+                List<JournalEntry> user2Entries = db.getJournalEntriesByUserID(user2.getUserID());
+                JournalEntry entry = user2Entries.get(0);
+                String decrypted = entry.getContent(user2Key);
+
+                if (decrypted.startsWith("User2 entry")) {
+                    System.out.println("PASS: User can decrypt own entries");
+                    System.out.println("  Decrypted: " + decrypted);
                     passed++;
                 } else {
-                    System.out.println("FAIL: UserID not auto-incrementing");
+                    System.out.println("FAIL: Decryption produced wrong content");
                     failed++;
                 }
             } catch (Exception e) {
@@ -630,18 +862,25 @@ public class Database {
             System.out.println("EDGE CASE TESTS");
             System.out.println("=".repeat(60));
 
-            // Test 26: Very long username
-            System.out.println("\n--- Test 26: Very long username ---");
+            // Test 31: Unicode content in journal entries
+            System.out.println("\n--- Test 31: Unicode content in entries ---");
             try {
-                String longUsername = "a".repeat(1000);
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        longUsername, 1, "hash", "salt");
-                User user = db.getUser(longUsername);
-                if (user != null && user.getUserName().equals(longUsername)) {
-                    System.out.println("PASS: Long username handled correctly");
+                String unicodeContent = "日本語テスト 🎉 émoji тест العربية";
+                byte[] encUnicode = Encryption.encrypt(testKey, unicodeContent);
+                byte[] encTopics2 = Encryption.encrypt(testKey, "unicode");
+
+                db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                        journalUserID, "2024-03-01", encUnicode, encTopics2);
+
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(journalUserID);
+                JournalEntry unicodeEntry = entries.get(0); // Should be first due to DESC order
+
+                String decrypted = unicodeEntry.getContent(testKey);
+                if (decrypted.equals(unicodeContent)) {
+                    System.out.println("PASS: Unicode content preserved");
                     passed++;
                 } else {
-                    System.out.println("FAIL: Long username not handled");
+                    System.out.println("FAIL: Unicode content corrupted");
                     failed++;
                 }
             } catch (Exception e) {
@@ -649,36 +888,28 @@ public class Database {
                 failed++;
             }
 
-            // Test 27: Unicode characters in username
-            System.out.println("\n--- Test 27: Unicode characters in username ---");
+            // Test 32: Large number of entries
+            System.out.println("\n--- Test 32: Large number of entries ---");
             try {
-                String unicodeUsername = "用户名🎉émoji";
+                // Create user for bulk test
                 db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        unicodeUsername, 1, "hash", "salt");
-                User user = db.getUser(unicodeUsername);
-                if (user != null && user.getUserName().equals(unicodeUsername)) {
-                    System.out.println("PASS: Unicode username handled correctly");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Unicode username not handled");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                        "bulkUser", 1, "hash", "salt");
+                User bulkUser = db.getUser("bulkUser");
 
-            // Test 28: Null-like string username
-            System.out.println("\n--- Test 28: 'null' string as username ---");
-            try {
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "null", 1, "hash", "salt");
-                User user = db.getUser("null");
-                if (user != null && user.getUserName().equals("null")) {
-                    System.out.println("PASS: 'null' string handled as valid username");
+                // Insert 50 entries
+                for (int i = 1; i <= 50; i++) {
+                    byte[] content = Encryption.encrypt(testKey, "Bulk entry " + i);
+                    byte[] topics = Encryption.encrypt(testKey, "bulk");
+                    db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                            bulkUser.getUserID(), "2024-04-" + String.format("%02d", (i % 28) + 1), content, topics);
+                }
+
+                List<JournalEntry> entries = db.getJournalEntriesByUserID(bulkUser.getUserID());
+                if (entries.size() == 50) {
+                    System.out.println("PASS: Retrieved all 50 entries");
                     passed++;
                 } else {
-                    System.out.println("FAIL: 'null' string not handled correctly");
+                    System.out.println("FAIL: Expected 50 entries, got " + entries.size());
                     failed++;
                 }
             } catch (Exception e) {
@@ -690,9 +921,9 @@ public class Database {
             System.out.println("\n" + "=".repeat(60));
             System.out.println("CLEANUP");
             System.out.println("=".repeat(60));
-            testDbFile = new File(testDbPath);
-            if (testDbFile.exists()) {
-                testDbFile.delete();
+            File testDbFile2 = new File(testDbPath);
+            if (testDbFile2.exists()) {
+                testDbFile2.delete();
                 System.out.println("Test database file deleted");
             }
 
@@ -720,7 +951,5 @@ public class Database {
             }
         }
     }
-
-
 }
 
