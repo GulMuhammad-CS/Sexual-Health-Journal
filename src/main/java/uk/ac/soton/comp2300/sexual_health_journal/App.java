@@ -26,10 +26,9 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         try{
-            Database database=new Database("journal_db.db");
-            database.createDatabase();
-//            LoginController loginController=new LoginController(database);
-//            RegistrationController registrationController=new RegistrationController(database);
+            this.database=new Database(Database.name);
+            this.database.createDatabase();
+
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -46,6 +45,16 @@ public class App extends Application {
 
     public static void main(String[] args) {
         launch();
+    }
+
+    public Database getDatabase() {
+        return database;
+    }
+    public void setCurrentUser(User currentUser) {
+        this.currentUser = currentUser;
+    }
+    public User getCurrentUser() {
+        return currentUser;
     }
 
     public void loadBaseLayout() {

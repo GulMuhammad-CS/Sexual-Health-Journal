@@ -10,8 +10,27 @@ import java.util.logging.Logger;
 
 public class Database {
     private final String connectionString;
-    private static final String url="jdbc:sqlite:journal_db.db";
+    public static final String name="journal_db.db";
     private static final Logger logger=Logger.getLogger(Database.class.getName());
+    static {
+        Logger rootLogger = Logger.getLogger("");
+
+        for (java.util.logging.Handler handler : rootLogger.getHandlers()) {
+            rootLogger.removeHandler(handler);
+        }
+
+
+        java.util.logging.StreamHandler standardOutHandler =
+                new java.util.logging.StreamHandler(System.out, new java.util.logging.SimpleFormatter()) {
+                    @Override
+                    public synchronized void publish(java.util.logging.LogRecord record) {
+                        super.publish(record);
+                        flush();
+                    }
+                };
+        standardOutHandler.setLevel(Level.ALL);
+        rootLogger.addHandler(standardOutHandler);
+    }
     public Database(String dbPath) {
         this.connectionString="jdbc:sqlite:"+dbPath;
     }
@@ -68,8 +87,7 @@ public class Database {
                 statement.setObject(i+1,args[i]);
             }
             statement.executeUpdate();
-            logger.info("Database updated successfully"+sql
-            );
+            System.out.println("Database updated successfully"+sql);
         }
         catch (SQLException e){
             logger.log(Level.SEVERE, "Database update failed"+sql, e);
