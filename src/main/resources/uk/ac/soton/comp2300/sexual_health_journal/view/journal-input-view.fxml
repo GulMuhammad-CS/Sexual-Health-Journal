@@ -39,7 +39,7 @@
 
         <HBox spacing="15" alignment="CENTER_RIGHT">
             <children>
-                <Label fx:id="statusLabel" text="" style="-fx-text-fill: -fx-text-secondary;" visible="false"/>
+                <Label fx:id="responseLabel" text="" style="-fx-text-fill: -fx-text-secondary;" visible="false"/>
 
                 <Region HBox.hgrow="ALWAYS" />
 

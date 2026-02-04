@@ -1,6 +1,8 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
+import javafx.fxml.FXML;
 import javafx.scene.media.AudioClip;
+import javafx.scene.control.Label;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 
@@ -9,6 +11,8 @@ import java.util.Objects;
 public abstract class BaseController {
     protected App app;
     protected Database database;
+    @FXML protected Label responseLabel;
+
     public void setApp(App app) {
 
         this.app = app;
@@ -19,6 +23,19 @@ public abstract class BaseController {
 
     public void attachEvents() {
 
+    }
+
+    protected void bindResponseLabelVisibility() {
+        if (responseLabel != null) {
+            responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
+        }
+    }
+
+    protected void clearStatusStyles() {
+        if (responseLabel != null) {
+            responseLabel.setText("");
+            responseLabel.getStyleClass().removeAll("success-label", "error-label");
+        }
     }
 
     protected void playSound(String fileName) {
@@ -36,5 +53,23 @@ public abstract class BaseController {
 
     protected void playErrorSound() {
         playSound("error.mp3");
+    }
+
+    protected void displayError(String error) {
+        playErrorSound();
+        if (responseLabel != null) {
+            clearStatusStyles();
+            responseLabel.getStyleClass().add("error-label");
+            responseLabel.setText(error);
+        }
+    }
+
+    protected void displaySuccess(String message) {
+        playSuccessSound();
+        if (responseLabel != null) {
+            clearStatusStyles();
+            responseLabel.getStyleClass().add("success-label");
+            responseLabel.setText(message);
+        }
     }
 }

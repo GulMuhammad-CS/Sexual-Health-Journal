@@ -12,11 +12,11 @@ public class JournalInputController extends BaseController {
     @FXML private TextArea contentArea;
     @FXML private Button submitButton;
     @FXML private Button cancelButton;
-    @FXML private Label statusLabel;
+    @FXML private Label responseLabel;
 
     public void attachEvents() {
         submitButton.setOnAction(e -> onSubmit());
-        submitButton.disabledProperty(Bindings.or(titleField.textProperty().isEmpty(), contentArea.textProperty().isEmpty()));
+        submitButton.disableProperty().bind(Bindings.or(titleField.textProperty().isEmpty(), contentArea.textProperty().isEmpty()));
         cancelButton.setOnAction(e -> onCancel());
     }
 
@@ -25,6 +25,9 @@ public class JournalInputController extends BaseController {
         // Create journal object based on journal content
         // Future: process journal to find topics etc.
         // Pass journal and user to journal query to save journal
+        if (titleField.getText().isEmpty()) {
+
+        }
     }
 
     private void onCancel() {
