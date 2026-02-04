@@ -5,6 +5,7 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.security.*;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
@@ -12,7 +13,7 @@ import java.util.Base64;
 
 public class Encryption {
 
-    public static byte[] iv;
+    // public static byte[] iv;
 
 
     // Encryption method
@@ -21,16 +22,28 @@ public class Encryption {
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         encryptionCipher.init(Cipher.ENCRYPT_MODE, userKey);
         byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
-        iv = encryptionCipher.getIV();
-        return encryptedBytes;
+        byte[] iv = encryptionCipher.getIV();
+
+        ByteBuffer byteBuffer = ByteBuffer.allocate(iv.length + encryptedBytes.length);
+        byteBuffer.put(iv);
+        byteBuffer.put(encryptedBytes);
+        return byteBuffer.array();
     }
 
     // Decryption method
     public static String decrypt(SecretKey userKey, byte[] data) throws Exception {
+
+        ByteBuffer byteBuffer = ByteBuffer.wrap(data);
+        byte[] iv = new byte[12];
+        byteBuffer.get(iv);
+
+        byte[] ciphertext = new byte[byteBuffer.remaining()];
+        byteBuffer.get(ciphertext);
+
         Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         GCMParameterSpec spec = new GCMParameterSpec(128, iv);
         decryptionCipher.init(Cipher.DECRYPT_MODE, userKey, spec);
-        byte[] decryptedBytes = decryptionCipher.doFinal(data);
+        byte[] decryptedBytes = decryptionCipher.doFinal(ciphertext);
         return new String(decryptedBytes);
     }
 
