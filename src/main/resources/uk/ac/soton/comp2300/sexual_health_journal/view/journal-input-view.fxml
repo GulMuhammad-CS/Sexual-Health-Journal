@@ -10,12 +10,12 @@
 <?import javafx.scene.layout.Region?>
 
 <VBox alignment="TOP_CENTER" spacing="20.0"
-      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.JournalInputController"
       style="-fx-background-color: transparent; -fx-padding: 30;">
 
     <VBox alignment="CENTER_LEFT" maxWidth="800" spacing="5">
-        <Label text="New Journal Entry" styleClass="h1" />
+        <Label text="Write today's journal entry..." styleClass="h1" />
         <Label text="Capture your thoughts, feelings, and experiences." styleClass="text-secondary" style="-fx-font-size: 14px;"/>
     </VBox>
 
@@ -26,7 +26,7 @@
 
         <VBox spacing="5">
             <Label text="Title" styleClass="h2" style="-fx-font-size: 16px;"/>
-            <TextField fx:id="titleField" promptText="e.g., Reflections on today..." />
+            <TextField fx:id="titleField" promptText="e.g. Reflections on my partner..." />
         </VBox>
 
         <VBox spacing="5" VBox.vgrow="ALWAYS">
