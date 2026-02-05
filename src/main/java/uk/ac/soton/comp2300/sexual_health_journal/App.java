@@ -11,6 +11,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 
+import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -22,6 +23,15 @@ public class App extends Application {
     private User currentUser;
     private Database database;
     private JournalProcessor journalProcessor;
+    private SecretKey secretKey;
+
+    public void setSecretKey(SecretKey secretKey) {
+        this.secretKey = secretKey;
+    }
+
+    public SecretKey getSecretKey() {
+        return this.secretKey;
+    }
 
     @Override
     public void start(Stage stage) throws IOException {

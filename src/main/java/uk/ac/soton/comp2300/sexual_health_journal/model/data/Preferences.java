@@ -1,0 +1,48 @@
+package uk.ac.soton.comp2300.sexual_health_journal.model.data;
+
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+
+public class Preferences {
+    int userID;
+    private final BooleanProperty generalTerms;
+    private final BooleanProperty journalProcessing;
+    private final BooleanProperty journalDeletion;
+
+    public Preferences(int userID, boolean generalTerms, boolean journalProcessing, boolean journalDeletion) {
+        this.userID = userID;
+        this.generalTerms = new SimpleBooleanProperty(generalTerms);
+        this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
+        this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
+    }
+
+    public int getUserID() {
+        return userID;
+    }
+    public void setUserID(int userID) {
+        this.userID = userID;
+    }
+    public BooleanProperty generalTermsProperty() {
+        return generalTerms;
+    }
+    public BooleanProperty journalProcessingProperty() {
+        return journalProcessing;
+    }
+    public BooleanProperty journalDeletionProperty() {
+        return journalDeletion;
+    }
+    public boolean isGeneralTerms() {
+        return generalTerms.get();
+    }
+    public boolean isJournalProcessing() {
+        return journalProcessing.get();
+    }
+    public boolean isJournalDeletion() {
+        return journalDeletion.get();
+    }
+
+    @Override
+    public String toString() {
+        return "Preferences{id=" + userID + ", generalTerms=" + generalTerms +", journalProcessing="+journalProcessing+", journalDeletion="+journalDeletion+'}';
+    }
+}
