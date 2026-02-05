@@ -13,9 +13,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
-
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
+import javax.crypto.SecretKey;
 import java.util.Dictionary;
 import java.util.Hashtable;
 
@@ -50,11 +52,18 @@ public class LoginController extends BaseController {
 
         if (username.isEmpty() || password.isEmpty()) {
             displayError("Please fill in all fields");
-        } else if (username.equals("username") && password.equals("password")) {
-            app.switchToHome();
-        } else {
+        }
+        try{
+            UserQueries userQueries=new UserQueries(this.database);
+            SecretKey secretKey=userQueries.verifyLogin(username, password);
+            User user=this.database.getUser(username);
+            this.app.setCurrentUser(user);
+            this.app.setSecretKey(secretKey);
+            this.app.switchToHome();
+        }
+        catch(Exception e){
             onClear();
-            displayError("Incorrect username or password");
+            displayError(e.getMessage());
         }
     }
 

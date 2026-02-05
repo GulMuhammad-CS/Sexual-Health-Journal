@@ -75,6 +75,12 @@ public class Database {
             logger.log(Level.SEVERE, "Database creation failed", e);
             throw e;
         }
+        insertPreference("Agreed to General Terms");
+        insertPreference("Disagreed to General Terms");
+        insertPreference("Opt-in to processing");
+        insertPreference("Opt-out to processing");
+        insertPreference("Opt-in to deletion");
+        insertPreference("Opt-out to deletion");
     }
     public Connection getConnection() throws SQLException{
         return DriverManager.getConnection(this.connectionString);
@@ -94,7 +100,18 @@ public class Database {
             throw e;
         }
     }
-
+    public void insertPreference (String preferenceName) throws SQLException{
+        String Query="INSERT INTO Preferences (PreferenceName) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM Preferences WHERE PreferenceName=?)";
+        try(Connection connection=getConnection();
+        PreparedStatement statement=connection.prepareStatement(Query)){
+            statement.setString(1,preferenceName);
+            statement.setString(2,preferenceName);
+            int rowsAffected=statement.executeUpdate();
+            if(rowsAffected>0){
+                logger.info("Preference inserted successfully: "+preferenceName);
+            }
+        }
+    }
     public User getUser(String username) throws SQLException{
         String query="SELECT UserID, UserName, PreferenceID, Hash, SaltHash FROM Users WHERE UserName= ?;";
         try (Connection connection=getConnection();
