@@ -61,4 +61,6 @@ public class User {
                 ", salt='" + saltHash + '\'' +
                 '}';
     }
+
 }
+

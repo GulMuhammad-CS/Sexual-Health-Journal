@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 import java.util.Dictionary;
@@ -113,6 +114,7 @@ public class RegistrationController extends BaseController {
     }
 
     private void attemptRegistration(String username, String password) {
+        UserQueries userQueries=new UserQueries(this.database);
         // Calls to database in attempt to register new user
 
         // Info to be saved:
@@ -122,7 +124,9 @@ public class RegistrationController extends BaseController {
         onClear();
         try {
             // Format username, password, user preferences
-            // e.g. userQueries.saveNewUser(username, password, prefs)
+            // e.g. userQueries.saveNewUser(username, password, prefs)pre
+            userQueries.registerUser(username, password);
+
             displaySuccess(String.format("Successfully registered user: %s", username));
             // Reset terms preferences etc.
         } catch (Exception e) {
