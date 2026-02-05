@@ -1,27 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<GridPane prefHeight="296.0" prefWidth="317.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.HomeController">     <columnConstraints>
-       <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-       <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-     </columnConstraints>
-     <rowConstraints>
-       <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-       <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-       <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-     </rowConstraints>
-      <children>
-      <Button fx:id="PreviousEntriesButton" mnemonicParsing="false" text="&lt;-" GridPane.rowIndex="1" />
-          <Button fx:id="InputButton" text="Write a new one" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-          <Label fx:id="titleLabel" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h1" text="Home Page" textAlignment="CENTER" wrapText="true" GridPane.columnIndex="1" />
-         <Button fx:id="MoreEntriesButton" mnemonicParsing="false" text="-&gt;" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="1" />
-         <Button fx:id="PreviousJournal3" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-         <Button fx:id="PreviousJournal2" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-          <Button fx:id="PreviousJournal1" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-      </children>
+<GridPane alignment="CENTER" prefHeight="296.0" prefWidth="317.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.HomeController">
+    <columnConstraints>
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+    </rowConstraints>
+    <children>
+        <Button fx:id="PreviousEntriesButton" text="&lt;-" GridPane.rowIndex="1" GridPane.halignment="CENTER" />
+        <Button fx:id="InputButton" text="Write a new one" GridPane.columnIndex="2" GridPane.rowIndex="2" GridPane.halignment="CENTER" />
+        <Label fx:id="titleLabel" alignment="CENTER" styleClass="h1" text="Home Page" textAlignment="CENTER" GridPane.columnIndex="0" GridPane.columnSpan="5" GridPane.halignment="CENTER" />
+        <Button fx:id="MoreEntriesButton" mnemonicParsing="false" text="-&gt;" GridPane.columnIndex="4" GridPane.rowIndex="1" GridPane.halignment="CENTER" />
+        <Button fx:id="PreviousJournal3" GridPane.columnIndex="3" GridPane.rowIndex="1" GridPane.halignment="CENTER" />
+        <Button fx:id="PreviousJournal2" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.halignment="CENTER" />
+        <Button fx:id="PreviousJournal1" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.halignment="CENTER" />
+    </children>
 </GridPane>

@@ -4,7 +4,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
-import uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousController;
+import uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousIndividualController;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
@@ -73,6 +73,10 @@ public class App extends Application {
         loadBaseLayout();
         DigestView view = new DigestView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }public void switchToPreviousOverview() {
+        loadBaseLayout();
+        PreviousOverviewView view = new PreviousOverviewView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
 
     public void switchToJournalInput() {
@@ -103,20 +107,24 @@ public class App extends Application {
         loadBaseLayout();
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    }public void switchToAccount() {
+        loadBaseLayout();
+        AccountView view = new AccountView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
     public List<JournalEntry> getPreviousJournals(){
-        JournalEntry Journal1=new JournalEntry(0,"01/01/2026","This is my first journal entry");   //Oldest journal entry is lowest ID
+            JournalEntry Journal1=new JournalEntry(0,"01/01/2026","This is my first journal entry");   //Oldest journal entry is lowest ID
         JournalEntry Journal2=new JournalEntry(1,"15/01/2026","This is my second journal entry");
         JournalEntry Journal3=new JournalEntry(2,"01/02/2026","This is my third journal entry");
         JournalEntry Journal4=new JournalEntry(3,"15/02/2026","This is my fourth journal entry");
         JournalEntry Journal5=new JournalEntry(4,"01/03/2026","This is my fifth journal entry");
         JournalEntry Journal6=new JournalEntry(5,"15/03/2026","This is my sixth journal entry");
-        return List.of(Journal1,Journal2,Journal3,Journal4,Journal5,Journal6);
+        return List.of(Journal1,Journal2,Journal3,Journal4,Journal5);
     }public void switchToReadPreviousJournal(int i){
         JournalEntry currentJournal=this.getPreviousJournals().get((i));
         loadBaseLayout();
-        PreviousView view = new PreviousView(this);
-        PreviousController controller = (PreviousController) view.getController();
+        PreviousIndividualView view = new PreviousIndividualView(this);
+        PreviousIndividualController controller = (PreviousIndividualController) view.getController();
         controller.setJournalEntry(currentJournal);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
@@ -131,7 +139,8 @@ public class App extends Application {
             return this.getPreviousJournals().get(current.getId()-1);
         }
         return null;
-    }public String getMessage(){
+    }
+    public String getMessage(){
         return "Hello, Welcome Home Page";
     }
 }

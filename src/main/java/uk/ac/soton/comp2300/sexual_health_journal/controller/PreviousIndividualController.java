@@ -4,7 +4,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 
-public class PreviousController extends BaseController {
+public class PreviousIndividualController extends BaseController {
     private JournalEntry journalEntry;
     @FXML private Label entryBox;
     @FXML private Label titleLabel;
