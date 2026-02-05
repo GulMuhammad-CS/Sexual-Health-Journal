@@ -1,6 +1,7 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
@@ -44,13 +45,15 @@ public class Database {
         String createUserTable="CREATE TABLE IF NOT EXISTS Users (" +
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserName TEXT NOT NULL," +
-                "PreferenceID INTEGER NOT NULL," +
                 "Hash TEXT NOT NULL," +
-                "SaltHash TEXT NOT NULL," +
-                "FOREIGN KEY(PreferenceID) REFERENCES Preferences(PreferenceID) ON DELETE CASCADE);";
+                "SaltHash TEXT NOT NULL" +
+                ");";
         String createPreferencesTable="CREATE TABLE IF NOT EXISTS Preferences(" +
-                "PreferenceID INTEGER PRIMARY KEY AUTOINCREMENT," +
-                "PreferenceName TEXT NOT NULL);";
+                "UserID INTEGER PRIMARY KEY," +
+                "GeneralTerms BOOLEAN NOT NULL," +
+                "JournalProcessing BOOLEAN NOT NULL," +
+                "JournalDeletion BOOLEAN NOT NULL," +
+                "FOREIGN KEY(UserID) REFERENCES Users(UserID));";
         String createJournalTable="CREATE TABLE IF NOT EXISTS JournalEntries(" +
                 "JournalID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserID INTEGER NOT NULL," +
@@ -82,7 +85,11 @@ public class Database {
         }
     }
     public Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(this.connectionString);
+        Connection connection = DriverManager.getConnection(this.connectionString);
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+        }
+        return connection;
     }
     //must be used for any insertion, or editing queries to prevent sql injection attacks, see example in test to see example input
     public void executeUpdate(String sql, Object... args) throws SQLException{
@@ -101,7 +108,7 @@ public class Database {
     }
 
     public User getUser(String username) throws SQLException{
-        String query="SELECT UserID, UserName, PreferenceID, Hash, SaltHash FROM Users WHERE UserName= ?;";
+        String query="SELECT UserID, UserName, Hash, SaltHash FROM Users WHERE UserName= ?;";
         try (Connection connection=getConnection();
         PreparedStatement statement=connection.prepareStatement(query)){
             statement.setString(1, username);
@@ -110,7 +117,6 @@ public class Database {
                     return new User(
                             resultSet.getInt("UserID"),
                             resultSet.getString("UserName"),
-                            resultSet.getInt("PreferenceID"),
                             resultSet.getString("Hash"),
                             resultSet.getString("SaltHash")
                     );
@@ -118,6 +124,23 @@ public class Database {
 
             }
 
+        }
+    }
+
+    public Preferences getPreferences(Integer userID) throws SQLException{
+        String query="SELECT UserID, GeneralTerms, JournalProcessing, JournalDeletion FROM Preferences WHERE UserID= ?;";
+        try (Connection connection=getConnection();
+             PreparedStatement statement=connection.prepareStatement(query)){
+            statement.setInt(1, userID);
+            try (ResultSet resultSet=statement.executeQuery()){
+                if(resultSet.next()){
+                    boolean generalTermsRaw = resultSet.getBoolean("GeneralTerms");
+                    boolean journalProcessingRaw = resultSet.getBoolean("JournalProcessing");
+                    boolean journalDeletionRaw = resultSet.getBoolean("JournalDeletion");
+                    return new Preferences(userID, generalTermsRaw, journalProcessingRaw, journalDeletionRaw);
+
+                }else {return null;}
+            }
         }
     }
 
@@ -408,7 +431,6 @@ public class Database {
                 User user = db.getUser("testUser1");
                 boolean allFieldsCorrect = user != null
                         && user.getUserName().equals("testUser1")
-                        && user.getPreferenceID() == 1
                         && user.getHash().equals("hashValue123")
                         && user.getSaltHash().equals("saltValue456")
                         && user.getUserID() > 0;
