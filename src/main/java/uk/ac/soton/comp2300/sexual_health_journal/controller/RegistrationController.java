@@ -123,16 +123,15 @@ public class RegistrationController extends BaseController {
         // - username
         // - password
         // - prefs
-        onClear();
         try {
-            // Format username, password, user preferences
-            // e.g. userQueries.saveNewUser(username, password, prefs)pre
-            userQueries.registerUser(username, password);
-
+            this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
+            userQueries.registerUser(username, password, this.preferences);
             displaySuccess(String.format("Successfully registered user: %s", username));
-            // Reset terms preferences etc.
+            onClear();
+            this.preferences = new Preferences(-1, false, false, false);
+            this.acceptedTerms.set(false);
         } catch (Exception e) {
-            // Exception catches for save failure - e.g. database error or non-unique username
+            e.printStackTrace();
             displayError("Failed to register user");
         }
     }
