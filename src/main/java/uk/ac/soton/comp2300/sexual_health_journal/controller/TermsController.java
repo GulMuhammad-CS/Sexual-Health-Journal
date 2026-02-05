@@ -35,10 +35,10 @@ public class TermsController extends BaseController {
     public void setPreferences(Preferences prefs) {
         this.preferences = prefs;
         if (processingCheck != null) {
-            processingCheck.selectedProperty().bindBidirectional(prefs.isJournalProcessing());
+            processingCheck.selectedProperty().bindBidirectional(prefs.journalProcessingProperty());
         }
         if (deleteCheck != null) {
-            deleteCheck.selectedProperty().bindBidirectional(prefs.isJournalDeletion());
+            deleteCheck.selectedProperty().bindBidirectional(prefs.journalDeletionProperty());
         }
     }
 
