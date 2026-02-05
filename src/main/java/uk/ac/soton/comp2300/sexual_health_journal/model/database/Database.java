@@ -79,7 +79,11 @@ public class Database {
         }
     }
     public Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(this.connectionString);
+        Connection connection = DriverManager.getConnection(this.connectionString);
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+        }
+        return connection;
     }
     //must be used for any insertion, or editing queries to prevent sql injection attacks, see example in test to see example input
     public void executeUpdate(String sql, Object... args) throws SQLException{
@@ -131,612 +135,306 @@ public class Database {
             }
         }
     }
+    //AI GENERATED TESTS
+    public static void main(String[] args) {
+        String testDbName = "test_suite_run.db";
+        int passed = 0;
+        int failed = 0;
 
-    //AI GENERATED TEST CASES
-//    public static void main(String[] args) {
-//        int passed = 0;
-//        int failed = 0;
-//
-//        String testDbPath = "test_database.db";
-//        Database db = null;
-//
-//        try {
-//            // Setup
-//            System.out.println("=".repeat(60));
-//            System.out.println("DATABASE CLASS TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Clean up any existing test database
-//            File testDbFile = new File(testDbPath);
-//            if (testDbFile.exists()) {
-//                testDbFile.delete();
-//            }
-//
-//            // ============================================================
-//            // CONSTRUCTOR TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("CONSTRUCTOR TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Test 1: Create Database instance
-//            System.out.println("\n--- Test 1: Create Database instance ---");
-//            try {
-//                db = new Database(testDbPath);
-//                System.out.println("PASS: Database instance created successfully");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 2: Create Database with different path
-//            System.out.println("\n--- Test 2: Create Database with different path ---");
-//            try {
-//                Database db2 = new Database("another_test.db");
-//                System.out.println("PASS: Database instance with different path created");
-//                passed++;
-//                // Cleanup
-//                new File("another_test.db").delete();
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // ============================================================
-//            // CREATE DATABASE TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("CREATE DATABASE TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Test 3: createDatabase creates tables
-//            System.out.println("\n--- Test 3: createDatabase creates tables ---");
-//            try {
-//                db.createDatabase();
-//                // Verify tables exist by querying sqlite_master
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery(
-//                             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")) {
-//                    int tableCount = 0;
-//                    while (rs.next()) {
-//                        tableCount++;
-//                    }
-//                    if (tableCount >= 4) {
-//                        System.out.println("PASS: Tables created successfully (found " + tableCount + " tables)");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: Expected at least 4 tables, found " + tableCount);
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 4: Users table has correct columns
-//            System.out.println("\n--- Test 4: Users table has correct columns ---");
-//            try {
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery("PRAGMA table_info(Users)")) {
-//                    boolean hasUserID = false, hasUserName = false, hasPreferenceID = false;
-//                    boolean hasHash = false, hasSaltHash = false;
-//                    while (rs.next()) {
-//                        String colName = rs.getString("name");
-//                        switch (colName) {
-//                            case "UserID" -> hasUserID = true;
-//                            case "UserName" -> hasUserName = true;
-//                            case "PreferenceID" -> hasPreferenceID = true;
-//                            case "Hash" -> hasHash = true;
-//                            case "SaltHash" -> hasSaltHash = true;
-//                        }
-//                    }
-//                    if (hasUserID && hasUserName && hasPreferenceID && hasHash && hasSaltHash) {
-//                        System.out.println("PASS: Users table has all required columns");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: Users table missing columns");
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 5: JournalEntries table exists
-//            System.out.println("\n--- Test 5: JournalEntries table exists ---");
-//            try {
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery(
-//                             "SELECT name FROM sqlite_master WHERE type='table' AND name='JournalEntries'")) {
-//                    if (rs.next()) {
-//                        System.out.println("PASS: JournalEntries table exists");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: JournalEntries table not found");
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 6: Resources table exists
-//            System.out.println("\n--- Test 6: Resources table exists ---");
-//            try {
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery(
-//                             "SELECT name FROM sqlite_master WHERE type='table' AND name='Resources'")) {
-//                    if (rs.next()) {
-//                        System.out.println("PASS: Resources table exists");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: Resources table not found");
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 7: Preferences table exists
-//            System.out.println("\n--- Test 7: Preferences table exists ---");
-//            try {
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery(
-//                             "SELECT name FROM sqlite_master WHERE type='table' AND name='Preferences'")) {
-//                    if (rs.next()) {
-//                        System.out.println("PASS: Preferences table exists");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: Preferences table not found");
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 8: Calling createDatabase twice doesn't fail (IF NOT EXISTS)
-//            System.out.println("\n--- Test 8: createDatabase is idempotent ---");
-//            try {
-//                db.createDatabase();
-//                db.createDatabase();
-//                System.out.println("PASS: Calling createDatabase multiple times works");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // ============================================================
-//            // GET CONNECTION TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("GET CONNECTION TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Test 9: getConnection returns valid connection
-//            System.out.println("\n--- Test 9: getConnection returns valid connection ---");
-//            try {
-//                Connection conn = db.getConnection();
-//                if (conn != null && !conn.isClosed()) {
-//                    System.out.println("PASS: Valid connection returned");
-//                    passed++;
-//                    conn.close();
-//                } else {
-//                    System.out.println("FAIL: Connection is null or closed");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 10: Multiple connections can be opened
-//            System.out.println("\n--- Test 10: Multiple connections can be opened ---");
-//            try {
-//                Connection conn1 = db.getConnection();
-//                Connection conn2 = db.getConnection();
-//                if (conn1 != null && conn2 != null && !conn1.isClosed() && !conn2.isClosed()) {
-//                    System.out.println("PASS: Multiple connections opened successfully");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Could not open multiple connections");
-//                    failed++;
-//                }
-//                conn1.close();
-//                conn2.close();
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // ============================================================
-//            // EXECUTE UPDATE TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("EXECUTE UPDATE TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Test 11: Insert user with executeUpdate
-//            System.out.println("\n--- Test 11: Insert user with executeUpdate ---");
-//            try {
-//                String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
-//                db.executeUpdate(insertSql, "testUser1", 1, "hashValue123", "saltValue456");
-//                System.out.println("PASS: User inserted successfully");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 12: Insert with special characters
-//            System.out.println("\n--- Test 12: Insert with special characters ---");
-//            try {
-//                String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
-//                db.executeUpdate(insertSql, "user'with\"special;chars", 1, "hash", "salt");
-//                System.out.println("PASS: Special characters handled correctly");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 13: Update existing record
-//            System.out.println("\n--- Test 13: Update existing record ---");
-//            try {
-//                String updateSql = "UPDATE Users SET Hash = ? WHERE UserName = ?";
-//                db.executeUpdate(updateSql, "newHashValue", "testUser1");
-//                User user = db.getUser("testUser1");
-//                if (user != null && user.getHash().equals("newHashValue")) {
-//                    System.out.println("PASS: Record updated successfully");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Update did not apply");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 14: Delete record
-//            System.out.println("\n--- Test 14: Delete record ---");
-//            try {
-//                // Insert a user to delete
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        "toDelete", 1, "hash", "salt");
-//                // Delete the user
-//                db.executeUpdate("DELETE FROM Users WHERE UserName = ?", "toDelete");
-//                User user = db.getUser("toDelete");
-//                if (user == null) {
-//                    System.out.println("PASS: Record deleted successfully");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Record still exists");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 15: executeUpdate with no parameters
-//            System.out.println("\n--- Test 15: executeUpdate with no parameters ---");
-//            try {
-//                db.executeUpdate("DELETE FROM Users WHERE UserName = 'nonexistent'");
-//                System.out.println("PASS: executeUpdate with no params works");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 16: executeUpdate with invalid SQL throws exception
-//            System.out.println("\n--- Test 16: Invalid SQL throws exception ---");
-//            try {
-//                db.executeUpdate("INVALID SQL STATEMENT");
-//                System.out.println("FAIL: Should have thrown exception");
-//                failed++;
-//            } catch (SQLException e) {
-//                System.out.println("PASS: SQLException thrown for invalid SQL");
-//                passed++;
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Wrong exception type - " + e.getClass().getName());
-//                failed++;
-//            }
-//
-//            // Test 17: SQL injection is prevented
-//            System.out.println("\n--- Test 17: SQL injection is prevented ---");
-//            try {
-//                String maliciousInput = "'; DROP TABLE Users; --";
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        maliciousInput, 1, "hash", "salt");
-//                // Verify Users table still exists
-//                try (Connection conn = db.getConnection();
-//                     Statement stmt = conn.createStatement();
-//                     ResultSet rs = stmt.executeQuery(
-//                             "SELECT name FROM sqlite_master WHERE type='table' AND name='Users'")) {
-//                    if (rs.next()) {
-//                        System.out.println("PASS: SQL injection prevented, table still exists");
-//                        passed++;
-//                    } else {
-//                        System.out.println("FAIL: SQL injection succeeded, table dropped!");
-//                        failed++;
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // ============================================================
-//            // GET USER TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("GET USER TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Clean up and insert fresh test user
-//            db.executeUpdate("DELETE FROM Users WHERE UserName LIKE 'getUser%'");
-//            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                    "getUserTest", 2, "testHash123", "testSalt456");
-//
-//            // Test 18: Get existing user
-//            System.out.println("\n--- Test 18: Get existing user ---");
-//            try {
-//                User user = db.getUser("getUserTest");
-//                if (user != null) {
-//                    System.out.println("PASS: User found");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: User not found");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 19: Verify all user fields are populated correctly
-//            System.out.println("\n--- Test 19: User fields populated correctly ---");
-//            try {
-//                User user = db.getUser("getUserTest");
-//                boolean allFieldsCorrect = user != null
-//                        && user.getUserName().equals("getUserTest")
-//                        && user.getPreferenceID() == 2
-//                        && user.getHash().equals("testHash123")
-//                        && user.getSaltHash().equals("testSalt456")
-//                        && user.getUserID() > 0;
-//                if (allFieldsCorrect) {
-//                    System.out.println("PASS: All user fields populated correctly");
-//                    System.out.println("  UserID: " + user.getUserID());
-//                    System.out.println("  UserName: " + user.getUserName());
-//                    System.out.println("  PreferenceID: " + user.getPreferenceID());
-//                    System.out.println("  Hash: " + user.getHash());
-//                    System.out.println("  SaltHash: " + user.getSaltHash());
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Some fields incorrect");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 20: Get non-existent user returns null
-//            System.out.println("\n--- Test 20: Non-existent user returns null ---");
-//            try {
-//                User user = db.getUser("nonExistentUser12345");
-//                if (user == null) {
-//                    System.out.println("PASS: Null returned for non-existent user");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Should have returned null");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 21: Get user with empty string
-//            System.out.println("\n--- Test 21: Empty username returns null ---");
-//            try {
-//                User user = db.getUser("");
-//                if (user == null) {
-//                    System.out.println("PASS: Null returned for empty username");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Should have returned null");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 22: Get user with special characters in name
-//            System.out.println("\n--- Test 22: Get user with special characters ---");
-//            try {
-//                User user = db.getUser("user'with\"special;chars");
-//                if (user != null && user.getUserName().equals("user'with\"special;chars")) {
-//                    System.out.println("PASS: User with special characters retrieved");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Could not retrieve user with special characters");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 23: SQL injection in getUser is prevented
-//            System.out.println("\n--- Test 23: SQL injection in getUser prevented ---");
-//            try {
-//                User user = db.getUser("' OR '1'='1");
-//                // This should return null, not all users
-//                if (user == null) {
-//                    System.out.println("PASS: SQL injection prevented");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: SQL injection might have worked");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("PASS: SQL injection safely handled with exception");
-//                passed++;
-//            }
-//
-//            // Test 24: Case sensitivity of username lookup
-//            System.out.println("\n--- Test 24: Username case sensitivity ---");
-//            try {
-//                User user = db.getUser("GETUSERTEST");
-//                if (user == null) {
-//                    System.out.println("INFO: Username lookup is case-sensitive");
-//                    passed++;
-//                } else {
-//                    System.out.println("INFO: Username lookup is case-insensitive");
-//                    passed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 25: UserID is auto-incremented
-//            System.out.println("\n--- Test 25: UserID auto-increment ---");
-//            try {
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        "autoIncUser1", 1, "hash", "salt");
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        "autoIncUser2", 1, "hash", "salt");
-//                User user1 = db.getUser("autoIncUser1");
-//                User user2 = db.getUser("autoIncUser2");
-//                if (user1 != null && user2 != null && user2.getUserID() > user1.getUserID()) {
-//                    System.out.println("PASS: UserID auto-increments correctly");
-//                    System.out.println("  User1 ID: " + user1.getUserID() + ", User2 ID: " + user2.getUserID());
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: UserID not auto-incrementing");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // ============================================================
-//            // EDGE CASE TESTS
-//            // ============================================================
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("EDGE CASE TESTS");
-//            System.out.println("=".repeat(60));
-//
-//            // Test 26: Very long username
-//            System.out.println("\n--- Test 26: Very long username ---");
-//            try {
-//                String longUsername = "a".repeat(1000);
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        longUsername, 1, "hash", "salt");
-//                User user = db.getUser(longUsername);
-//                if (user != null && user.getUserName().equals(longUsername)) {
-//                    System.out.println("PASS: Long username handled correctly");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Long username not handled");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 27: Unicode characters in username
-//            System.out.println("\n--- Test 27: Unicode characters in username ---");
-//            try {
-//                String unicodeUsername = "用户名🎉émoji";
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        unicodeUsername, 1, "hash", "salt");
-//                User user = db.getUser(unicodeUsername);
-//                if (user != null && user.getUserName().equals(unicodeUsername)) {
-//                    System.out.println("PASS: Unicode username handled correctly");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: Unicode username not handled");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Test 28: Null-like string username
-//            System.out.println("\n--- Test 28: 'null' string as username ---");
-//            try {
-//                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-//                        "null", 1, "hash", "salt");
-//                User user = db.getUser("null");
-//                if (user != null && user.getUserName().equals("null")) {
-//                    System.out.println("PASS: 'null' string handled as valid username");
-//                    passed++;
-//                } else {
-//                    System.out.println("FAIL: 'null' string not handled correctly");
-//                    failed++;
-//                }
-//            } catch (Exception e) {
-//                System.out.println("FAIL: Exception - " + e.getMessage());
-//                failed++;
-//            }
-//
-//            // Cleanup
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("CLEANUP");
-//            System.out.println("=".repeat(60));
-//            testDbFile = new File(testDbPath);
-//            if (testDbFile.exists()) {
-//                testDbFile.delete();
-//                System.out.println("Test database file deleted");
-//            }
-//
-//            // Summary
-//            System.out.println("\n" + "=".repeat(60));
-//            System.out.println("TEST SUMMARY");
-//            System.out.println("=".repeat(60));
-//            System.out.println("Passed: " + passed);
-//            System.out.println("Failed: " + failed);
-//            System.out.println("Total:  " + (passed + failed));
-//            if (failed == 0) {
-//                System.out.println("\n✓ ALL TESTS PASSED!");
-//            } else {
-//                System.out.println("\n✗ SOME TESTS FAILED");
-//            }
-//
-//        } catch (Exception e) {
-//            System.err.println("Test setup failed: " + e.getMessage());
-//            e.printStackTrace();
-//
-//            // Cleanup on failure
-//            File testDbFile = new File(testDbPath);
-//            if (testDbFile.exists()) {
-//                testDbFile.delete();
-//            }
-//        }
-//    }
+        System.out.println("==========================================");
+        System.out.println("STARTING DATABASE TEST SUITE (25 CASES)");
+        System.out.println("==========================================");
+
+        // clean start
+        File dbFile = new File(testDbName);
+        if (dbFile.exists()) dbFile.delete();
+
+        Database db = null;
+
+        try {
+            // --- GROUP 1: SETUP & INITIALIZATION ---
+
+            // Test 1: Constructor
+            System.out.print("Test 1: Constructor initialization... ");
+            try {
+                db = new Database(testDbName);
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 2: Create Database (Schema)
+            System.out.print("Test 2: Creating tables (Schema)... ");
+            try {
+                db.createDatabase();
+                // Verify by trying to query a system table
+                db.getConnection().createStatement().execute("SELECT * FROM Users");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 3: Idempotency (Running createDatabase twice shouldn't crash)
+            System.out.print("Test 3: Re-running createDatabase (Idempotency)... ");
+            try {
+                db.createDatabase();
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 4: Get Connection
+            System.out.print("Test 4: Testing getConnection()... ");
+            try (Connection conn = db.getConnection()) {
+                if (conn != null && !conn.isClosed()) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new SQLException("Connection closed");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
 
 
+            // --- GROUP 2: USER OPERATIONS ---
+
+            // Test 5: Insert Valid User
+            System.out.print("Test 5: Insert valid user... ");
+            try {
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        "TestUser1", "hash1", "salt1");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 6: Get User (Select)
+            System.out.print("Test 6: Retrieve existing user... ");
+            try {
+                User u = db.getUser("TestUser1");
+                if (u != null && u.getUserName().equals("TestUser1")) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("User not found or mismatch");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 7: Get Non-Existent User
+            System.out.print("Test 7: Retrieve non-existent user... ");
+            try {
+                User u = db.getUser("GhostUser");
+                if (u == null) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("Should return null");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 8: SQL Injection on getUser
+            System.out.print("Test 8: SQL Injection protection (getUser)... ");
+            try {
+                User u = db.getUser("' OR '1'='1");
+                if (u == null) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("Injection succeeded!");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 9: Insert User with NULL (Should Fail due to NOT NULL constraint)
+            System.out.print("Test 9: Insert User with NULL fields (Constraint Check)... ");
+            try {
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        null, "hash", "salt");
+                System.out.println("FAIL (Expected Exception)"); failed++;
+            } catch (SQLException e) {
+                System.out.println("PASS (Caught expected error)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL (Wrong exception)"); failed++; }
+
+
+            // --- GROUP 3: PREFERENCES (FK Constraints) ---
+
+            // Test 10: Insert Preference for Existing User
+            System.out.print("Test 10: Insert Preferences for TestUser1... ");
+            try {
+                // Need ID first
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
+                        u.getUserID(), true, false, true);
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 11: Get Preferences
+            System.out.print("Test 11: Retrieve Preferences... ");
+            try {
+                User u = db.getUser("TestUser1");
+                Preferences p = db.getPreferences(u.getUserID());
+                if (p != null && p.isGeneralTerms()) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("Prefs null or incorrect");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 12: Insert Preference for Non-Existent User (FK Violation)
+            System.out.print("Test 12: Insert Prefs for Ghost User (FK Constraint)... ");
+            try {
+                db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
+                        9999, true, true, true);
+                System.out.println("FAIL (Should have thrown FK error)"); failed++;
+            } catch (SQLException e) {
+                // SQLite error code 19 is Constraint Violation
+                System.out.println("PASS (Caught FK violation)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL " + e.getMessage()); failed++; }
+
+            // Test 13: Update Preferences
+            System.out.print("Test 13: Update existing preferences... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("UPDATE Preferences SET GeneralTerms = ? WHERE UserID = ?", false, u.getUserID());
+                Preferences p = db.getPreferences(u.getUserID());
+                if (!p.isGeneralTerms()) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("Update failed");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 14: Duplicate Preference ID (UserID is Primary Key in Prefs)
+            System.out.print("Test 14: Insert Duplicate Preference Row (PK Constraint)... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
+                        u.getUserID(), true, true, true);
+                System.out.println("FAIL (Allowed duplicate PK)"); failed++;
+            } catch (SQLException e) {
+                System.out.println("PASS (Caught Unique constraint violation)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; }
+
+
+            // --- GROUP 4: JOURNAL & RESOURCES ---
+
+            // Test 15: Insert Journal Entry
+            System.out.print("Test 15: Insert Journal Entry... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                        u.getUserID(), "2026-02-05", "Today was good", "Happy");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 16: Insert Journal with Invalid UserID (FK Check)
+            System.out.print("Test 16: Insert Journal for invalid user... ");
+            try {
+                db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                        9999, "2026-02-05", "Text", "Topic");
+                System.out.println("FAIL (FK ignored)"); failed++;
+            } catch (SQLException e) {
+                System.out.println("PASS (Caught FK violation)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; }
+
+            // Test 17: Insert Resource
+            System.out.print("Test 17: Insert Resource... ");
+            try {
+                db.executeUpdate("INSERT INTO Resources (Title, Summary, adviceInfo, Image, ScenarioInfo, url, relatedTopics) VALUES (?,?,?,?,?,?,?)",
+                        "Test Title", "Sum", "Adv", "Img", "Scen", "URL", "Topic");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+
+            // --- GROUP 5: ADVANCED & EDGE CASES ---
+
+            // Test 18: Special Characters in Username
+            System.out.print("Test 18: Special Characters in Input... ");
+            try {
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        "User@!#$%^&*", "h", "s");
+                User u = db.getUser("User@!#$%^&*");
+                if (u != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Failed to retrieve special chars");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 19: Long Text Handling
+            System.out.print("Test 19: Large Text Insertion... ");
+            try {
+                String longText = "A".repeat(5000);
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        "LongUser", longText, "s");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 20: SQL Injection in update values
+            System.out.print("Test 20: SQL Injection in INSERT values... ");
+            try {
+                // Attempt to close quote and comment out rest
+                String badInput = "Test'); DROP TABLE Users; --";
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        badInput, "h", "s");
+                // If table still exists, we are good
+                db.getUser("TestUser1");
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL (Table might be dropped)"); failed++; }
+
+            // Test 21: Delete User checks FK on Preferences (Should FAIL without Cascade)
+            // Your schema does NOT have ON DELETE CASCADE for Preferences
+            System.out.print("Test 21: Delete User with existing Prefs (Constraint)... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("DELETE FROM Users WHERE UserID = ?", u.getUserID());
+                System.out.println("FAIL (Should have stopped deletion due to existing child)"); failed++;
+            } catch (SQLException e) {
+                System.out.println("PASS (Caught FK constraint preventing delete)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; }
+
+            // Test 22: Delete Journal Entries manually
+            System.out.print("Test 22: Delete Journal Entries... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("DELETE FROM JournalEntries WHERE UserID = ?", u.getUserID());
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 23: Delete Preferences manually
+            System.out.print("Test 23: Delete Preferences... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("DELETE FROM Preferences WHERE UserID = ?", u.getUserID());
+                System.out.println("PASS");
+                passed++;
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 24: Delete User (Now safe to delete because children are gone)
+            System.out.print("Test 24: Delete User (Clean)... ");
+            try {
+                User u = db.getUser("TestUser1");
+                db.executeUpdate("DELETE FROM Users WHERE UserID = ?", u.getUserID());
+                if (db.getUser("TestUser1") == null) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("User still exists");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+            // Test 25: Get Preferences for deleted user
+            System.out.print("Test 25: Get Prefs for deleted user... ");
+            try {
+                // We deleted TestUser1, logic suggests his ID is invalid now
+                // But we need to guess the old ID. Assuming it was 1.
+                Preferences p = db.getPreferences(1);
+                if (p == null) {
+                    System.out.println("PASS");
+                    passed++;
+                } else throw new Exception("Found ghost preferences");
+            } catch (Exception e) { System.out.println("FAIL"); failed++; e.printStackTrace(); }
+
+
+            // --- SUMMARY ---
+            System.out.println("==========================================");
+            System.out.println("TESTS COMPLETED");
+            System.out.println("Passed: " + passed + "/25");
+            System.out.println("Failed: " + failed + "/25");
+            System.out.println("==========================================");
+
+        } catch (Exception e) {
+            System.err.println("CRITICAL TEST SUITE FAILURE");
+            e.printStackTrace();
+        } finally {
+            //Cleanup file
+            if (dbFile.exists()) dbFile.delete();
+        }
+    }
 }
 
