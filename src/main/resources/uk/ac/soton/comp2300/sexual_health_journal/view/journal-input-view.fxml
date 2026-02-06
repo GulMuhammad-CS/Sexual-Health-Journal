@@ -24,11 +24,6 @@
             <Insets top="25" right="25" bottom="25" left="25"/>
         </padding>
 
-        <VBox spacing="5">
-            <Label text="Title" styleClass="h2" style="-fx-font-size: 16px;"/>
-            <TextField fx:id="titleField" promptText="e.g. Reflections on my partner..." />
-        </VBox>
-
         <VBox spacing="5" VBox.vgrow="ALWAYS">
             <Label text="Journal Content" styleClass="h2" style="-fx-font-size: 16px;"/>
             <TextArea fx:id="contentArea"

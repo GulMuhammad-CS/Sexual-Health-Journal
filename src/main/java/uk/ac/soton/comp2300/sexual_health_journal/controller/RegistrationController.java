@@ -104,8 +104,8 @@ public class RegistrationController extends BaseController {
         try {
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
             userQueries.registerUser(username, password, this.preferences);
-            displaySuccess(String.format("Successfully registered user: %s", username));
             onClear();
+            displaySuccess(String.format("Successfully registered user: %s", username));
             this.preferences = new Preferences(-1, false, false, false);
             this.acceptedTerms.set(false);
         } catch (Exception e) {
