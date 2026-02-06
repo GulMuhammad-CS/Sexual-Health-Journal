@@ -61,13 +61,16 @@ public class HomeController extends BaseController {
             PreviousJournal2.setText(arrEntries.get(this.currentHighest - 1).getDate());
             PreviousJournal3.setText(arrEntries.get(this.currentHighest - 2).getDate());
             PreviousJournal1.setOnAction((ActionEvent event) -> {
+                JournalEntry entry = app.getPreviousJournals().get(this.currentHighest - 1);
                 app.switchToReadPreviousJournal(this.currentHighest);
             });
             PreviousJournal2.setOnAction((ActionEvent event) -> {
-                app.switchToReadPreviousJournal(this.currentHighest - 1);
+                JournalEntry entry = app.getPreviousJournals().get(this.currentHighest - 2);
+                app.switchToReadPreviousJournal(this.currentHighest);
             });
             PreviousJournal3.setOnAction((ActionEvent event) -> {
-                app.switchToReadPreviousJournal(this.currentHighest - 2);
+                JournalEntry entry = app.getPreviousJournals().get(this.currentHighest - 3);
+                app.switchToReadPreviousJournal(this.currentHighest);
             });
         }
     }

@@ -22,8 +22,8 @@ public class PreviousIndividualController extends BaseController {
     public void setJournalEntry(JournalEntry journalEntry) {
         this.journalEntry = journalEntry;
         if (journalEntry != null) {
-            entryBox.setText(this.journalEntry.getContent());
-            titleLabel.setText(this.journalEntry.getDate());
+            entryBox.setText(this.journalEntry.getDummyContent());
+            titleLabel.setText(this.journalEntry.getDummyDate());
 
             // Update button visibility
             JournalEntry previous = app.getPreviousJournalEntry(this.journalEntry);
@@ -36,13 +36,13 @@ public class PreviousIndividualController extends BaseController {
     private void goToPrevious() {
         JournalEntry previous = app.getPreviousJournalEntry(this.journalEntry);
         if (previous != null) {
-            app.switchToReadPreviousJournal(previous.getId());
+            app.switchToReadPreviousJournal(previous.getDummyID());
         }
     }
     private void goToNext() {
         JournalEntry next = app.getNextJournalEntry(this.journalEntry);
         if (next != null) {
-            app.switchToReadPreviousJournal(next.getId());
+            app.switchToReadPreviousJournal(next.getDummyID());
         }
     }
     private void deleteEntry() {
