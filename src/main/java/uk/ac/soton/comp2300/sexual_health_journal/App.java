@@ -135,10 +135,10 @@
             List<JournalEntry> list=List.of(j1,j2,j3,j4,j5,j6);
 
             return list;
-        }public JournalEntry getNextJournalEntry(JournalEntry je) {
+        }public JournalEntry getNextJournalEntry(JournalEntry je) { //Fix these at some point
             List<JournalEntry> journals = getPreviousJournals();
-            int currentIndex = je.getJournalID() - 1;
-            if (currentIndex >= 0 && currentIndex < journals.size() - 1) {
+            int currentIndex = je.getJournalID() + 1;
+            if (currentIndex >= 0 && currentIndex < journals.size() + 1) {
                 return journals.get(currentIndex + 1);
             }
             return null;
