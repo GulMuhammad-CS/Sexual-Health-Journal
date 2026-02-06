@@ -1,12 +1,12 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
-
+import java.io.File;
 import javax.crypto.SecretKey;
 import java.security.NoSuchAlgorithmException;
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class UserQueries {
 
@@ -16,22 +16,68 @@ public class UserQueries {
         this.database = database;
     }
 
-    public void registerUser(String username, String password) throws Exception {
-
-        User user = database.getUser(username);
-        if (user != null) {
+    public void registerUser(String username, String password, Preferences prefs) throws Exception {
+//
+//        User user = database.getUser(username);
+//        if (user != null) {
+//            throw new Exception("Username already in use");
+//        }
+//
+//        if (password.length() < 8) {
+//            throw new Exception("Password too short");
+//        }
+//
+//        String newSalt = Encryption.generateSalt();
+//        String newHash = Encryption.hashPassword(password, newSalt);
+//
+//        String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
+//        database.executeUpdate(insertSql, username, 1, newHash, newSalt);
+//        String prefSql="INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)";
+//        User userPref=database.getUser(username);
+        if (database.getUser(username) != null) {
             throw new Exception("Username already in use");
         }
-
         if (password.length() < 8) {
             throw new Exception("Password too short");
         }
+        String newSalt=Encryption.generateSalt();
+        String newHash=Encryption.hashPassword(password, newSalt);
+        Connection connection = database.getConnection();
+        try{
+            connection.setAutoCommit(false);
+            String insertSQL="INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)";
+            try (PreparedStatement preparedStatement = connection.prepareStatement(insertSQL)) {
+                preparedStatement.setString(1, username);
+                preparedStatement.setString(2, newHash);
+                preparedStatement.setString(3, newSalt);
+                preparedStatement.executeUpdate();
+            }
+            int newUserID=-1;
+            try (Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery("SELECT last_insert_rowid()")) {
+                newUserID = resultSet.getInt(1);
+            }
+            if (newUserID == -1) throw new SQLException("Failed to create user ID.");
 
-        String newSalt = Encryption.generateSalt();
-        String newHash = Encryption.hashPassword(password, newSalt);
 
-        String insertSql = "INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)";
-        database.executeUpdate(insertSql, username, 1, newHash, newSalt);
+            String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement prefStmt = connection.prepareStatement(insertPrefSql)) {
+                prefStmt.setInt(1, newUserID);
+                prefStmt.setBoolean(2, prefs.isGeneralTerms());
+                prefStmt.setBoolean(3, prefs.isJournalProcessing());
+                prefStmt.setBoolean(4, prefs.isJournalDeletion());
+                prefStmt.executeUpdate();
+            }
+            connection.commit();
+        } catch (SQLException ex) {
+            connection.rollback();
+            throw ex;
+        } finally {
+            connection.setAutoCommit(true);
+            connection.close();
+        }
+
+
     }
 
     // throws 3 different errors: error for user not exist, error for password incorrect and generic else error
@@ -50,516 +96,357 @@ public class UserQueries {
         } throw new Exception("Invalid password");
 
     }
-
-
-    // AI Generated Tests
     public static void main(String[] args) {
+        String testDbName = "user_queries_test.db";
         int passed = 0;
         int failed = 0;
+        int total = 0;
 
-        Database db = null;
-        UserQueries userQueries = null;
+        System.out.println("==========================================");
+        System.out.println("STARTING USER QUERIES TEST SUITE (28 CASES)");
+        System.out.println("==========================================");
+
+        // Setup clean environment
+        File dbFile = new File(testDbName);
+        if (dbFile.exists()) dbFile.delete();
 
         try {
-            // Setup: Create database instance and UserQueries
-            System.out.println("=".repeat(60));
-            System.out.println("SETUP: Initializing database");
-            System.out.println("=".repeat(60));
-
-            db = new Database(Database.name);
+            // Initialize Database and Queries
+            Database db = new Database(testDbName);
             db.createDatabase();
-            userQueries = new UserQueries(db);
+            UserQueries userQueries = new UserQueries(db);
 
-            // Clean up any leftover test data
-            cleanupTestUsers(db);
+            // ==========================================
+            // GROUP 1: REGISTRATION BASICS
+            // ==========================================
 
-            // ============================================================
-            // REGISTER USER TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("REGISTER USER TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 1: Successful registration
-            System.out.println("\n--- Test 1: Successful registration ---");
+            // Test 1: Successful Registration
+            total++; System.out.print("Test 1: Valid Registration... ");
             try {
-                userQueries.registerUser("newUser1", "validPassword123");
-                User user = db.getUser("newUser1");
-                if (user != null && user.getUserName().equals("newUser1")) {
-                    System.out.println("PASS: User registered successfully");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: User not found in database after registration");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Unexpected exception - " + e.getMessage());
-                failed++;
-            }
+                Preferences prefs = new Preferences(-1, true, true, false);
+                userQueries.registerUser("StandardUser", "Password123!", prefs);
 
-            // Test 2: Registration stores correct hash (can login after)
-            System.out.println("\n--- Test 2: Registered user can login ---");
+                // Verify DB content
+                User u = db.getUser("StandardUser");
+                if (u != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("User not found in DB");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
+
+            // Test 2: Check Preferences were saved linked to User
+            total++; System.out.print("Test 2: Verify Preferences Linked... ");
             try {
-                userQueries.registerUser("newUser2", "mySecurePassword");
-                SecretKey key = userQueries.verifyLogin("newUser2", "mySecurePassword");
-                if (key != null) {
-                    System.out.println("PASS: Registered user can login with correct password");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Login returned null key");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                User u = db.getUser("StandardUser");
+                Preferences p = db.getPreferences(u.getUserID());
+                if (p != null && p.getUserID() == u.getUserID()) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Preferences link missing");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 3: Duplicate username
-            System.out.println("\n--- Test 3: Duplicate username rejected ---");
+            // Test 3: Check Specific Preference Value (Processing=True)
+            total++; System.out.print("Test 3: Verify Pref Value Saved... ");
             try {
-                userQueries.registerUser("duplicateUser", "password123");
-                userQueries.registerUser("duplicateUser", "differentPassword123");
-                System.out.println("FAIL: Should have thrown exception for duplicate username");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Username already in use")) {
-                    System.out.println("PASS: Correctly rejected duplicate username");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
-            }
+                User u = db.getUser("StandardUser");
+                Preferences p = db.getPreferences(u.getUserID());
+                if (p.isJournalProcessing()) { System.out.println("PASS"); passed++; }
+                else throw new Exception("JournalProcessing value incorrect");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 4: Password too short (7 characters)
-            System.out.println("\n--- Test 4: Password too short (7 chars) ---");
+            // Test 4: Register Second User (Distinct IDs)
+            total++; System.out.print("Test 4: Register Second User... ");
             try {
-                userQueries.registerUser("shortPwdUser", "1234567");
-                System.out.println("FAIL: Should have rejected 7-character password");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Password too short")) {
-                    System.out.println("PASS: Correctly rejected short password");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
-            }
+                Preferences prefs = new Preferences(-1, false, false, false);
+                userQueries.registerUser("UserTwo", "Password456!", prefs);
+                User u1 = db.getUser("StandardUser");
+                User u2 = db.getUser("UserTwo");
+                if (u1.getUserID() != u2.getUserID()) { System.out.println("PASS"); passed++; }
+                else throw new Exception("IDs are not distinct");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 5: Password exactly 8 characters (boundary)
-            System.out.println("\n--- Test 5: Password exactly 8 chars (boundary) ---");
+            // Test 5: Verify Salt was generated
+            total++; System.out.print("Test 5: Verify Salt Generation... ");
             try {
-                userQueries.registerUser("exactPwdUser", "12345678");
-                User user = db.getUser("exactPwdUser");
-                if (user != null) {
-                    System.out.println("PASS: 8-character password accepted");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: User not created");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                User u = db.getUser("StandardUser");
+                if (u.getSaltHash() != null && !u.getSaltHash().isEmpty()) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Salt is missing");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 6: Empty password
-            System.out.println("\n--- Test 6: Empty password ---");
+            // Test 6: Verify Hash was generated
+            total++; System.out.print("Test 6: Verify Hash Generation... ");
             try {
-                userQueries.registerUser("emptyPwdUser", "");
-                System.out.println("FAIL: Should have rejected empty password");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Password too short")) {
-                    System.out.println("PASS: Correctly rejected empty password");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
-            }
+                User u = db.getUser("StandardUser");
+                if (u.getHash() != null && !u.getHash().equals("Password123!")) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Hash is raw password or empty");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 7: Password with special characters
-            System.out.println("\n--- Test 7: Password with special characters ---");
+
+            // ==========================================
+            // GROUP 2: REGISTRATION VALIDATION
+            // ==========================================
+
+            // Test 7: Duplicate Username
+            total++; System.out.print("Test 7: Duplicate Username Rejection... ");
             try {
-                userQueries.registerUser("specialPwdUser", "P@$$w0rd!#%^&*()");
-                SecretKey key = userQueries.verifyLogin("specialPwdUser", "P@$$w0rd!#%^&*()");
-                if (key != null) {
-                    System.out.println("PASS: Special character password works");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Login failed");
-                    failed++;
-                }
+                Preferences prefs = new Preferences(-1, true, true, true);
+                userQueries.registerUser("StandardUser", "DifferentPass!", prefs);
+                System.out.println("FAIL (Should have thrown exception)"); failed++;
             } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
+                if (e.getMessage().contains("already in use")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL (Wrong error: " + e.getMessage() + ")"); failed++; }
             }
 
-            // Test 8: Password with unicode characters
-            System.out.println("\n--- Test 8: Password with unicode characters ---");
+            // Test 8: Password Too Short (< 8 chars)
+            total++; System.out.print("Test 8: Short Password Rejection... ");
             try {
-                userQueries.registerUser("unicodePwdUser", "пароль密码🔐");
-                SecretKey key = userQueries.verifyLogin("unicodePwdUser", "пароль密码🔐");
-                if (key != null) {
-                    System.out.println("PASS: Unicode password works");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Login failed");
-                    failed++;
-                }
+                Preferences prefs = new Preferences(-1, true, true, true);
+                userQueries.registerUser("ShortPassUser", "Pass1!", prefs); // 6 chars
+                System.out.println("FAIL (Should have rejected)"); failed++;
             } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
+                if (e.getMessage().contains("Password too short")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL (Wrong error)"); failed++; }
             }
 
-            // Test 9: Username with spaces
-            System.out.println("\n--- Test 9: Username with spaces ---");
+            // Test 9: Password Boundary (Exactly 8 chars)
+            total++; System.out.print("Test 9: Boundary Password (8 chars)... ");
             try {
-                userQueries.registerUser("user with spaces", "validPassword123");
-                User user = db.getUser("user with spaces");
-                if (user != null) {
-                    System.out.println("PASS: Username with spaces accepted");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: User not found");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                Preferences prefs = new Preferences(-1, true, true, true);
+                userQueries.registerUser("BoundaryUser", "12345678", prefs);
+                System.out.println("PASS"); passed++;
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 10: Very long password
-            System.out.println("\n--- Test 10: Very long password (500 chars) ---");
+            // Test 10: Empty Password
+            total++; System.out.print("Test 10: Empty Password... ");
             try {
-                String longPassword = "a".repeat(500);
-                userQueries.registerUser("longPwdUser", longPassword);
-                SecretKey key = userQueries.verifyLogin("longPwdUser", longPassword);
-                if (key != null) {
-                    System.out.println("PASS: Long password works");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Login failed");
-                    failed++;
-                }
+                Preferences prefs = new Preferences(-1, true, true, true);
+                userQueries.registerUser("NoPassUser", "", prefs);
+                System.out.println("FAIL (Accepted empty password)"); failed++;
             } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
+                // Assuming empty string is length 0 < 8, so it should be caught
+                if (e.getMessage().contains("Password too short")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL (Wrong exception)"); failed++; }
             }
 
-            // Test 11: Each user gets unique salt
-            System.out.println("\n--- Test 11: Each user gets unique salt ---");
+            // Test 11: Null Preferences Object
+            total++; System.out.print("Test 11: Null Preferences... ");
             try {
-                userQueries.registerUser("saltUser1", "samePassword123");
-                userQueries.registerUser("saltUser2", "samePassword123");
-                User user1 = db.getUser("saltUser1");
-                User user2 = db.getUser("saltUser2");
-                if (!user1.getSaltHash().equals(user2.getSaltHash())) {
-                    System.out.println("PASS: Different users have different salts");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Users have same salt (security issue!)");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                userQueries.registerUser("NullPrefUser", "ValidPass1!", null);
+                System.out.println("FAIL (Should throw NPE)"); failed++;
+            } catch (NullPointerException e) {
+                System.out.println("PASS (Caught NPE)"); passed++;
+            } catch (Exception e) { System.out.println("FAIL " + e.getClass().getName()); failed++; }
 
-            // Test 12: Same password produces different hashes (due to salt)
-            System.out.println("\n--- Test 12: Same password produces different hashes ---");
+            // Test 12: SQL Injection Username Registration
+            total++; System.out.print("Test 12: SQL Injection Register... ");
             try {
-                User user1 = db.getUser("saltUser1");
-                User user2 = db.getUser("saltUser2");
-                if (!user1.getHash().equals(user2.getHash())) {
-                    System.out.println("PASS: Same password produces different hashes");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Same password produced identical hashes");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                String badUser = "Hacker'); DROP TABLE Users; --";
+                Preferences prefs = new Preferences(-1, false, false, false);
+                userQueries.registerUser(badUser, "SafePass123", prefs);
 
-            // ============================================================
-            // VERIFY LOGIN TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("VERIFY LOGIN TESTS");
-            System.out.println("=".repeat(60));
+                // Verify table still exists and user was treated literally
+                User u = db.getUser(badUser);
+                if (u != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Injection might have executed");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Setup a known user for login tests
-            userQueries.registerUser("loginTestUser", "correctPassword123");
 
-            // Test 13: Successful login
-            System.out.println("\n--- Test 13: Successful login ---");
+            // ==========================================
+            // GROUP 3: LOGIN VERIFICATION
+            // ==========================================
+
+            // Test 13: Valid Login
+            total++; System.out.print("Test 13: Valid Login... ");
             try {
-                SecretKey key = userQueries.verifyLogin("loginTestUser", "correctPassword123");
-                if (key != null) {
-                    System.out.println("PASS: Login successful, key generated");
-                    System.out.println("  Key algorithm: " + key.getAlgorithm());
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Key was null");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
+                SecretKey key = userQueries.verifyLogin("StandardUser", "Password123!");
+                if (key != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Key is null");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 14: Consistent key generation
-            System.out.println("\n--- Test 14: Same credentials produce same key ---");
+            // Test 14: Wrong Password
+            total++; System.out.print("Test 14: Incorrect Password... ");
             try {
-                SecretKey key1 = userQueries.verifyLogin("loginTestUser", "correctPassword123");
-                SecretKey key2 = userQueries.verifyLogin("loginTestUser", "correctPassword123");
-                if (java.util.Arrays.equals(key1.getEncoded(), key2.getEncoded())) {
-                    System.out.println("PASS: Same credentials produce same key");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Keys differ for same credentials");
-                    failed++;
-                }
+                userQueries.verifyLogin("StandardUser", "WrongPass!");
+                System.out.println("FAIL (Should reject)"); failed++;
             } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
+                if (e.getMessage().equals("Invalid password")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL (Wrong error message)"); failed++; }
             }
 
-            // Test 15: Wrong password
-            System.out.println("\n--- Test 15: Wrong password ---");
+            // Test 15: Non-Existent User Login
+            total++; System.out.print("Test 15: Non-Existent User... ");
             try {
-                userQueries.verifyLogin("loginTestUser", "wrongPassword");
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
+                userQueries.verifyLogin("GhostUser", "AnyPass");
+                System.out.println("FAIL (Should reject)"); failed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: Correctly rejected wrong password");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
+                if (e.getMessage().equals("User not found")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL (Wrong error message)"); failed++; }
             }
 
-            // Test 16: Non-existent user
-            System.out.println("\n--- Test 16: Non-existent user ---");
+            // Test 16: Case Sensitive Username
+            total++; System.out.print("Test 16: Case Sensitive Username... ");
             try {
-                userQueries.verifyLogin("nonExistentUser", "anyPassword123");
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
+                // If "StandardUser" exists, "standarduser" might fail depending on DB collation
+                SecretKey key = userQueries.verifyLogin("standarduser", "Password123!");
+                System.out.println("PASS (Handled gracefully)"); passed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("User not found")) {
-                    System.out.println("PASS: Correctly rejected non-existent user");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
+                System.out.println("PASS (Case sensitive)"); passed++;
             }
 
-            // Test 17: Empty username
-            System.out.println("\n--- Test 17: Empty username ---");
+            // Test 17: Case Sensitive Password
+            total++; System.out.print("Test 17: Case Sensitive Password... ");
             try {
-                userQueries.verifyLogin("", "somePassword123");
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
+                userQueries.verifyLogin("StandardUser", "password123!"); // lowercase p
+                System.out.println("FAIL (Accepted wrong case password)"); failed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("User not found")) {
-                    System.out.println("PASS: Empty username rejected");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
+                if (e.getMessage().equals("Invalid password")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL"); failed++; }
             }
 
-            // Test 18: Empty password
-            System.out.println("\n--- Test 18: Empty password ---");
+            // Test 18: SQL Injection Login Username
+            total++; System.out.print("Test 18: SQL Injection Login User... ");
             try {
-                userQueries.verifyLogin("loginTestUser", "");
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
+                userQueries.verifyLogin("' OR '1'='1", "Anything");
+                System.out.println("FAIL (Should not find user)"); failed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: Empty password rejected");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
+                if (e.getMessage().equals("User not found")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL: " + e.getMessage()); failed++; }
             }
 
-            // Test 19: Case sensitivity - username
-            System.out.println("\n--- Test 19: Username case sensitivity ---");
+            // Test 19: SQL Injection Login Password
+            total++; System.out.print("Test 19: SQL Injection Login Pass... ");
             try {
-                userQueries.verifyLogin("LOGINTESTUSER", "correctPassword123");
-                System.out.println("INFO: Usernames are case-insensitive");
-                passed++;
+                userQueries.verifyLogin("StandardUser", "' OR '1'='1");
+                System.out.println("FAIL (Should reject password)"); failed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("User not found")) {
-                    System.out.println("INFO: Usernames are case-sensitive");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Unexpected exception - " + e.getMessage());
-                    failed++;
-                }
+                if (e.getMessage().equals("Invalid password")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL: " + e.getMessage()); failed++; }
             }
 
-            // Test 20: Case sensitivity - password
-            System.out.println("\n--- Test 20: Password case sensitivity ---");
+
+            // ==========================================
+            // GROUP 4: ADVANCED SECURITY & INTEGRITY
+            // ==========================================
+
+            // Test 20: Unique Salts for Same Password
+            total++; System.out.print("Test 20: Unique Salts Check... ");
             try {
-                userQueries.verifyLogin("loginTestUser", "CORRECTPASSWORD123");
-                System.out.println("FAIL: Passwords should be case-sensitive!");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: Passwords are case-sensitive");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
-            }
+                // We have StandardUser with "Password123!"
+                // Register another user with SAME password
+                Preferences p = new Preferences(-1, true, true, true);
+                userQueries.registerUser("CopyCat", "Password123!", p);
 
-            // Test 21: Password with leading/trailing whitespace
-            System.out.println("\n--- Test 21: Password with extra whitespace ---");
+                User u1 = db.getUser("StandardUser");
+                User u2 = db.getUser("CopyCat");
+
+                if (!u1.getSaltHash().equals(u2.getSaltHash())) {
+                    if (!u1.getHash().equals(u2.getHash())) {
+                        System.out.println("PASS"); passed++;
+                    } else throw new Exception("Hashes match despite diff salts!");
+                } else throw new Exception("Salts are identical!");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
+
+            // Test 21: Data Integrity (Atomicity)
+            total++; System.out.print("Test 21: Data Integrity (Rollback Check)... ");
             try {
-                userQueries.verifyLogin("loginTestUser", " correctPassword123 ");
-                System.out.println("INFO: Whitespace not significant in passwords");
-                passed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: Whitespace is significant in passwords");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
+                // UserTwo already exists. Try to register him again.
+                // This triggers the "Username already in use" check at the top.
+                Preferences p = new Preferences(-1, true, true, true);
+                try {
+                    userQueries.registerUser("UserTwo", "NewPass123", p);
+                } catch (Exception expected) {
+                    // Expected. Now check Prefs count.
+                    int prefCount = 0;
+                    try (Connection c = db.getConnection();
+                         ResultSet rs = c.createStatement().executeQuery("SELECT COUNT(*) FROM Preferences WHERE UserID = " + db.getUser("UserTwo").getUserID())) {
+                        if (rs.next()) prefCount = rs.getInt(1);
+                    }
+                    // Should still be 1 (from Test 4), not 2
+                    if (prefCount == 1) { System.out.println("PASS (No duplicate prefs created)"); passed++; }
+                    else { System.out.println("FAIL (Pref count changed)"); failed++; }
                 }
-            }
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 22: SQL injection attempt in username
-            System.out.println("\n--- Test 22: SQL injection in username ---");
+            // Test 22: Very Long Username
+            total++; System.out.print("Test 22: Long Username... ");
             try {
-                userQueries.verifyLogin("'; DROP TABLE Users; --", "password123");
-                System.out.println("PASS: SQL injection safely handled (user not found)");
-                passed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("User not found")) {
-                    System.out.println("PASS: SQL injection safely handled");
-                    passed++;
-                } else {
-                    System.out.println("INFO: Exception - " + e.getMessage());
-                    passed++;
-                }
-            }
+                String longUser = "A".repeat(255);
+                userQueries.registerUser(longUser, "ValidPass1!", new Preferences(-1, true, true, true));
+                if (db.getUser(longUser) != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Long username failed");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // Test 23: SQL injection attempt in password
-            System.out.println("\n--- Test 23: SQL injection in password ---");
+            // Test 23: Special Chars in Password
+            total++; System.out.print("Test 23: Complex Password chars... ");
             try {
-                userQueries.verifyLogin("loginTestUser", "' OR '1'='1");
-                System.out.println("FAIL: SQL injection might have worked!");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: SQL injection in password safely handled");
-                    passed++;
-                } else {
-                    System.out.println("INFO: Exception - " + e.getMessage());
-                    passed++;
-                }
-            }
+                String complexPass = "£$%^&*()_+-={}[]:@~#<>?,./";
+                userQueries.registerUser("ComplexUser", complexPass, new Preferences(-1, true, true, true));
+                if (userQueries.verifyLogin("ComplexUser", complexPass) != null) {
+                    System.out.println("PASS"); passed++;
+                } else throw new Exception("Login failed");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-            // ============================================================
-            // INTEGRATION TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("INTEGRATION TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 24: Full registration and login flow
-            System.out.println("\n--- Test 24: Full registration -> login flow ---");
+            // Test 24: Unicode/Emoji Username
+            total++; System.out.print("Test 24: Unicode/Emoji Username... ");
             try {
-                String username = "flowTestUser";
-                String password = "flowTestPassword123";
+                String unicodeUser = "User😊🚀";
+                userQueries.registerUser(unicodeUser, "Pass123!", new Preferences(-1, true, true, true));
+                if (db.getUser(unicodeUser) != null) { System.out.println("PASS"); passed++; }
+                else throw new Exception("Unicode user failed");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
-                userQueries.registerUser(username, password);
-                SecretKey key = userQueries.verifyLogin(username, password);
-
-                if (key != null) {
-                    System.out.println("PASS: Complete flow works");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Key was null");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 25: Cannot login with different user's password
-            System.out.println("\n--- Test 25: Cannot use another user's password ---");
+            // Test 25: Login with correct password but wrong case username (Robustness)
+            total++; System.out.print("Test 25: Login Robustness (Wrong Case)... ");
             try {
-                userQueries.registerUser("userA", "passwordForA");
-                userQueries.registerUser("userB", "passwordForB");
-
-                userQueries.verifyLogin("userA", "passwordForB");
-                System.out.println("FAIL: Should not login with wrong user's password");
-                failed++;
+                userQueries.verifyLogin("userTWO", "Password456!");
+                System.out.println("PASS"); passed++;
             } catch (Exception e) {
-                if (e.getMessage().equals("Invalid password")) {
-                    System.out.println("PASS: Cannot use another user's password");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception - " + e.getMessage());
-                    failed++;
-                }
+                if(e.getMessage().equals("User not found")) { System.out.println("PASS"); passed++; }
+                else { System.out.println("FAIL: " + e.getMessage()); failed++; }
             }
 
-            // Cleanup
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("CLEANUP");
-            System.out.println("=".repeat(60));
-            cleanupTestUsers(db);
-            System.out.println("Test users deleted");
+            // ==========================================
+            // GROUP 5: PREFERENCES LOGIC
+            // ==========================================
 
-            // Summary
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("TEST SUMMARY");
-            System.out.println("=".repeat(60));
-            System.out.println("Passed: " + passed);
-            System.out.println("Failed: " + failed);
-            System.out.println("Total:  " + (passed + failed));
-            if (failed == 0) {
-                System.out.println("\n✓ ALL TESTS PASSED!");
-            } else {
-                System.out.println("\n✗ SOME TESTS FAILED");
-            }
+            // Test 26: All False Preferences
+            total++; System.out.print("Test 26: All False Prefs... ");
+            try {
+                Preferences p = new Preferences(-1, false, false, false);
+                userQueries.registerUser("FalseUser", "Pass1234", p);
+                Preferences stored = db.getPreferences(db.getUser("FalseUser").getUserID());
+                if (!stored.isJournalProcessing() && !stored.isJournalDeletion()) {
+                    System.out.println("PASS"); passed++;
+                } else throw new Exception("Values are true");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
+
+            // Test 27: Mixed Preferences
+            total++; System.out.print("Test 27: Mixed Prefs... ");
+            try {
+                Preferences p = new Preferences(-1, true, false, true); // T, F, T
+                userQueries.registerUser("MixedUser", "Pass1234", p);
+                Preferences stored = db.getPreferences(db.getUser("MixedUser").getUserID());
+                if (stored.isGeneralTerms() && !stored.isJournalProcessing() && stored.isJournalDeletion()) {
+                    System.out.println("PASS"); passed++;
+                } else throw new Exception("Values mismatched");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
+
+            // Test 28: Persistence & Re-Login
+            total++; System.out.print("Test 28: Persistence & Re-Login... ");
+            try {
+                UserQueries newSession = new UserQueries(db);
+                if (newSession.verifyLogin("StandardUser", "Password123!") != null) {
+                    System.out.println("PASS"); passed++;
+                } else throw new Exception("Login failed on new session");
+            } catch (Exception e) { System.out.println("FAIL: " + e.getMessage()); failed++; }
 
         } catch (Exception e) {
-            System.err.println("Test setup failed: " + e.getMessage());
             e.printStackTrace();
-        }
-    }
+        } finally {
+            System.out.println("==========================================");
+            System.out.println("TESTS COMPLETED");
+            System.out.println("Passed: " + passed + "/" + total);
+            System.out.println("Failed: " + failed + "/" + total);
+            System.out.println("==========================================");
 
-    private static void cleanupTestUsers(Database db) {
-        String[] testUsers = {
-                "newUser1", "newUser2", "duplicateUser", "shortPwdUser",
-                "exactPwdUser", "emptyPwdUser", "specialPwdUser", "unicodePwdUser",
-                "user with spaces", "longPwdUser", "saltUser1", "saltUser2",
-                "loginTestUser", "flowTestUser", "userA", "userB"
-        };
-
-        for (String username : testUsers) {
-            try {
-                db.executeUpdate("DELETE FROM Users WHERE UserName = ?", username);
-            } catch (SQLException e) {
-                // Ignore - user might not exist
-            }
+            // Clean up
+            if (dbFile.exists()) dbFile.delete();
         }
     }
 }

@@ -10,7 +10,9 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 import java.util.Dictionary;
@@ -27,9 +29,10 @@ public class RegistrationController extends BaseController {
     @FXML private Button termsButton;
     @FXML private Button backButton;
 
+
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
-    private Dictionary<String, Boolean> preferences = new Hashtable<String, Boolean>();
+    private Preferences preferences = new Preferences(-1, false, false, false);
 
     public RegistrationController() {
     }
@@ -113,20 +116,22 @@ public class RegistrationController extends BaseController {
     }
 
     private void attemptRegistration(String username, String password) {
+        UserQueries userQueries=new UserQueries(this.database);
         // Calls to database in attempt to register new user
 
         // Info to be saved:
         // - username
         // - password
         // - prefs
-        onClear();
         try {
-            // Format username, password, user preferences
-            // e.g. userQueries.saveNewUser(username, password, prefs)
+            this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
+            userQueries.registerUser(username, password, this.preferences);
             displaySuccess(String.format("Successfully registered user: %s", username));
-            // Reset terms preferences etc.
+            onClear();
+            this.preferences = new Preferences(-1, false, false, false);
+            this.acceptedTerms.set(false);
         } catch (Exception e) {
-            // Exception catches for save failure - e.g. database error or non-unique username
+            e.printStackTrace();
             displayError("Failed to register user");
         }
     }
