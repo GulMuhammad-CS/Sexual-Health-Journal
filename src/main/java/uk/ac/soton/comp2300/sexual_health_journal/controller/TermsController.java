@@ -5,6 +5,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 
 import java.util.Dictionary;
 
@@ -19,7 +20,7 @@ public class TermsController extends BaseController {
     @FXML Button rejectButton;
 
     private BooleanProperty generalAcceptance;
-    private Dictionary<String, Boolean> preferences;
+    private Preferences preferences;
 
     public void setGeneralAcceptance(BooleanProperty property) {
         this.generalAcceptance = property;
@@ -31,13 +32,13 @@ public class TermsController extends BaseController {
         }
     }
 
-    public void setPreferences(Dictionary<String, Boolean> prefs) {
+    public void setPreferences(Preferences prefs) {
         this.preferences = prefs;
-        if (preferences.get("optInProcessing") != null) {
-            processingCheck.setSelected(preferences.get("optInProcessing"));
+        if (processingCheck != null) {
+            processingCheck.selectedProperty().bindBidirectional(prefs.journalProcessingProperty());
         }
-        if (preferences.get("optInDelete") != null) {
-            deleteCheck.setSelected(preferences.get("optInDelete"));
+        if (deleteCheck != null) {
+            deleteCheck.selectedProperty().bindBidirectional(prefs.journalDeletionProperty());
         }
     }
 
@@ -48,10 +49,6 @@ public class TermsController extends BaseController {
     }
 
     private void onAccept() {
-        if (preferences != null) {
-            preferences.put("optInProcessing", processingCheck.isSelected());
-            preferences.put("optInDelete", deleteCheck.isSelected());
-        }
         close();
     }
     private void onReject() {

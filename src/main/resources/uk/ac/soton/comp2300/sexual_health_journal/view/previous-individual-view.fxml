@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<GridPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousIndividualController">
+    <columnConstraints>
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="192.0" minWidth="10.0" prefWidth="120.79998016357422" />
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="368.7999954223633" minWidth="10.0" prefWidth="329.0" />
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="143.0" minWidth="10.0" prefWidth="70.0" />
+        <ColumnConstraints hgrow="SOMETIMES" maxWidth="130.0" minWidth="10.0" prefWidth="81.0" />
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints maxHeight="126.4" minHeight="10.0" prefHeight="34.0" vgrow="SOMETIMES" />
+        <RowConstraints maxHeight="97.60000610351562" minHeight="6.400000000000006" prefHeight="62.0" vgrow="SOMETIMES" />
+        <RowConstraints maxHeight="253.0" minHeight="4.0" prefHeight="13.0" vgrow="SOMETIMES" />
+        <RowConstraints maxHeight="367.0" minHeight="10.0" prefHeight="213.0" vgrow="SOMETIMES" />
+        <RowConstraints maxHeight="274.0" minHeight="6.0" prefHeight="84.0" vgrow="SOMETIMES" />
+    </rowConstraints>
+    <children>
+        <VBox alignment="CENTER" layoutX="195.0" prefHeight="200.0" prefWidth="97.0" styleClass="title-banner" AnchorPane.topAnchor="0.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <children>
+                <Label fx:id="titleLabel" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h1" text="Entry for given date" textAlignment="CENTER" wrapText="true" />
+            </children>
+        </VBox>
+        <VBox alignment="CENTER" layoutX="38.0" layoutY="160.0" prefHeight="206.0" prefWidth="313.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+            <children>
+                <Label fx:id="entryBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Entry" textAlignment="CENTER" wrapText="true" />
+            </children>
+        </VBox>
+      <Button  fx:id="nextButton" mnemonicParsing="false" text="Next" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+      <Button  fx:id="previousButton" mnemonicParsing="false" text="Prev." GridPane.rowIndex="1" />
+      <Button  fx:id="delButton" mnemonicParsing="false" text="Delete" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+    </children>
+</GridPane>

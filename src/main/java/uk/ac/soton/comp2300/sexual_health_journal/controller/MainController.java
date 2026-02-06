@@ -11,10 +11,12 @@ public class MainController extends BaseController {
         HomeButton.setOnAction((ActionEvent event) -> {app.switchToHome();});
         InputButton.setOnAction((ActionEvent event) -> {app.switchToJournalInput();});
         DigestButton.setOnAction((ActionEvent event) -> {app.switchDigest();});
-        PreviousButton.setOnAction((ActionEvent event) -> {app.switchToDetailedReading();});
+        PreviousButton.setOnAction((ActionEvent event) -> {app.switchToPreviousOverview();});
         TutorialButton.setOnAction((ActionEvent event) -> {app.switchToTutorialView();});
         SettingsButton.setOnAction((ActionEvent event) -> {app.switchToSettingsView();});
         LogInButton.setOnAction((ActionEvent event) -> {app.switchToLogin();});
+        AccountButton.setOnAction((ActionEvent event)->{app.switchToAccount();});
+        DetailedButton.setOnAction((ActionEvent event) -> {app.switchToDetailedReading();});
     }
     @FXML private Button HomeButton;
     @FXML private Button InputButton;
@@ -23,6 +25,8 @@ public class MainController extends BaseController {
     @FXML private Button TutorialButton;
     @FXML private Button SettingsButton;
     @FXML private Button LogInButton;
+    @FXML private Button AccountButton;
+    @FXML private Button DetailedButton;
 
 
 
