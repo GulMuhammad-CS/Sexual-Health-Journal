@@ -7,7 +7,6 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 // Content byte[]
 // Topics byte[]
 
-import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
 import javax.crypto.SecretKey;
@@ -46,7 +45,9 @@ public class JournalEntry {
     public void setJournalID(int jid) {this.journalID = journalID;}
     public void setUserID(int uid) {this.userID = userID;}
     public void setDate(String d) {this.date = d;}
-
+    public String getDummyDate(){return this.date;}
+    public String getDummyContent(){return "This is a journal of a given dates contents";};
+    public int getDummyID(){return this.journalID;}
     public void UpdateContents(String contents, SecretKey key) throws Exception {
         this.encContents = Encryption.encrypt(key,contents);}
 
