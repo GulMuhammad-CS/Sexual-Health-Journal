@@ -163,6 +163,27 @@ public class Database {
         }
     }
 
+    public JournalEntry getJournalEntryForDate(String query, int userID, String date) throws SQLException{
+        try (Connection connection=getConnection();
+             PreparedStatement statement=connection.prepareStatement(query)){
+            statement.setInt(1, userID);
+            statement.setString(2, date);
+            try (ResultSet resultSet=statement.executeQuery()){
+                if(resultSet.next()){
+                    return new JournalEntry(
+                            resultSet.getInt("JournalID"),
+                            resultSet.getInt("UserID"),
+                            resultSet.getString("Date"),
+                            resultSet.getBytes("Content"),
+                            resultSet.getBytes("Topics")
+                    );
+                } else {
+                    return null;
+                }
+            }
+        }
+    }
+
     public List<JournalEntry> getJournalEntriesByUserID(int userID) throws SQLException {
         String query = "SELECT * FROM JournalEntries WHERE UserID = ? ORDER BY Date DESC;";
         List<JournalEntry> entries = new ArrayList<>();

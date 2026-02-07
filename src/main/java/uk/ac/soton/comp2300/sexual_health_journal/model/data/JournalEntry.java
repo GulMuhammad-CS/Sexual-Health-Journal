@@ -10,6 +10,9 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
 import javax.crypto.SecretKey;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class JournalEntry {
     private int journalID;
@@ -17,6 +20,13 @@ public class JournalEntry {
     private String date;
     private byte[] encContents;
     private byte[] encTopics;
+
+    public JournalEntry (int userID, String date, String contents, List<String> topics, SecretKey key) throws Exception {
+        this.userID = userID;
+        this.date = date;
+        updateContents(contents, key);
+        updateTopics(formatTopics(topics), key);
+    }
 
     public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics) {
         this.journalID = journalID;
@@ -34,6 +44,12 @@ public class JournalEntry {
         return Encryption.decrypt(key, this.encContents);
     }
 
+    public String formatTopics (List<String> topics) {
+        if (topics == null || topics.isEmpty()) {
+            return "";
+        }
+        return String.join(",", topics);
+    }
     public byte[] getencContents() {return this.encContents;}
 
     public byte[] getencTopics() {return this.encTopics;}
@@ -48,10 +64,11 @@ public class JournalEntry {
     public String getDummyDate(){return this.date;}
     public String getDummyContent(){return "This is a journal of a given dates contents";};
     public int getDummyID(){return this.journalID;}
-    public void UpdateContents(String contents, SecretKey key) throws Exception {
-        this.encContents = Encryption.encrypt(key,contents);}
+    public void updateContents(String contents, SecretKey key) throws Exception {
+        this.encContents = Encryption.encrypt(key,contents);
+    }
 
-    public void UpdateTopics(String topics, SecretKey key) throws Exception {
+    public void updateTopics(String topics, SecretKey key) throws Exception {
         this.encTopics = Encryption.encrypt(key,topics);
     }
 }

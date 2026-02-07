@@ -24,7 +24,6 @@ import java.util.Hashtable;
 public class LoginController extends BaseController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
-    @FXML private Label responseLabel;
 
     @FXML private Button submitButton;
     @FXML private Button clearButton;
@@ -34,11 +33,9 @@ public class LoginController extends BaseController {
     public LoginController() {
     }
 
-
     @Override
     public void attachEvents() {
-        responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
-
+        bindResponseLabelVisibility();
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(Bindings.or(usernameField.textProperty().isEmpty(), passwordField.textProperty().isEmpty()));
 
@@ -72,17 +69,5 @@ public class LoginController extends BaseController {
         clearStatusStyles();
         usernameField.clear();
         passwordField.clear();
-    }
-
-    private void clearStatusStyles() {
-        responseLabel.getStyleClass().removeAll("success-label", "error-label");
-    }
-
-    private void displayError (String error) {
-        playErrorSound();
-        clearStatusStyles();
-        responseLabel.getStyleClass().add("error-label");
-        responseLabel.setText(error);
-
     }
 }

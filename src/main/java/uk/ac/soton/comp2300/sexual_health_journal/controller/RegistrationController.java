@@ -22,7 +22,6 @@ public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmPasswordField;
-    @FXML private Label responseLabel;
 
     @FXML private Button submitButton;
     @FXML private Button clearButton;
@@ -37,11 +36,9 @@ public class RegistrationController extends BaseController {
     public RegistrationController() {
     }
 
-
     @Override
     public void attachEvents() {
-        responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
-
+        bindResponseLabelVisibility();
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(acceptedTerms.not());
 
@@ -92,25 +89,6 @@ public class RegistrationController extends BaseController {
         termsPopup.showAndWait();
     }
 
-    private void clearStatusStyles() {
-        responseLabel.getStyleClass().removeAll("success-label", "error-label");
-    }
-
-    private void displayError (String error) {
-        playErrorSound();
-        clearStatusStyles();
-        responseLabel.getStyleClass().add("error-label");
-        responseLabel.setText(error);
-
-    }
-
-    private void displaySuccess(String message) {
-        playSuccessSound();
-        clearStatusStyles();
-        responseLabel.getStyleClass().add("success-label");
-        responseLabel.setText(message);
-    }
-
     private boolean validPassword(String password) {
         return password.matches(PASSWORD_REQ);
     }
@@ -126,8 +104,8 @@ public class RegistrationController extends BaseController {
         try {
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
             userQueries.registerUser(username, password, this.preferences);
-            displaySuccess(String.format("Successfully registered user: %s", username));
             onClear();
+            displaySuccess(String.format("Successfully registered user: %s", username));
             this.preferences = new Preferences(-1, false, false, false);
             this.acceptedTerms.set(false);
         } catch (Exception e) {
