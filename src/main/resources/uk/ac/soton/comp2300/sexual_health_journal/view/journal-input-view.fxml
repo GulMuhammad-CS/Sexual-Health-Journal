@@ -4,47 +4,39 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox alignment="TOP_CENTER" spacing="20.0"
+<VBox alignment="TOP_CENTER" spacing="20.0" style="-fx-background-color: transparent; -fx-padding: 30;"
       xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.JournalInputController"
-      style="-fx-background-color: transparent; -fx-padding: 30;">
+      fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.JournalInputController">
 
     <VBox alignment="CENTER_LEFT" maxWidth="800" spacing="5">
-        <Label text="Write today's journal entry..." styleClass="h1" />
-        <Label text="Capture your thoughts, feelings, and experiences." styleClass="text-secondary" style="-fx-font-size: 14px;"/>
+        <Label fx:id="headerLabel" styleClass="h1" text="Write today's journal entry..." />
+
+        <Label fx:id="subheaderLabel" style="-fx-font-size: 14px;" styleClass="text-secondary"
+               text="Capture your thoughts, feelings, and experiences." />
     </VBox>
 
-    <VBox styleClass="content-card" maxWidth="800" spacing="15" VBox.vgrow="ALWAYS">
+    <VBox fx:id="journalBox" maxWidth="800" spacing="15" styleClass="content-card" VBox.vgrow="ALWAYS">
         <padding>
-            <Insets top="25" right="25" bottom="25" left="25"/>
+            <Insets bottom="25" left="25" right="25" top="25" />
         </padding>
 
         <VBox spacing="5" VBox.vgrow="ALWAYS">
-            <Label text="Journal Content" styleClass="h2" style="-fx-font-size: 16px;"/>
-            <TextArea fx:id="contentArea"
-                      promptText="Start writing today's journal..."
-                      wrapText="true"
-                      VBox.vgrow="ALWAYS"/>
+            <Label fx:id="journalPrompt" style="-fx-font-size: 16px;" styleClass="h2" text="Journal Content" />
+
+            <TextArea fx:id="contentArea" promptText="Start writing..." wrapText="true" VBox.vgrow="ALWAYS" />
         </VBox>
 
-        <Label fx:id="responseLabel"
-               text=""
-               styleClass="response-label"
-               visible="false"
-               wrapText="true"
-               maxWidth="Infinity" />
+        <Label fx:id="responseLabel" maxWidth="Infinity" styleClass="response-label" text="" visible="false" wrapText="true" />
 
-        <HBox spacing="15" alignment="CENTER_RIGHT">
+        <HBox alignment="CENTER_RIGHT" spacing="15">
             <children>
                 <Region HBox.hgrow="ALWAYS" />
-
-                <Button fx:id="cancelButton" text="Cancel" cancelButton="true" styleClass="button"/>
-                <Button fx:id="submitButton" text="Save Entry" defaultButton="true" styleClass="button-primary"/>
+                <Button fx:id="cancelButton" cancelButton="true" styleClass="button" text="Cancel" />
+                <Button fx:id="submitButton" defaultButton="true" styleClass="button-primary" text="Save Entry" />
             </children>
         </HBox>
     </VBox>

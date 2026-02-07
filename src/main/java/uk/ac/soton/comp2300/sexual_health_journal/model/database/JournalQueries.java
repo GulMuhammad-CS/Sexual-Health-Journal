@@ -7,6 +7,8 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import javax.crypto.SecretKey;
 import java.io.File;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class JournalQueries {
@@ -42,6 +44,11 @@ public class JournalQueries {
 
     public List<JournalEntry> getAllEntries(int userid) throws Exception {
         return database.getJournalEntriesByUserID(userid);
+    }
+
+    public boolean journalEntryForDate(int userid, String date) throws Exception {
+        String sqlStatement =  "SELECT * FROM JournalEntries WHERE UserID = ? AND Date = ?";
+        return database.getJournalEntryForDate(sqlStatement, userid, date) != null;
     }
 
 
