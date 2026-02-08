@@ -10,7 +10,9 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 import java.util.Dictionary;
@@ -20,25 +22,23 @@ public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmPasswordField;
-    @FXML private Label responseLabel;
 
     @FXML private Button submitButton;
     @FXML private Button clearButton;
     @FXML private Button termsButton;
     @FXML private Button backButton;
 
+
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
-    private Dictionary<String, Boolean> preferences = new Hashtable<String, Boolean>();
+    private Preferences preferences = new Preferences(-1, false, false, false);
 
     public RegistrationController() {
     }
 
-
     @Override
     public void attachEvents() {
-        responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
-
+        bindResponseLabelVisibility();
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(acceptedTerms.not());
 
@@ -89,44 +89,27 @@ public class RegistrationController extends BaseController {
         termsPopup.showAndWait();
     }
 
-    private void clearStatusStyles() {
-        responseLabel.getStyleClass().removeAll("success-label", "error-label");
-    }
-
-    private void displayError (String error) {
-        playErrorSound();
-        clearStatusStyles();
-        responseLabel.getStyleClass().add("error-label");
-        responseLabel.setText(error);
-
-    }
-
-    private void displaySuccess(String message) {
-        playSuccessSound();
-        clearStatusStyles();
-        responseLabel.getStyleClass().add("success-label");
-        responseLabel.setText(message);
-    }
-
     private boolean validPassword(String password) {
         return password.matches(PASSWORD_REQ);
     }
 
     private void attemptRegistration(String username, String password) {
+        UserQueries userQueries=new UserQueries(this.database);
         // Calls to database in attempt to register new user
 
         // Info to be saved:
         // - username
         // - password
         // - prefs
-        onClear();
         try {
-            // Format username, password, user preferences
-            // e.g. userQueries.saveNewUser(username, password, prefs)
+            this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
+            userQueries.registerUser(username, password, this.preferences);
+            onClear();
             displaySuccess(String.format("Successfully registered user: %s", username));
-            // Reset terms preferences etc.
+            this.preferences = new Preferences(-1, false, false, false);
+            this.acceptedTerms.set(false);
         } catch (Exception e) {
-            // Exception catches for save failure - e.g. database error or non-unique username
+            e.printStackTrace();
             displayError("Failed to register user");
         }
     }
