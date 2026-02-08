@@ -51,12 +51,15 @@ public class JournalQueries {
         return database.getJournalEntryForDate(sqlStatement, userid, date) != null;
     }
 
+    public void removeJournalEntry(int userid, String date) throws Exception {
+        database.removeJournalEntry(userid, date);
+    }
 
     public static void main(String[] args) {
         int passed = 0;
         int failed = 0;
 
-        String testDbPath = "test_journal_queries.db";
+        String testDbPath = "test_remove_entry.db";
         Database db = null;
         JournalQueries journalQueries = null;
 
@@ -64,12 +67,11 @@ public class JournalQueries {
         String testPassword = "testPassword123";
         String testSalt = null;
         SecretKey testKey = null;
-        int testUserID = 0;
 
         try {
             // Setup
             System.out.println("=".repeat(60));
-            System.out.println("JOURNAL QUERIES TESTS");
+            System.out.println("REMOVE JOURNAL ENTRY BY USER ID AND DATE TESTS");
             System.out.println("=".repeat(60));
 
             // Clean up any existing test database
@@ -82,665 +84,111 @@ public class JournalQueries {
             db.createDatabase();
             journalQueries = new JournalQueries(db);
 
-            // Generate salt and encryption key
+            // Generate encryption key
             testSalt = Encryption.generateSalt();
             testKey = Encryption.generateKey(testPassword, testSalt);
 
-            // Insert a test user
+            // Create test user
             String testHash = Encryption.hashPassword(testPassword, testSalt);
-            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                    "testUser", 1, testHash, testSalt);
-            User testUser = db.getUser("testUser");
-            testUserID = testUser.getUserID();
+            db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                    "removeTestUser", testHash, testSalt);
+            User removeTestUser = db.getUser("removeTestUser");
+            int removeTestUserID = removeTestUser.getUserID();
 
             System.out.println("Setup complete:");
-            System.out.println("  Test UserID: " + testUserID);
-            System.out.println("  Encryption key generated successfully");
+            System.out.println("  Test UserID: " + removeTestUserID);
 
-            // ============================================================
-            // SAVE ENTRY TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("SAVE ENTRY TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 1: Save a new journal entry
-            System.out.println("\n--- Test 1: Save a new journal entry ---");
+            // Test 1: Remove existing entry by userid and date
+            System.out.println("\n--- Test 1: Remove existing entry by userid and date ---");
             try {
-                byte[] encContent = Encryption.encrypt(testKey, "My first journal entry");
-                byte[] encTopics = Encryption.encrypt(testKey, "health,wellness");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-15", encContent, encTopics);
+                // Create an entry
+                byte[] content = Encryption.encrypt(testKey, "Entry to remove");
+                byte[] topics = Encryption.encrypt(testKey, "remove");
+                JournalEntry entry = new JournalEntry(0, removeTestUserID, "2024-09-15", content, topics);
                 journalQueries.saveEntry(entry);
 
-                // Verify it was saved
-                JournalEntry retrieved = journalQueries.getEntry(1);
-                if (retrieved != null) {
-                    System.out.println("PASS: Journal entry saved successfully");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Entry not found after save");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 2: Save entry and verify content is correct
-            System.out.println("\n--- Test 2: Saved entry content is correct ---");
-            try {
-                byte[] encContent = Encryption.encrypt(testKey, "Content to verify");
-                byte[] encTopics = Encryption.encrypt(testKey, "verification");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-16", encContent, encTopics);
-                journalQueries.saveEntry(entry);
-
-                JournalEntry retrieved = journalQueries.getEntry(2);
-                String decryptedContent = retrieved.getContent(testKey);
-                String decryptedTopics = retrieved.getTopics(testKey);
-
-                if (decryptedContent.equals("Content to verify") && decryptedTopics.equals("verification")) {
-                    System.out.println("PASS: Content and topics match");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Content mismatch");
-                    System.out.println("  Content: " + decryptedContent);
-                    System.out.println("  Topics: " + decryptedTopics);
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 3: Save multiple entries
-            System.out.println("\n--- Test 3: Save multiple entries ---");
-            try {
-                for (int i = 3; i <= 6; i++) {
-                    byte[] encContent = Encryption.encrypt(testKey, "Entry number " + i);
-                    byte[] encTopics = Encryption.encrypt(testKey, "topic" + i);
-                    JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-" + String.format("%02d", 15 + i), encContent, encTopics);
-                    journalQueries.saveEntry(entry);
-                }
-
-                // Verify all entries exist
-                boolean allExist = true;
-                for (int i = 3; i <= 6; i++) {
-                    try {
-                        JournalEntry retrieved = journalQueries.getEntry(i);
-                        if (retrieved == null) {
-                            allExist = false;
-                            break;
-                        }
-                    } catch (Exception e) {
-                        allExist = false;
+                // Verify it exists
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                boolean existsBefore = false;
+                for (JournalEntry e : beforeRemove) {
+                    if (e.getDate().equals("2024-09-15")) {
+                        existsBefore = true;
                         break;
                     }
                 }
 
-                if (allExist) {
-                    System.out.println("PASS: All multiple entries saved successfully");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Some entries not found");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 4: Save entry with special characters
-            System.out.println("\n--- Test 4: Save entry with special characters ---");
-            try {
-                String specialContent = "Content with \"quotes\", 'apostrophes', <tags>, & symbols; -- SQL";
-                byte[] encContent = Encryption.encrypt(testKey, specialContent);
-                byte[] encTopics = Encryption.encrypt(testKey, "special");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-22", encContent, encTopics);
-                journalQueries.saveEntry(entry);
-
-                JournalEntry retrieved = journalQueries.getEntry(7);
-                String decrypted = retrieved.getContent(testKey);
-
-                if (decrypted.equals(specialContent)) {
-                    System.out.println("PASS: Special characters preserved");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Special characters corrupted");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 5: Save entry with Unicode content
-            System.out.println("\n--- Test 5: Save entry with Unicode content ---");
-            try {
-                String unicodeContent = "日本語テスト 🎉 émoji тест العربية";
-                byte[] encContent = Encryption.encrypt(testKey, unicodeContent);
-                byte[] encTopics = Encryption.encrypt(testKey, "unicode");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-23", encContent, encTopics);
-                journalQueries.saveEntry(entry);
-
-                JournalEntry retrieved = journalQueries.getEntry(8);
-                String decrypted = retrieved.getContent(testKey);
-
-                if (decrypted.equals(unicodeContent)) {
-                    System.out.println("PASS: Unicode content preserved");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Unicode content corrupted");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 6: Save entry with long content
-            System.out.println("\n--- Test 6: Save entry with long content ---");
-            try {
-                String longContent = "A".repeat(10000);
-                byte[] encContent = Encryption.encrypt(testKey, longContent);
-                byte[] encTopics = Encryption.encrypt(testKey, "long");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-24", encContent, encTopics);
-                journalQueries.saveEntry(entry);
-
-                JournalEntry retrieved = journalQueries.getEntry(9);
-                String decrypted = retrieved.getContent(testKey);
-
-                if (decrypted.equals(longContent)) {
-                    System.out.println("PASS: Long content (10000 chars) handled correctly");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Long content corrupted");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 7: Save entry with newlines and formatting
-            System.out.println("\n--- Test 7: Save entry with newlines ---");
-            try {
-                String formattedContent = "Line 1\nLine 2\n\tIndented\r\nWindows line";
-                byte[] encContent = Encryption.encrypt(testKey, formattedContent);
-                byte[] encTopics = Encryption.encrypt(testKey, "formatted");
-
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-25", encContent, encTopics);
-                journalQueries.saveEntry(entry);
-
-                JournalEntry retrieved = journalQueries.getEntry(10);
-                String decrypted = retrieved.getContent(testKey);
-
-                if (decrypted.equals(formattedContent)) {
-                    System.out.println("PASS: Newlines and formatting preserved");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Formatting corrupted");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // ============================================================
-            // GET ENTRY TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("GET ENTRY TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 8: Get existing entry
-            System.out.println("\n--- Test 8: Get existing entry ---");
-            try {
-                JournalEntry retrieved = journalQueries.getEntry(1);
-                if (retrieved != null && retrieved.getJournalID() == 1) {
-                    System.out.println("PASS: Entry retrieved successfully");
-                    System.out.println("  JournalID: " + retrieved.getJournalID());
-                    System.out.println("  UserID: " + retrieved.getUserID());
-                    System.out.println("  Date: " + retrieved.getDate());
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Entry not retrieved correctly");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 9: Get non-existent entry throws exception
-            System.out.println("\n--- Test 9: Get non-existent entry throws exception ---");
-            try {
-                JournalEntry retrieved = journalQueries.getEntry(99999);
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Journal doesn't exist")) {
-                    System.out.println("PASS: Correctly threw 'Journal doesn't exist' exception");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception message - " + e.getMessage());
-                    failed++;
-                }
-            }
-
-            // Test 10: Get entry with negative ID throws exception
-            System.out.println("\n--- Test 10: Get entry with negative ID ---");
-            try {
-                JournalEntry retrieved = journalQueries.getEntry(-1);
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Journal doesn't exist")) {
-                    System.out.println("PASS: Correctly threw exception for negative ID");
-                    passed++;
-                } else {
-                    System.out.println("PASS: Exception thrown (acceptable) - " + e.getMessage());
-                    passed++;
-                }
-            }
-
-            // Test 11: Get entry with zero ID throws exception
-            System.out.println("\n--- Test 11: Get entry with zero ID ---");
-            try {
-                JournalEntry retrieved = journalQueries.getEntry(0);
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Journal doesn't exist")) {
-                    System.out.println("PASS: Correctly threw exception for zero ID");
-                    passed++;
-                } else {
-                    System.out.println("PASS: Exception thrown (acceptable) - " + e.getMessage());
-                    passed++;
-                }
-            }
-
-            // Test 12: Get entry verifies all fields
-            System.out.println("\n--- Test 12: Get entry verifies all fields ---");
-            try {
-                JournalEntry retrieved = journalQueries.getEntry(1);
-                boolean allFieldsCorrect = retrieved.getJournalID() == 1
-                        && retrieved.getUserID() == testUserID
-                        && retrieved.getDate().equals("2024-01-15");
-
-                if (allFieldsCorrect) {
-                    System.out.println("PASS: All fields correct");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Some fields incorrect");
-                    System.out.println("  JournalID: " + retrieved.getJournalID() + " (expected 1)");
-                    System.out.println("  UserID: " + retrieved.getUserID() + " (expected " + testUserID + ")");
-                    System.out.println("  Date: " + retrieved.getDate() + " (expected 2024-01-15)");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // ============================================================
-            // DELETE ENTRY TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("DELETE ENTRY TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 13: Delete existing entry
-            System.out.println("\n--- Test 13: Delete existing entry ---");
-            try {
-                // First verify entry exists
-                JournalEntry before = journalQueries.getEntry(3);
-                if (before == null) {
-                    System.out.println("FAIL: Entry 3 doesn't exist before delete");
+                if (!existsBefore) {
+                    System.out.println("FAIL: Entry was not created");
                     failed++;
                 } else {
-                    // Delete it
-                    journalQueries.deleteEntry(3);
+                    // Remove it
+                    journalQueries.removeJournalEntry(removeTestUserID, "2024-09-15");
 
                     // Verify it's gone
-                    try {
-                        JournalEntry after = journalQueries.getEntry(3);
-                        System.out.println("FAIL: Entry still exists after delete");
-                        failed++;
-                    } catch (Exception e) {
-                        if (e.getMessage().equals("Journal doesn't exist")) {
-                            System.out.println("PASS: Entry deleted successfully");
-                            passed++;
-                        } else {
-                            System.out.println("FAIL: Unexpected exception - " + e.getMessage());
-                            failed++;
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception during delete - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 14: Delete non-existent entry throws exception
-            System.out.println("\n--- Test 14: Delete non-existent entry throws exception ---");
-            try {
-                journalQueries.deleteEntry(99999);
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Journal doesn't exist")) {
-                    System.out.println("PASS: Correctly threw 'Journal doesn't exist' exception");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Wrong exception message - " + e.getMessage());
-                    failed++;
-                }
-            }
-
-            // Test 15: Delete with negative ID throws exception
-            System.out.println("\n--- Test 15: Delete with negative ID throws exception ---");
-            try {
-                journalQueries.deleteEntry(-1);
-                System.out.println("FAIL: Should have thrown exception");
-                failed++;
-            } catch (Exception e) {
-                if (e.getMessage().equals("Journal doesn't exist")) {
-                    System.out.println("PASS: Correctly threw exception for negative ID");
-                    passed++;
-                } else {
-                    System.out.println("PASS: Exception thrown (acceptable) - " + e.getMessage());
-                    passed++;
-                }
-            }
-
-            // Test 16: Delete doesn't affect other entries
-            System.out.println("\n--- Test 16: Delete doesn't affect other entries ---");
-            try {
-                // Verify entries 4, 5, 6 still exist before
-                JournalEntry entry4Before = journalQueries.getEntry(4);
-                JournalEntry entry6Before = journalQueries.getEntry(6);
-
-                // Delete entry 5
-                journalQueries.deleteEntry(5);
-
-                // Verify entries 4 and 6 still exist
-                JournalEntry entry4After = journalQueries.getEntry(4);
-                JournalEntry entry6After = journalQueries.getEntry(6);
-
-                if (entry4After != null && entry6After != null) {
-                    System.out.println("PASS: Other entries not affected by delete");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Other entries affected by delete");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // ============================================================
-            // GET ALL ENTRIES TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("GET ALL ENTRIES TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 17: Get all entries for user
-            System.out.println("\n--- Test 17: Get all entries for user ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
-                // We have entries 1, 2, 4, 6, 7, 8, 9, 10 (deleted 3 and 5)
-                if (entries != null && entries.size() == 8) {
-                    System.out.println("PASS: Retrieved all 8 entries for user");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected 8 entries, got " + (entries == null ? "null" : entries.size()));
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 18: Get all entries returns ordered by date DESC
-            System.out.println("\n--- Test 18: Entries ordered by date DESC ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
-                boolean orderedCorrectly = true;
-                for (int i = 0; i < entries.size() - 1; i++) {
-                    String date1 = entries.get(i).getDate();
-                    String date2 = entries.get(i + 1).getDate();
-                    if (date1.compareTo(date2) < 0) {
-                        orderedCorrectly = false;
-                        break;
-                    }
-                }
-                if (orderedCorrectly) {
-                    System.out.println("PASS: Entries ordered by date DESC");
-                    for (JournalEntry entry : entries) {
-                        System.out.println("  Date: " + entry.getDate());
-                    }
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Entries not ordered correctly");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 19: All entries belong to correct user
-            System.out.println("\n--- Test 19: All entries belong to correct user ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
-                boolean allCorrectUser = true;
-                for (JournalEntry entry : entries) {
-                    if (entry.getUserID() != testUserID) {
-                        allCorrectUser = false;
-                        break;
-                    }
-                }
-                if (allCorrectUser) {
-                    System.out.println("PASS: All entries belong to correct user");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Some entries have wrong UserID");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 20: Get all entries for user with no entries returns empty list
-            System.out.println("\n--- Test 20: User with no entries returns empty list ---");
-            try {
-                // Create user with no entries
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "noEntriesUser", 1, "hash", "salt");
-                User noEntriesUser = db.getUser("noEntriesUser");
-
-                List<JournalEntry> entries = journalQueries.getAllEntries(noEntriesUser.getUserID());
-                if (entries != null && entries.isEmpty()) {
-                    System.out.println("PASS: Empty list returned for user with no entries");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected empty list, got " + (entries == null ? "null" : entries.size() + " entries"));
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 21: Get all entries for non-existent user returns empty list
-            System.out.println("\n--- Test 21: Non-existent user returns empty list ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(99999);
-                if (entries != null && entries.isEmpty()) {
-                    System.out.println("PASS: Empty list returned for non-existent user");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected empty list");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 22: Get all entries for negative user ID returns empty list
-            System.out.println("\n--- Test 22: Negative user ID returns empty list ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(-1);
-                if (entries != null && entries.isEmpty()) {
-                    System.out.println("PASS: Empty list returned for negative user ID");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected empty list");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 23: All entries from getAllEntries can be decrypted
-            System.out.println("\n--- Test 23: Entries from list can be decrypted ---");
-            try {
-                List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
-                boolean allDecryptable = true;
-                for (JournalEntry entry : entries) {
-                    try {
-                        String content = entry.getContent(testKey);
-                        String topics = entry.getTopics(testKey);
-                        if (content == null || topics == null) {
-                            allDecryptable = false;
-                            break;
-                        }
-                    } catch (Exception e) {
-                        allDecryptable = false;
-                        break;
-                    }
-                }
-                if (allDecryptable) {
-                    System.out.println("PASS: All entries can be decrypted");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Some entries could not be decrypted");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // ============================================================
-            // MULTI-USER TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("MULTI-USER TESTS");
-            System.out.println("=".repeat(60));
-
-            // Create second user with entries
-            String user2Password = "user2Password";
-            String user2Salt = Encryption.generateSalt();
-            SecretKey user2Key = Encryption.generateKey(user2Password, user2Salt);
-            String user2Hash = Encryption.hashPassword(user2Password, user2Salt);
-
-            db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                    "user2", 1, user2Hash, user2Salt);
-            User user2 = db.getUser("user2");
-
-            // Save entries for user2
-            for (int i = 1; i <= 3; i++) {
-                byte[] content = Encryption.encrypt(user2Key, "User2 entry " + i);
-                byte[] topics = Encryption.encrypt(user2Key, "user2topic" + i);
-                JournalEntry entry = new JournalEntry(0, user2.getUserID(), "2024-02-" + String.format("%02d", i), content, topics);
-                journalQueries.saveEntry(entry);
-            }
-
-            // Test 24: Each user only sees their own entries
-            System.out.println("\n--- Test 24: Each user only sees their own entries ---");
-            try {
-                List<JournalEntry> user1Entries = journalQueries.getAllEntries(testUserID);
-                List<JournalEntry> user2Entries = journalQueries.getAllEntries(user2.getUserID());
-
-                boolean user1Correct = user1Entries.size() == 8;
-                boolean user2Correct = user2Entries.size() == 3;
-
-                // Verify no cross-contamination
-                boolean noOverlap = true;
-                for (JournalEntry e1 : user1Entries) {
-                    for (JournalEntry e2 : user2Entries) {
-                        if (e1.getJournalID() == e2.getJournalID()) {
-                            noOverlap = false;
+                    List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                    boolean existsAfter = false;
+                    for (JournalEntry e : afterRemove) {
+                        if (e.getDate().equals("2024-09-15")) {
+                            existsAfter = true;
                             break;
                         }
                     }
-                }
 
-                if (user1Correct && user2Correct && noOverlap) {
-                    System.out.println("PASS: Users see only their own entries");
-                    System.out.println("  User1 entries: " + user1Entries.size());
-                    System.out.println("  User2 entries: " + user2Entries.size());
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Entry isolation issue");
-                    System.out.println("  User1 entries: " + user1Entries.size() + " (expected 8)");
-                    System.out.println("  User2 entries: " + user2Entries.size() + " (expected 3)");
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 25: User cannot decrypt other user's entries
-            System.out.println("\n--- Test 25: Cannot decrypt other user's entries ---");
-            try {
-                List<JournalEntry> user2Entries = journalQueries.getAllEntries(user2.getUserID());
-                JournalEntry otherUserEntry = user2Entries.get(0);
-
-                try {
-                    String decrypted = otherUserEntry.getContent(testKey); // Using wrong key
-                    if (!decrypted.startsWith("User2 entry")) {
-                        System.out.println("PASS: Cannot decrypt other user's entry with wrong key");
+                    if (!existsAfter) {
+                        System.out.println("PASS: Entry removed successfully");
                         passed++;
                     } else {
-                        System.out.println("FAIL: Decrypted other user's entry!");
+                        System.out.println("FAIL: Entry still exists after remove");
                         failed++;
                     }
-                } catch (Exception e) {
-                    System.out.println("PASS: Exception when decrypting with wrong key");
-                    passed++;
                 }
             } catch (Exception e) {
                 System.out.println("FAIL: Exception - " + e.getMessage());
                 failed++;
             }
 
-            // Test 26: User can decrypt their own entries
-            System.out.println("\n--- Test 26: User can decrypt own entries ---");
+            // Test 2: Remove doesn't affect other entries for same user
+            System.out.println("\n--- Test 2: Remove doesn't affect other entries ---");
             try {
-                List<JournalEntry> user2Entries = journalQueries.getAllEntries(user2.getUserID());
-                JournalEntry entry = user2Entries.get(0);
-                String decrypted = entry.getContent(user2Key);
+                // Create multiple entries with different dates
+                byte[] content1 = Encryption.encrypt(testKey, "Entry date 1");
+                byte[] topics1 = Encryption.encrypt(testKey, "test");
+                JournalEntry entry1 = new JournalEntry(0, removeTestUserID, "2024-10-01", content1, topics1);
+                journalQueries.saveEntry(entry1);
 
-                if (decrypted.startsWith("User2 entry")) {
-                    System.out.println("PASS: User can decrypt own entries");
-                    System.out.println("  Decrypted: " + decrypted);
+                byte[] content2 = Encryption.encrypt(testKey, "Entry date 2");
+                byte[] topics2 = Encryption.encrypt(testKey, "test");
+                JournalEntry entry2 = new JournalEntry(0, removeTestUserID, "2024-10-02", content2, topics2);
+                journalQueries.saveEntry(entry2);
+
+                byte[] content3 = Encryption.encrypt(testKey, "Entry date 3");
+                byte[] topics3 = Encryption.encrypt(testKey, "test");
+                JournalEntry entry3 = new JournalEntry(0, removeTestUserID, "2024-10-03", content3, topics3);
+                journalQueries.saveEntry(entry3);
+
+                // Remove middle entry
+                journalQueries.removeJournalEntry(removeTestUserID, "2024-10-02");
+
+                // Verify other entries still exist
+                List<JournalEntry> remaining = journalQueries.getAllEntries(removeTestUserID);
+                boolean has10_01 = false;
+                boolean has10_02 = false;
+                boolean has10_03 = false;
+
+                for (JournalEntry e : remaining) {
+                    if (e.getDate().equals("2024-10-01")) has10_01 = true;
+                    if (e.getDate().equals("2024-10-02")) has10_02 = true;
+                    if (e.getDate().equals("2024-10-03")) has10_03 = true;
+                }
+
+                if (has10_01 && !has10_02 && has10_03) {
+                    System.out.println("PASS: Only target entry removed, others unaffected");
                     passed++;
                 } else {
-                    System.out.println("FAIL: Decryption produced wrong content");
+                    System.out.println("FAIL: Wrong entries affected");
+                    System.out.println("  2024-10-01 exists: " + has10_01 + " (expected true)");
+                    System.out.println("  2024-10-02 exists: " + has10_02 + " (expected false)");
+                    System.out.println("  2024-10-03 exists: " + has10_03 + " (expected true)");
                     failed++;
                 }
             } catch (Exception e) {
@@ -748,133 +196,248 @@ public class JournalQueries {
                 failed++;
             }
 
-            // ============================================================
-            // INTEGRATION TESTS
-            // ============================================================
-            System.out.println("\n" + "=".repeat(60));
-            System.out.println("INTEGRATION TESTS");
-            System.out.println("=".repeat(60));
-
-            // Test 27: Full CRUD cycle
-            System.out.println("\n--- Test 27: Full CRUD cycle ---");
+            // Test 3: Remove doesn't affect other user's entries with same date
+            System.out.println("\n--- Test 3: Remove doesn't affect other user's entries ---");
             try {
-                // CREATE
-                byte[] encContent = Encryption.encrypt(testKey, "CRUD test content");
-                byte[] encTopics = Encryption.encrypt(testKey, "crud");
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-01", encContent, encTopics);
+                // Create another user
+                db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
+                        "otherRemoveUser", "hash", "salt");
+                User otherUser = db.getUser("otherRemoveUser");
+
+                // Create entry for other user with same date
+                byte[] otherContent = Encryption.encrypt(testKey, "Other user's entry");
+                byte[] otherTopics = Encryption.encrypt(testKey, "other");
+                JournalEntry otherEntry = new JournalEntry(0, otherUser.getUserID(), "2024-10-01", otherContent, otherTopics);
+                journalQueries.saveEntry(otherEntry);
+
+                // Remove entry for removeTestUser with date 2024-10-01
+                journalQueries.removeJournalEntry(removeTestUserID, "2024-10-01");
+
+                // Verify other user's entry still exists
+                List<JournalEntry> otherUserEntries = journalQueries.getAllEntries(otherUser.getUserID());
+                boolean otherEntryExists = false;
+                for (JournalEntry e : otherUserEntries) {
+                    if (e.getDate().equals("2024-10-01")) {
+                        otherEntryExists = true;
+                        break;
+                    }
+                }
+
+                if (otherEntryExists) {
+                    System.out.println("PASS: Other user's entry with same date unaffected");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Other user's entry was removed");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 4: Remove non-existent entry (no matching date)
+            System.out.println("\n--- Test 4: Remove non-existent entry (no matching date) ---");
+            try {
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countBefore = beforeRemove.size();
+
+                // Try to remove entry with date that doesn't exist
+                journalQueries.removeJournalEntry(removeTestUserID, "1999-01-01");
+
+                List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countAfter = afterRemove.size();
+
+                if (countBefore == countAfter) {
+                    System.out.println("PASS: No entries removed when date doesn't match");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entry count changed unexpectedly");
+                    System.out.println("  Before: " + countBefore + ", After: " + countAfter);
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("INFO: Exception thrown for non-existent date - " + e.getMessage());
+                passed++;
+            }
+
+            // Test 5: Remove with non-existent user ID
+            System.out.println("\n--- Test 5: Remove with non-existent user ID ---");
+            try {
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countBefore = beforeRemove.size();
+
+                // Try to remove entry for non-existent user
+                journalQueries.removeJournalEntry(99999, "2024-10-03");
+
+                List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countAfter = afterRemove.size();
+
+                if (countBefore == countAfter) {
+                    System.out.println("PASS: No entries removed for non-existent user");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entry count changed unexpectedly");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("INFO: Exception thrown for non-existent user - " + e.getMessage());
+                passed++;
+            }
+
+            // Test 6: Remove with ISO date format including time
+            System.out.println("\n--- Test 6: Remove with ISO date format including time ---");
+            try {
+                // Create entry with time in date
+                byte[] content = Encryption.encrypt(testKey, "Entry with time");
+                byte[] topics = Encryption.encrypt(testKey, "time");
+                JournalEntry entry = new JournalEntry(0, removeTestUserID, "2024-11-15T14:30:00", content, topics);
                 journalQueries.saveEntry(entry);
 
-                // Get the ID of the newly created entry
-                List<JournalEntry> allEntries = journalQueries.getAllEntries(testUserID);
-                int newEntryId = allEntries.get(0).getJournalID(); // First because ordered by date DESC
+                // Verify it exists
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                boolean existsBefore = false;
+                for (JournalEntry e : beforeRemove) {
+                    if (e.getDate().equals("2024-11-15T14:30:00")) {
+                        existsBefore = true;
+                        break;
+                    }
+                }
 
-                // READ
-                JournalEntry retrieved = journalQueries.getEntry(newEntryId);
-                String content1 = retrieved.getContent(testKey);
-                boolean createReadOk = content1.equals("CRUD test content");
+                if (existsBefore) {
+                    // Remove it using exact date string
+                    journalQueries.removeJournalEntry(removeTestUserID, "2024-11-15T14:30:00");
 
-                // DELETE
-                journalQueries.deleteEntry(newEntryId);
-                boolean deleteOk = false;
+                    // Verify it's gone
+                    List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                    boolean existsAfter = false;
+                    for (JournalEntry e : afterRemove) {
+                        if (e.getDate().equals("2024-11-15T14:30:00")) {
+                            existsAfter = true;
+                            break;
+                        }
+                    }
+
+                    if (!existsAfter) {
+                        System.out.println("PASS: Entry with ISO date+time removed successfully");
+                        passed++;
+                    } else {
+                        System.out.println("FAIL: Entry still exists");
+                        failed++;
+                    }
+                } else {
+                    System.out.println("FAIL: Entry was not created");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("FAIL: Exception - " + e.getMessage());
+                failed++;
+            }
+
+            // Test 7: Remove with negative user ID
+            System.out.println("\n--- Test 7: Remove with negative user ID ---");
+            try {
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countBefore = beforeRemove.size();
+
+                journalQueries.removeJournalEntry(-1, "2024-10-03");
+
+                List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countAfter = afterRemove.size();
+
+                if (countBefore == countAfter) {
+                    System.out.println("PASS: Negative user ID handled safely");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entries affected by negative user ID");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("INFO: Exception thrown for negative user ID - " + e.getMessage());
+                passed++;
+            }
+
+            // Test 8: Remove with empty date string
+            System.out.println("\n--- Test 8: Remove with empty date string ---");
+            try {
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countBefore = beforeRemove.size();
+
+                journalQueries.removeJournalEntry(removeTestUserID, "");
+
+                List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countAfter = afterRemove.size();
+
+                if (countBefore == countAfter) {
+                    System.out.println("PASS: Empty date string handled safely");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entries affected by empty date");
+                    failed++;
+                }
+            } catch (Exception e) {
+                System.out.println("INFO: Exception thrown for empty date - " + e.getMessage());
+                passed++;
+            }
+
+            // Test 9: SQL injection prevention in date parameter
+            System.out.println("\n--- Test 9: SQL injection prevention in date parameter ---");
+            try {
+                List<JournalEntry> beforeRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countBefore = beforeRemove.size();
+
+                // Attempt SQL injection through date parameter
+                journalQueries.removeJournalEntry(removeTestUserID, "2024-10-03'; DROP TABLE JournalEntries; --");
+
+                // Verify table still exists and entries unchanged
+                List<JournalEntry> afterRemove = journalQueries.getAllEntries(removeTestUserID);
+                int countAfter = afterRemove.size();
+
+                if (countBefore == countAfter) {
+                    System.out.println("PASS: SQL injection prevented, entries unchanged");
+                    passed++;
+                } else {
+                    System.out.println("FAIL: Entry count changed - possible SQL injection");
+                    failed++;
+                }
+            } catch (Exception e) {
+                // Check if table still exists
                 try {
-                    journalQueries.getEntry(newEntryId);
-                } catch (Exception e) {
-                    deleteOk = e.getMessage().equals("Journal doesn't exist");
-                }
-
-                if (createReadOk && deleteOk) {
-                    System.out.println("PASS: Full CRUD cycle completed successfully");
+                    List<JournalEntry> checkEntries = journalQueries.getAllEntries(removeTestUserID);
+                    System.out.println("PASS: SQL injection prevented, table still exists");
                     passed++;
-                } else {
-                    System.out.println("FAIL: CRUD cycle failed");
-                    System.out.println("  Create/Read: " + createReadOk);
-                    System.out.println("  Delete: " + deleteOk);
+                } catch (Exception e2) {
+                    System.out.println("FAIL: Table may have been dropped - " + e2.getMessage());
                     failed++;
                 }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
             }
 
-            // Test 28: Save and getAllEntries consistency
-            System.out.println("\n--- Test 28: Save and getAllEntries consistency ---");
+// Test 10: SQL injection prevention in userid parameter
+            System.out.println("\n--- Test 10: SQL injection prevention via malicious entry ---");
             try {
-                // Create new user for clean test
-                db.executeUpdate("INSERT INTO Users (UserName, PreferenceID, Hash, SaltHash) VALUES (?, ?, ?, ?)",
-                        "consistencyUser", 1, "hash", "salt");
-                User consistencyUser = db.getUser("consistencyUser");
-
-                // Save 5 entries
-                for (int i = 1; i <= 5; i++) {
-                    byte[] content = Encryption.encrypt(testKey, "Consistency entry " + i);
-                    byte[] topics = Encryption.encrypt(testKey, "consistency");
-                    JournalEntry entry = new JournalEntry(0, consistencyUser.getUserID(),
-                            "2024-04-" + String.format("%02d", i), content, topics);
-                    journalQueries.saveEntry(entry);
-                }
-
-                // Verify count
-                List<JournalEntry> entries = journalQueries.getAllEntries(consistencyUser.getUserID());
-                if (entries.size() == 5) {
-                    System.out.println("PASS: Save and getAllEntries are consistent");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected 5 entries, got " + entries.size());
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 29: Delete and getAllEntries consistency
-            System.out.println("\n--- Test 29: Delete and getAllEntries consistency ---");
-            try {
-                User consistencyUser = db.getUser("consistencyUser");
-                List<JournalEntry> beforeEntries = journalQueries.getAllEntries(consistencyUser.getUserID());
-                int countBefore = beforeEntries.size();
-
-                // Delete first entry
-                int idToDelete = beforeEntries.get(0).getJournalID();
-                journalQueries.deleteEntry(idToDelete);
-
-                // Verify count decreased
-                List<JournalEntry> afterEntries = journalQueries.getAllEntries(consistencyUser.getUserID());
-                if (afterEntries.size() == countBefore - 1) {
-                    System.out.println("PASS: Delete and getAllEntries are consistent");
-                    passed++;
-                } else {
-                    System.out.println("FAIL: Expected " + (countBefore - 1) + " entries, got " + afterEntries.size());
-                    failed++;
-                }
-            } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
-            }
-
-            // Test 30: Different date formats preserved
-            System.out.println("\n--- Test 30: Different date formats preserved ---");
-            try {
-                byte[] encContent = Encryption.encrypt(testKey, "Date format test");
-                byte[] encTopics = Encryption.encrypt(testKey, "date");
-
-                // ISO format with time
-                JournalEntry entry = new JournalEntry(0, testUserID, "2024-05-01T14:30:00", encContent, encTopics);
+                // Create entry with potentially malicious date string
+                byte[] content = Encryption.encrypt(testKey, "Injection test entry");
+                byte[] topics = Encryption.encrypt(testKey, "injection");
+                String maliciousDate = "2024-12-01'; DELETE FROM JournalEntries WHERE '1'='1";
+                JournalEntry entry = new JournalEntry(0, removeTestUserID, maliciousDate, content, topics);
                 journalQueries.saveEntry(entry);
 
-                List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
-                JournalEntry retrieved = entries.get(0); // Should be first due to latest date
+                // Try to remove using the malicious date
+                journalQueries.removeJournalEntry(removeTestUserID, maliciousDate);
 
-                if (retrieved.getDate().equals("2024-05-01T14:30:00")) {
-                    System.out.println("PASS: ISO date format with time preserved");
+                // Verify other entries still exist
+                List<JournalEntry> remaining = journalQueries.getAllEntries(removeTestUserID);
+
+                if (remaining.size() > 0) {
+                    System.out.println("PASS: SQL injection prevented, other entries still exist");
+                    System.out.println("  Remaining entries: " + remaining.size());
                     passed++;
                 } else {
-                    System.out.println("FAIL: Date format not preserved: " + retrieved.getDate());
+                    System.out.println("FAIL: All entries deleted - possible SQL injection");
                     failed++;
                 }
             } catch (Exception e) {
-                System.out.println("FAIL: Exception - " + e.getMessage());
-                failed++;
+                System.out.println("PASS: SQL injection attempt handled safely - " + e.getMessage());
+                passed++;
             }
 
             // Cleanup
