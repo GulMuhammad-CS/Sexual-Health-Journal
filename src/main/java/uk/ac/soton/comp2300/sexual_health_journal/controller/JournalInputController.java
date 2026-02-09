@@ -50,7 +50,8 @@ public class JournalInputController extends BaseController {
         try {
             if (new JournalQueries(database).journalEntryForDate(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE))) {
                 journalWritten.set(true);
-                subheaderLabel.setText("You have already submitted a journal entry for today. Well done!");
+                headerLabel.setText("You have already journaled today!");
+                subheaderLabel.setText("Well done! Feel free to check out your previous journal entries.");
             }
         } catch (Exception e) {
             displayError("Internal error. Try reloading this page.");
