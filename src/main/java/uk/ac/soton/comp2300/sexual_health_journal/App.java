@@ -13,11 +13,11 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
 public class App extends Application {
+    // Attributes required across application
     private Stage primaryStage;
     private Scene scene;
     private BorderPane baseLayout;
@@ -34,22 +34,25 @@ public class App extends Application {
         return this.secretKey;
     }
 
+    // Initialises requirements to start application
     @Override
-    public void start(Stage stage) throws IOException {
-        try{
+    public void start(Stage stage) {
+        try {
+            // Creates database
             this.database=new Database(Database.name);
             this.database.createDatabase();
-
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+
+        // Sets initial scene
         this.primaryStage = stage;
         this.scene = new Scene(new BorderPane(), 800, 600);
-
         primaryStage.setTitle("Sexual Health Journal");
         primaryStage.setScene(scene);
 
+        // Switches to log in to start and displays window
         switchToLogin();
         primaryStage.show();
     }
@@ -68,6 +71,7 @@ public class App extends Application {
         return currentUser;
     }
 
+    // Loads the base layout used for sidebars in most windows
     public void loadBaseLayout() {
         if (baseLayout == null) {
             MainView mainView = new MainView(this);
@@ -114,11 +118,15 @@ public class App extends Application {
         clearBaseLayout();
         RegistrationView registrationView = new RegistrationView(this);
         scene.setRoot(registrationView.getRoot());
-    }public void switchToAccount() {
+    }
+
+    public void switchToAccount() {
         loadBaseLayout();
         AccountView view = new AccountView(this);
         scene.setRoot(view.getRoot());
-    }public void switchToPreviousOverview() {
+    }
+
+    public void switchToPreviousOverview() {
         loadBaseLayout();
         PreviousOverviewView view = new PreviousOverviewView(this);
         scene.setRoot(view.getRoot());
@@ -141,6 +149,7 @@ public class App extends Application {
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
+
     public List<JournalEntry> getPreviousJournals(){  //Dummy function
         JournalEntry j1 = new JournalEntry(1, 0, "01/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 102, 105, 114, 115, 116, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
         JournalEntry j2 = new JournalEntry(2, 0, "02/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 115, 101, 99, 111, 110, 100, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
