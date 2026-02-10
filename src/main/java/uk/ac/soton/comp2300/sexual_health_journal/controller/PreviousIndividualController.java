@@ -1,44 +1,39 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 
 import java.util.List;
+import java.util.Optional;
 
 public class PreviousIndividualController extends BaseController {
     private JournalEntry journalEntry;
     private int currentIndex;
 
-    @FXML private Label entryBox;
+    @FXML private TextArea entryBox;
     @FXML private Label titleLabel;
     @FXML private Button nextButton;
     @FXML private Button previousButton;
     @FXML private Button delButton;
-    @FXML private Button trueDelete;
-    @FXML private Button cancelDelete;
-    @FXML private GridPane warningPane;
     @Override
     public void attachEvents() {
         previousButton.setOnAction(event -> goToPrevious());
         nextButton.setOnAction(event -> goToNext());
-        delButton.setOnAction(event -> startDeleteEntry());
-        trueDelete.setOnAction(event->deleteEntry());
-        warningPane.setVisible(false);
-        cancelDelete.setOnAction(event->hideWarningPane());
-    }private JournalEntry getNextJournalEntry(int index) {
+        delButton.setOnAction(event -> onDelete());
+
+    }
+
+    private JournalEntry getNextJournalEntry(int index) {
         List<JournalEntry> journals = app.getPreviousJournals();
         if (index >= 0 && index < journals.size() - 1) {
             return journals.get(index + 1); //This function switches to the next journal entry
         }
         return null;
     }
-    private void hideWarningPane(){
-        warningPane.setVisible(false);
-    }
+
     private JournalEntry getPreviousJournalEntry(int index) {
         List<JournalEntry> journals = app.getPreviousJournals();
         if (index > 0 && index < journals.size()) {
@@ -91,7 +86,21 @@ public class PreviousIndividualController extends BaseController {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-    }private void startDeleteEntry(){
-        warningPane.setVisible(true);
+    }
+
+    private void onDelete() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Delete Journal Entry");
+        alert.setContentText("Are you sure you want to delete this entry? This action cannot be undone.");
+
+        alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
+        Optional<ButtonType> result = alert.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.YES) {
+            deleteEntry();
+        } else {
+            System.out.println("Deletion cancelled by user.");
+        }
     }
 }
