@@ -18,13 +18,14 @@ public class Database {
     private final String connectionString;
     public static final String name="journal_db.db";
     private static final Logger logger=Logger.getLogger(Database.class.getName());
+
+    // This is a reformatting logger to output logs to std.out instead of std.err for neater logging
     static {
         Logger rootLogger = Logger.getLogger("");
 
         for (java.util.logging.Handler handler : rootLogger.getHandlers()) {
             rootLogger.removeHandler(handler);
         }
-
 
         java.util.logging.StreamHandler standardOutHandler =
                 new java.util.logging.StreamHandler(System.out, new java.util.logging.SimpleFormatter()) {
@@ -37,9 +38,11 @@ public class Database {
         standardOutHandler.setLevel(Level.ALL);
         rootLogger.addHandler(standardOutHandler);
     }
+
     public Database(String dbPath) {
         this.connectionString="jdbc:sqlite:"+dbPath;
     }
+
     public void createDatabase() throws SQLException{
 
         String createUserTable="CREATE TABLE IF NOT EXISTS Users (" +
@@ -84,6 +87,8 @@ public class Database {
             throw e;
         }
     }
+
+    // Connects to the database
     public Connection getConnection() throws SQLException{
         Connection connection = DriverManager.getConnection(this.connectionString);
         try (Statement statement = connection.createStatement()) {
@@ -91,7 +96,8 @@ public class Database {
         }
         return connection;
     }
-    //must be used for any insertion, or editing queries to prevent sql injection attacks, see example in test to see example input
+
+    // Helper function for update, deletion, insertion etc to help prevent SQL injection attacks
     public void executeUpdate(String sql, Object... args) throws SQLException{
         try(Connection connection=getConnection();
         java.sql.PreparedStatement statement=connection.prepareStatement(sql)){
@@ -107,6 +113,8 @@ public class Database {
         }
     }
 
+
+    // Connects to the database and constructs a User object based on their username
     public User getUser(String username) throws SQLException{
         String query="SELECT UserID, UserName, Hash, SaltHash FROM Users WHERE UserName= ?;";
         try (Connection connection=getConnection();
@@ -127,6 +135,7 @@ public class Database {
         }
     }
 
+    // Connects to the database and returns a Preferences Object corresponding to the userID
     public Preferences getPreferences(Integer userID) throws SQLException{
         String query="SELECT UserID, GeneralTerms, JournalProcessing, JournalDeletion FROM Preferences WHERE UserID= ?;";
         try (Connection connection=getConnection();
@@ -144,6 +153,7 @@ public class Database {
         }
     }
 
+    // Connects to the database and gets a Journal Entry corresponding to the journalID
     public JournalEntry getJournalEntry(int journalID) throws SQLException{
         String query="SELECT * FROM JournalEntries WHERE JournalID= ?;";
         try (Connection connection=getConnection();
@@ -163,6 +173,8 @@ public class Database {
         }
     }
 
+
+    // Connects to the database and returns a Journal Entry Object for a userId and date
     public JournalEntry getJournalEntryForDate(String query, int userID, String date) throws SQLException{
         try (Connection connection=getConnection();
              PreparedStatement statement=connection.prepareStatement(query)){
@@ -184,6 +196,7 @@ public class Database {
         }
     }
 
+    // Connects to the database and returns a list of Journal Objects corresponding to the userId.
     public List<JournalEntry> getJournalEntriesByUserID(int userID) throws SQLException {
         String query = "SELECT * FROM JournalEntries WHERE UserID = ? ORDER BY Date DESC;";
         List<JournalEntry> entries = new ArrayList<>();
@@ -206,6 +219,7 @@ public class Database {
         return entries;
     }
 
+    // Connects to the database and removes a single journalEntry based on userID and date
     public void removeJournalEntry(int userID, String date) throws SQLException {
         String query = "DELETE FROM JournalEntries WHERE UserID = ? AND Date = ?;";
         try (Connection connection=getConnection();

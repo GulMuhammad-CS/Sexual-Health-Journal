@@ -81,6 +81,7 @@ public class EncryptionTest {
         assertEquals("", decryptedEmpty, "Decrypted message should match");
     }
 
+    @Test
     public void wrongPasswordFails() throws Exception {
         String password = "password123";
         String salt = Encryption.generateSalt();
