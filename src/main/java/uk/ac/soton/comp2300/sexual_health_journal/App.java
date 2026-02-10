@@ -125,12 +125,6 @@ public class App extends Application {
         scene.setRoot(registrationView.getRoot());
     }
 
-    public void switchToAccount() {
-        loadBaseLayout();
-        AccountView view = new AccountView(this);
-        scene.setRoot(view.getRoot());
-    }
-
     public void switchToPreviousOverview() {
         loadBaseLayout();
         PreviousOverviewView view = new PreviousOverviewView(this);
@@ -167,8 +161,6 @@ public class App extends Application {
         }
         return list;
     }
-
-
 
     public void switchToReadPreviousJournal(int index) {
         loadBaseLayout();

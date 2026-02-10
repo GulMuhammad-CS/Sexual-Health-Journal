@@ -36,6 +36,7 @@ public class LoginController extends BaseController {
     @Override
     public void attachEvents() {
         bindResponseLabelVisibility();
+        // Button Handling
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(Bindings.or(usernameField.textProperty().isEmpty(), passwordField.textProperty().isEmpty()));
 
@@ -43,6 +44,7 @@ public class LoginController extends BaseController {
         registerButton.setOnAction(event -> app.switchToRegistration());
     }
 
+    // Validates and verifies login details, switching to home on successful login
     private void onSubmit() {
         String username = usernameField.getText();
         String password = passwordField.getText();
@@ -64,6 +66,7 @@ public class LoginController extends BaseController {
         }
     }
 
+    // Clears fields and response label
     private void onClear() {
         responseLabel.setText("");
         clearStatusStyles();
