@@ -86,7 +86,7 @@ public class PreviousIndividualController extends BaseController {
         JournalQueries jq = new JournalQueries(this.database);
         try {
             System.out.println("Deleting entry with database ID: " + this.journalEntry.getJournalID());
-            jq.deleteEntry(this.journalEntry.getJournalID());
+            jq.removeJournalEntry(app.getCurrentUser().getUserID(),this.journalEntry.getDate());
             app.switchToPreviousOverview(); // Switch AFTER deletion
         } catch (Exception e) {
             throw new RuntimeException(e);

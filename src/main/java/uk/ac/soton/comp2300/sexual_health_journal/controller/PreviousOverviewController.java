@@ -45,7 +45,7 @@ public class PreviousOverviewController extends BaseController {
                     setGraphic(null);
                 } else {
                     JournalEntry journal = getTableView().getItems().get(getIndex());
-                    viewButton.setText(journal.getDummyDate());
+                    viewButton.setText(journal.getDate());
                     setGraphic(viewButton);
                 }
             }
