@@ -133,6 +133,36 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 3, 0, 0, 2);
 }
 
+/* Custom ScrollPane Styling */
+.modern-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: -fx-color-bg-main; /* Sets the inner background */
+    -fx-border-color: -fx-color-med;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+}
+
+/* Removes the default background from the viewport */
+.modern-scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Styling the scrollbar track */
+.modern-scroll-pane .scroll-bar:vertical,
+.modern-scroll-pane .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+/* Styling the scrollbar 'thumb' (the draggable part) */
+.modern-scroll-pane .scroll-bar .thumb {
+    -fx-background-color: -fx-color-med;
+    -fx-background-radius: 10px;
+}
+
+.modern-scroll-pane .scroll-bar .thumb:hover {
+    -fx-background-color: -fx-color-accent;
+}
+
 /* Input Response Label Styles */
 .response-label {
     -fx-font-weight: bold;

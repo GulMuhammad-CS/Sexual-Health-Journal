@@ -104,8 +104,8 @@ public class RegistrationController extends BaseController {
             this.preferences = new Preferences(-1, false, false, false);
             this.acceptedTerms.set(false);
         } catch (Exception e) {
-            e.printStackTrace();
-            displayError("Failed to register user");
+
+            displayError("Failed to register user: "+e.getMessage());
         }
     }
 }
