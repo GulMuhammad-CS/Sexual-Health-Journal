@@ -1,5 +1,4 @@
-/* Pastel Green/Teal Colour Theme */
-
+/* Green Colour Theme */
 /* Global Variables for Colour Theme and General Styling */
 
 .root {
@@ -24,7 +23,7 @@
     -font-size: 14px;
 }
 
-/* Reusable Component Styling */
+/* Reusable Header and Label Component Styling */
 
 .label {
     -fx-text-fill: -fx-text-primary;
@@ -114,6 +113,7 @@
     -fx-background-insets: 0;
 }
 
+/* Sidebar Styles */
 .primary-sidebar {
     -fx-background-color: -fx-color-accent;
     -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
@@ -123,6 +123,7 @@
     -fx-effect: dropshadow(three-pass-box, rgba(47, 82, 51, 0.1), 5, 0, 2, 0);
 }
 
+/* Styling for framing general content in a card-like container */
 .content-card {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 12px;
@@ -170,6 +171,7 @@
     -fx-padding: 8px;
     -fx-alignment: CENTER;
 }
+
 .success-label {
     -fx-text-fill: -fx-color-success;
     -fx-background-color: derive(-fx-color-success, 90%);

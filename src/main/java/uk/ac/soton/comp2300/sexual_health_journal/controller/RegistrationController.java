@@ -5,18 +5,13 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
-import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
-
-import java.util.Dictionary;
-import java.util.Hashtable;
 
 public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
@@ -28,8 +23,9 @@ public class RegistrationController extends BaseController {
     @FXML private Button termsButton;
     @FXML private Button backButton;
 
-
+    // Requirements for a strong password
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
+    // Terms and preference defaults
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
     private Preferences preferences = new Preferences(-1, false, false, false);
 
@@ -39,6 +35,7 @@ public class RegistrationController extends BaseController {
     @Override
     public void attachEvents() {
         bindResponseLabelVisibility();
+        // Button handling
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(acceptedTerms.not());
 
@@ -47,6 +44,7 @@ public class RegistrationController extends BaseController {
         backButton.setOnAction(event -> app.switchToLogin());
     }
 
+    // Validates input before attempting registration
     private void onSubmit() {
         String username = usernameField.getText();
         String password = passwordField.getText();
@@ -65,6 +63,7 @@ public class RegistrationController extends BaseController {
         }
     }
 
+    // Clears fields and response label
     private void onClear() {
         responseLabel.setText("");
         clearStatusStyles();
@@ -74,6 +73,7 @@ public class RegistrationController extends BaseController {
         confirmPasswordField.clear();
     }
 
+    // Creates and displays terms and conditions
     private void showTerms() {
         TermsView termsView = new TermsView(app);
         if (termsView.getController() instanceof TermsController termsController) {
@@ -93,14 +93,9 @@ public class RegistrationController extends BaseController {
         return password.matches(PASSWORD_REQ);
     }
 
+    // Attempts to register user in the database, displaying error if registration fails
     private void attemptRegistration(String username, String password) {
-        UserQueries userQueries=new UserQueries(this.database);
-        // Calls to database in attempt to register new user
-
-        // Info to be saved:
-        // - username
-        // - password
-        // - prefs
+        UserQueries userQueries = new UserQueries(this.database);
         try {
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
             userQueries.registerUser(username, password, this.preferences);

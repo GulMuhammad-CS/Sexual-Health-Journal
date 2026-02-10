@@ -12,6 +12,7 @@ public class UIView {
     private Parent root;
     private BaseController controller;
 
+    // Loads the FXML resource for a window, setting the style and attaching events.
     public UIView(App app, String fxmlPath) {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + fxmlPath));
@@ -30,10 +31,12 @@ public class UIView {
         }
     }
 
+    // Sets window styling
     private void setStyle() {
         String cssPath = Objects.requireNonNull(App.class.getResource("css/styles.css")).toExternalForm();
         this.root.getStylesheets().add(cssPath);
     }
+
     public Parent getRoot() {
         return root;
     }

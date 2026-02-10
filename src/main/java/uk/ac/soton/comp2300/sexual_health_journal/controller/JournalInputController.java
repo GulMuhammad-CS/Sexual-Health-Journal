@@ -1,6 +1,5 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -26,18 +25,23 @@ public class JournalInputController extends BaseController {
     @FXML private Button submitButton;
     @FXML private Button cancelButton;
 
+    // Constants to validate journal length requirements
     private static final int CONTENT_MIN_LENGTH = 10;
     private static final int CONTENT_MAX_LENGTH = 5000;
-    private SimpleBooleanProperty journalWritten = new SimpleBooleanProperty(false);
+
+    private final SimpleBooleanProperty journalWritten = new SimpleBooleanProperty(false);
 
     public void attachEvents() {
         initialiseFormatting();
         bindResponseLabelVisibility();
+        // Button handling
         submitButton.setOnAction(e -> onSubmit());
         submitButton.disableProperty().bind(contentArea.textProperty().isEmpty());
         cancelButton.setOnAction(e -> onCancel());
     }
 
+    // Formats the window for the current date
+    // If journal exists for current day, user cannot create another entry.
     public void initialiseFormatting() {
         String day = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         headerLabel.setText("Write " + day + "'s journal entry...");
@@ -46,9 +50,11 @@ public class JournalInputController extends BaseController {
         try {
             if (new JournalQueries(database).journalEntryForDate(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE))) {
                 journalWritten.set(true);
-                subheaderLabel.setText("You have already submitted a journal entry for today. Well done!");
+                headerLabel.setText("You have already journaled today!");
+                subheaderLabel.setText("Well done! Feel free to check out your previous journal entries.");
             }
         } catch (Exception e) {
+            displayError("Internal error. Try reloading this page.");
             e.printStackTrace();
         }
 
@@ -56,6 +62,7 @@ public class JournalInputController extends BaseController {
 
     private void onSubmit() {
         String rawContent = contentArea.getText();
+        // Trims whitespace
         String content = rawContent != null ? rawContent.trim() : "";
 
         // Input Validation
@@ -71,6 +78,7 @@ public class JournalInputController extends BaseController {
         saveJournalEntry(content);
     }
 
+    // Attempts to save a journal entry in the database
     private void saveJournalEntry(String content) {
         try {
             // TODO: Process journal entry with ML.
@@ -80,7 +88,8 @@ public class JournalInputController extends BaseController {
             new JournalQueries(database).saveEntry(journal);
             // Informs user
             displaySuccess("Journal entry saved successfully!");
-            subheaderLabel.setText("Well done on writing today's journal entry!");
+            headerLabel.setText("Well done on writing today's journal entry!");
+            subheaderLabel.setText("Feel free to check your previous entries or read a digest.");
             contentArea.clear();
             journalWritten.set(true);
         } catch (Exception e) {

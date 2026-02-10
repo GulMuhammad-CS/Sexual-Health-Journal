@@ -18,13 +18,14 @@ public abstract class BaseController {
         this.app = app;
         if (app != null){
             this.database = app.getDatabase();
-        };
+        }
     }
 
     public void attachEvents() {
 
     }
 
+    // Response labels are only visible if they have text in them
     protected void bindResponseLabelVisibility() {
         if (responseLabel != null) {
             responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
@@ -38,6 +39,7 @@ public abstract class BaseController {
         }
     }
 
+    // Plays an audio file from audio resources folder
     protected void playSound(String fileName) {
         try {
             String path = Objects.requireNonNull(App.class.getResource("audio/" + fileName)).toExternalForm();
@@ -55,6 +57,7 @@ public abstract class BaseController {
         playSound("error.mp3");
     }
 
+    // Displays an error message in response label
     protected void displayError(String error) {
         playErrorSound();
         if (responseLabel != null) {
@@ -64,6 +67,7 @@ public abstract class BaseController {
         }
     }
 
+    // Displays a success message in response label
     protected void displaySuccess(String message) {
         playSuccessSound();
         if (responseLabel != null) {

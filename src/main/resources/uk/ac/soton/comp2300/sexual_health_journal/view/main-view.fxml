@@ -102,18 +102,6 @@
                                <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
                            </HBox.margin>
                        </Button>
-                       <Button fx:id="AccountButton" contentDisplay="TOP" mnemonicParsing="false" prefHeight="40.0" prefWidth="50.0">
-                           <graphic>
-                               <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                                   <image>
-                                       <Image url="@../icons/account.png" />
-                                   </image>
-                               </ImageView>
-                           </graphic>
-                           <HBox.margin>
-                               <Insets bottom="15.0" left="15.0" right="15.0" top="30.0" />
-                           </HBox.margin>
-                       </Button>
                        <Button fx:id="SettingsButton" contentDisplay="TOP" mnemonicParsing="false" prefHeight="40.0" prefWidth="50.0">
                            <graphic>
                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
