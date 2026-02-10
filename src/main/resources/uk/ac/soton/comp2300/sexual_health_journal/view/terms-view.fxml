@@ -6,13 +6,53 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.TextFlow?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.TermsController">
+<?import javafx.scene.text.Text?>
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.TermsController">
    <children>
-      <ScrollPane prefHeight="200.0" prefWidth="200.0">
+      <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0" styleClass="modern-scroll-pane">
          <content>
-            <TextFlow />
+            <VBox prefHeight="200.0" prefWidth="100.0" >
+               <children>
+                  <Text text="TERMS AND CONDITIONS" />
+                  <Text text="Last updated February 08, 2026" />
+
+                  <VBox spacing="10.0">
+                     <children>
+                        <Text text="1. AGREEMENT TO TERMS" />
+                        <Text wrappingWidth="500.0" text="These Legal Terms constitute a legally binding agreement between you and Group 46 regarding your use of the Sexual Health Journal application. This application is a student project intended to provide private journal storing services using AI. By accessing the Services, you acknowledge that you have read and understood these terms and agree to use the app at your own discretion and risk. If you do not agree with all terms, you must discontinue use immediately." />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="10.0">
+                     <children>
+                        <Text text="2. DATA PRIVACY AND SECURITY" />
+                        <Text wrappingWidth="500.0" text="For security and privacy, all data is encrypted, processed, and stored locally on your device. Because data is stored on device, Group 46 cannot view your information. All forms of data processing are opt-in, and your usage will not be affected if you choose to opt-out. You must ensure to logout on your device to protect personal privacy as Group 46 is not responsible for lack of precaution taken by the user." />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="10.0">
+                     <children>
+                        <Text text="3. USER REPRESENTATIONS" />
+                        <Text wrappingWidth="500.0" text="By using the Services, you represent that you are at least 18 years old and have the legal capacity to comply with these terms. You agree to keep your password confidential and will be responsible for all use of your account. You warrant that you will not use the Services for any illegal or unauthorized purpose or violate any applicable laws." />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="10.0">
+                     <children>
+                        <Text text="4. DISCLAIMER AND LIABILITY" />
+                        <Text wrappingWidth="500.0" text="Your use of the services will be at your sole risk. We disclaim all warranties to the fullest extent permitted by law and make no representations about the accuracy of the content. In no event will Group 46 or its members be liable to you for any direct, indirect, or consequential damages, including loss of data, arising from your use of the services. You agree to exonerate us from all responsibility regarding your contributions." />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="10.0">
+                     <children>
+                        <Text text="5. MODIFICATIONS" />
+                        <Text wrappingWidth="500.0" text="We reserve the right to change, modify, or remove the contents of the services at any time or for any reason at our sole discretion without notice. However, we have no obligation to update any information on our services." />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
          </content>
       </ScrollPane>
       <VBox prefHeight="200.0" prefWidth="100.0">
