@@ -61,9 +61,6 @@ public class JournalEntry {
     public void setJournalID(int jid) {this.journalID = journalID;}
     public void setUserID(int uid) {this.userID = userID;}
     public void setDate(String d) {this.date = d;}
-    public String getDummyDate(){return this.date;}
-    public String getDummyContent(){return "This is a journal of a given dates contents";};
-    public int getDummyID(){return this.journalID;}
     public void updateContents(String contents, SecretKey key) throws Exception {
         this.encContents = Encryption.encrypt(key,contents);
     }
