@@ -2,7 +2,6 @@ package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 
@@ -18,30 +17,34 @@ public class PreviousIndividualController extends BaseController {
     @FXML private Button nextButton;
     @FXML private Button previousButton;
     @FXML private Button delButton;
+
     @Override
     public void attachEvents() {
+        // Button event handling
         previousButton.setOnAction(event -> goToPrevious());
         nextButton.setOnAction(event -> goToNext());
         delButton.setOnAction(event -> onDelete());
-
     }
 
+    // This function switches to the next journal entry
     private JournalEntry getNextJournalEntry(int index) {
         List<JournalEntry> journals = app.getPreviousJournals();
         if (index >= 0 && index < journals.size() - 1) {
-            return journals.get(index + 1); //This function switches to the next journal entry
+            return journals.get(index + 1);
         }
         return null;
     }
 
+    // This function switches to the previous journal entry
     private JournalEntry getPreviousJournalEntry(int index) {
         List<JournalEntry> journals = app.getPreviousJournals();
         if (index > 0 && index < journals.size()) {
-            return journals.get(index - 1);//This function switches to the previous journal entry
+            return journals.get(index - 1);
         }
         return null;
     }
 
+    // Populates the UI with a journal entry's contents
     public void setJournalEntry(JournalEntry journalEntry, int index) {
         this.journalEntry = journalEntry;
         this.currentIndex = index;
@@ -61,8 +64,9 @@ public class PreviousIndividualController extends BaseController {
             JournalEntry next = this.getNextJournalEntry(this.currentIndex);
             nextButton.setVisible(next != null);
         }
-    } //This replaces the generic text and is used when switching here in App
+    }
 
+    // Navigates to the previous journal entry (chronologically) if possible
     private void goToPrevious() {
         JournalEntry previous = this.getPreviousJournalEntry(this.currentIndex);
         if (previous != null) {
@@ -70,6 +74,7 @@ public class PreviousIndividualController extends BaseController {
         }
     }
 
+    // Navigates to the next journal entry (chronologically) if possible
     private void goToNext() {
         JournalEntry next = this.getNextJournalEntry(this.currentIndex);
         if (next != null) {
@@ -77,6 +82,8 @@ public class PreviousIndividualController extends BaseController {
         }
     }
 
+    // Attempts to delete the current journal entry
+    // TODO: More robust error handling - use responseLabel to display errors to user
     private void deleteEntry() {
         JournalQueries jq = new JournalQueries(this.database);
         try {
@@ -88,6 +95,7 @@ public class PreviousIndividualController extends BaseController {
         }
     }
 
+    // Creates a popup to confirm whether the user actually wants to delete an entry
     private void onDelete() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Deletion");

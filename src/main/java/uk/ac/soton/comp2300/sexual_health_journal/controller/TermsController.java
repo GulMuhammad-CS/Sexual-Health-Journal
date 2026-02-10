@@ -7,11 +7,7 @@ import javafx.scene.control.CheckBox;
 import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 
-import java.util.Dictionary;
-
 public class TermsController extends BaseController {
-    // Accepting General Terms
-    // Opt-in to ...
     @FXML CheckBox termsCheck;
     @FXML CheckBox processingCheck;
     @FXML CheckBox deleteCheck;
@@ -22,6 +18,7 @@ public class TermsController extends BaseController {
     private BooleanProperty generalAcceptance;
     private Preferences preferences;
 
+    // Sets up bindings to disable buttons if general terms are not accepted
     public void setGeneralAcceptance(BooleanProperty property) {
         this.generalAcceptance = property;
         if (termsCheck != null) {
@@ -32,6 +29,7 @@ public class TermsController extends BaseController {
         }
     }
 
+    // Bind checkbox buttons with preference object's boolean properties
     public void setPreferences(Preferences prefs) {
         this.preferences = prefs;
         if (processingCheck != null) {
