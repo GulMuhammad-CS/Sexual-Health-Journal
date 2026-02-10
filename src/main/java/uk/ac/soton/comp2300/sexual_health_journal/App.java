@@ -10,10 +10,15 @@ import uk.ac.soton.comp2300.sexual_health_journal.controller.RegistrationControl
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
+import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class App extends Application {
@@ -129,7 +134,7 @@ public class App extends Application {
     public void switchToPreviousOverview() {
         loadBaseLayout();
         PreviousOverviewView view = new PreviousOverviewView(this);
-        scene.setRoot(view.getRoot());
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
 
     public void switchToSettingsView() {
@@ -149,42 +154,28 @@ public class App extends Application {
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
-
-    public List<JournalEntry> getPreviousJournals(){  //Dummy function
-        JournalEntry j1 = new JournalEntry(1, 0, "01/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 102, 105, 114, 115, 116, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-        JournalEntry j2 = new JournalEntry(2, 0, "02/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 115, 101, 99, 111, 110, 100, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-
-        JournalEntry j3 = new JournalEntry(3, 0, "03/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 116, 104, 105, 114, 100, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-
-        JournalEntry j4 = new JournalEntry(4, 0, "04/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 102, 111, 117, 114, 116, 104, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-
-        JournalEntry j5 = new JournalEntry(5, 0, "05/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 102, 105, 102, 116, 104, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-
-        JournalEntry j6 = new JournalEntry(6, 0, "06/01/2026", new byte[]{84, 104, 105, 115, 32, 105, 115, 32, 109, 121, 32, 115, 105, 120, 116, 104, 32, 106, 111, 117, 114, 110, 97, 108, 32, 101, 110, 116, 114, 121}, new byte[]{86, 111, 105, 100});
-        List<JournalEntry> list=List.of(j1,j2,j3,j4,j5,j6);
-
+    public List<JournalEntry> getPreviousJournals() { //This function is used to generate a list of just the journal entries relevant to the user, while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+        List<JournalEntry> list = new ArrayList<>();
+        try {
+            JournalQueries jq = new JournalQueries(this.database);
+            List<JournalEntry> dbEntries = jq.getAllEntries(this.getCurrentUser().getUserID());
+            for (int i = dbEntries.size() - 1; i >= 0; i--) {
+                list.add(dbEntries.get(i));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return list;
-    }public JournalEntry getNextJournalEntry(JournalEntry je) { //Fix these at some point
-        List<JournalEntry> journals = getPreviousJournals();
-        int currentIndex = je.getJournalID() + 1;
-        if (currentIndex >= 0 && currentIndex < journals.size() + 1) {
-            return journals.get(currentIndex + 1);
-        }
-        return null;
     }
-    public JournalEntry getPreviousJournalEntry(JournalEntry je) {
-        List<JournalEntry> journals = getPreviousJournals();
-        int currentIndex = je.getJournalID() - 1;
-        if (currentIndex > 0) {
-            return journals.get(currentIndex - 1);
-        }
-        return null;
-    }public void switchToReadPreviousJournal(int i) {
+
+
+
+    public void switchToReadPreviousJournal(int index) {
         loadBaseLayout();
         PreviousIndividualView view = new PreviousIndividualView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
-        c.setJournalEntry(this.getPreviousJournals().get(i));
+        c.setJournalEntry(this.getPreviousJournals().get(index), index); //This one switches to a genereic previous individual view before instantly telling it what Journal Entry it should expect
     }
 
     public String getMessage(){

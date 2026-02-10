@@ -7,4 +7,5 @@
     <children>
         <Button layoutX="262.0" layoutY="188.0" mnemonicParsing="false" text="Account settings" textFill="RED" />
     </children>
+
 </AnchorPane>

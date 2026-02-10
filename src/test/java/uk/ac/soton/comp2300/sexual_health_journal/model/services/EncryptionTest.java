@@ -91,5 +91,7 @@ public class EncryptionTest {
 
         SecretKey wrongKey = Encryption.generateKey("pass123", salt);
         assertThrows(Exception.class, () -> Encryption.decrypt(wrongKey, encrypted));
+
     }
 }
+
