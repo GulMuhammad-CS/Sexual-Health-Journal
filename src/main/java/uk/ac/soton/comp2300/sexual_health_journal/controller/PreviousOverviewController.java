@@ -49,9 +49,10 @@ public class PreviousOverviewController extends BaseController {
                     setGraphic(viewButton);
                 }
             }
-        }); //This establishes the table holding all of the buttons
+        }); //This establishes the table holding that holds all buttons corresponding to existing entries
     }
 
+    // TODO: moving journal query inside this function, with bespoke error handling
     private void loadJournalData() {
         List<JournalEntry> journals = app.getPreviousJournals();
         Collections.reverse(journals);
@@ -59,9 +60,14 @@ public class PreviousOverviewController extends BaseController {
         journalTable.setItems(data); //This populates the table
     }
 
+    // This procedurally sets the functions or the buttons made to be switchToReadPreviousJournal
     private void handleJournalClick(JournalEntry journal, int displayIndex) {
         List<JournalEntry> journals = app.getPreviousJournals();
         int actualIndex = journals.size() - 1 - displayIndex;
-        app.switchToReadPreviousJournal(actualIndex); //This procedurally sets the functions o the buttons made to be switchToReadPreviousJournal
+        app.switchToReadPreviousJournal(actualIndex);
+    }
+
+    public TableView<JournalEntry> getJournalTable() {
+        return journalTable;
     }
 }

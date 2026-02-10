@@ -148,7 +148,9 @@ public class App extends Application {
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
-    public List<JournalEntry> getPreviousJournals() { //This function is used to generate a list of just the journal entries relevant to the user, while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+
+    // This function is used to generate a list of just the journal entries relevant to the user, while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+    public List<JournalEntry> getPreviousJournals() {
         List<JournalEntry> list = new ArrayList<>();
         try {
             JournalQueries jq = new JournalQueries(this.database);
@@ -170,7 +172,8 @@ public class App extends Application {
         c.setJournalEntry(this.getPreviousJournals().get(index), index); //This one switches to a genereic previous individual view before instantly telling it what Journal Entry it should expect
     }
 
-    public String getMessage(){
-        return "Welcome home"; //dummy
+    public void resetLogins() {
+        this.currentUser = null;
+        this.secretKey = null;
     }
 }

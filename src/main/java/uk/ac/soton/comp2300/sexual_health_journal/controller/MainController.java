@@ -6,6 +6,15 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 
 public class MainController extends BaseController {
+    @FXML private Button HomeButton;
+    @FXML private Button InputButton;
+    @FXML private Button DigestButton;
+    @FXML private Button PreviousButton;
+    @FXML private Button TutorialButton;
+    @FXML private Button SettingsButton;
+    @FXML private Button LogInButton;
+    @FXML private Button DetailedButton;
+
     // Attaches events for all navigation in the sidebars
     @Override
     public void attachEvents() {
@@ -15,16 +24,13 @@ public class MainController extends BaseController {
         PreviousButton.setOnAction((ActionEvent event) -> {app.switchToPreviousOverview();});
         TutorialButton.setOnAction((ActionEvent event) -> {app.switchToTutorialView();});
         SettingsButton.setOnAction((ActionEvent event) -> {app.switchToSettingsView();});
-        LogInButton.setOnAction((ActionEvent event) -> {app.switchToLogin();});
+        LogInButton.setOnAction((ActionEvent event) -> {logOut();});
         DetailedButton.setOnAction((ActionEvent event) -> {app.switchToDetailedReading();});
     }
-    @FXML private Button HomeButton;
-    @FXML private Button InputButton;
-    @FXML private Button DigestButton;
-    @FXML private Button PreviousButton;
-    @FXML private Button TutorialButton;
-    @FXML private Button SettingsButton;
-    @FXML private Button LogInButton;
-    @FXML private Button AccountButton;
-    @FXML private Button DetailedButton;
+
+    // Secure logout
+    private void logOut() {
+        app.resetLogins();
+        app.switchToLogin();
+    }
 }
