@@ -145,12 +145,11 @@ public class App extends Application {
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
-    public List<JournalEntry> getPreviousJournals() {
+    public List<JournalEntry> getPreviousJournals() { //This function is used to generate a list of just the journal entries relevant to the user, while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
         List<JournalEntry> list = new ArrayList<>();
         try {
             JournalQueries jq = new JournalQueries(this.database);
             List<JournalEntry> dbEntries = jq.getAllEntries(this.getCurrentUser().getUserID());
-            // Reverse the list so newest entries are first
             for (int i = dbEntries.size() - 1; i >= 0; i--) {
                 list.add(dbEntries.get(i));
             }
@@ -160,28 +159,14 @@ public class App extends Application {
         return list;
     }
 
-    public JournalEntry getNextJournalEntry(int index) {
-        List<JournalEntry> journals = getPreviousJournals();
-        if (index >= 0 && index < journals.size() - 1) {
-            return journals.get(index + 1);
-        }
-        return null;
-    }
 
-    public JournalEntry getPreviousJournalEntry(int index) {
-        List<JournalEntry> journals = getPreviousJournals();
-        if (index > 0 && index < journals.size()) {
-            return journals.get(index - 1);
-        }
-        return null;
-    }
 
     public void switchToReadPreviousJournal(int index) {
         loadBaseLayout();
         PreviousIndividualView view = new PreviousIndividualView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
-        c.setJournalEntry(this.getPreviousJournals().get(index), index);
+        c.setJournalEntry(this.getPreviousJournals().get(index), index); //This one switches to a genereic previous individual view before instantly telling it what Journal Entry it should expect
     }
 
     public String getMessage(){

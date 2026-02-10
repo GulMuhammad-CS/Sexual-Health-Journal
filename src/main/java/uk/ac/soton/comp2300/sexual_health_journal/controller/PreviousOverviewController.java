@@ -24,22 +24,17 @@ public class PreviousOverviewController extends BaseController {
     }
 
     private void setupTable() {
-        // Remove default selection model styling
         journalTable.setSelectionModel(null);
-
-        // Create custom cell factory for buttons
         dateColumn.setCellFactory(param -> new TableCell<JournalEntry, Void>() {
             private final Button viewButton = new Button();
-
             {
                 viewButton.setMaxWidth(Double.MAX_VALUE);
                 viewButton.setPrefHeight(40);
                 viewButton.getStyleClass().add("journal-button");
-
-                // Set action handler - ONLY in controller
                 viewButton.setOnAction(event -> {
-                    JournalEntry journal = getTableView().getItems().get(getIndex());
-                    handleJournalClick(journal);
+                    int displayIndex = getIndex();
+                    JournalEntry journal = getTableView().getItems().get(displayIndex);
+                    handleJournalClick(journal, displayIndex);
                 });
             }
 
@@ -54,17 +49,19 @@ public class PreviousOverviewController extends BaseController {
                     setGraphic(viewButton);
                 }
             }
-        });
+        }); //This establishes the table holding all of the buttons
     }
 
     private void loadJournalData() {
         List<JournalEntry> journals = app.getPreviousJournals();
         Collections.reverse(journals);
         ObservableList<JournalEntry> data = FXCollections.observableArrayList(journals);
-        journalTable.setItems(data);
+        journalTable.setItems(data); //This populates the table
     }
 
-    private void handleJournalClick(JournalEntry journal) {
-        app.switchToReadPreviousJournal(journal.getJournalID());
+    private void handleJournalClick(JournalEntry journal, int displayIndex) {
+        List<JournalEntry> journals = app.getPreviousJournals();
+        int actualIndex = journals.size() - 1 - displayIndex;
+        app.switchToReadPreviousJournal(actualIndex); //This procedurally sets the functions o the buttons made to be switchToReadPreviousJournal
     }
 }
