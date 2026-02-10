@@ -24,33 +24,27 @@ public class JournalQueries {
         database.executeUpdate(insertSql, journal.getUserID(), journal.getDate(), journal.getencContents(), journal.getencTopics() );
     }
 
-    public JournalEntry getEntry(int id) throws Exception {
-        JournalEntry journalEntry = database.getJournalEntry(id);
+    // Fetches a Journal Object based on JournalID
+    public JournalEntry getEntry(int journalId) throws Exception {
+        JournalEntry journalEntry = database.getJournalEntry(journalId);
         if (journalEntry == null) {
             throw new Exception("Journal doesn't exist");
         }
         return journalEntry;
     }
 
-    public void deleteEntry(int id) throws Exception {
-        JournalEntry journalEntry = getEntry(id);
-        if (journalEntry == null) {
-            throw new Exception("Journal doesn't exist");
-        }
-
-        String sqlStatement =  "DELETE FROM JournalEntries WHERE JournalID = ?";
-        database.executeUpdate(sqlStatement, id);
-    }
-
+    // Fetches a List of all Journal Objects for a User
     public List<JournalEntry> getAllEntries(int userid) throws Exception {
         return database.getJournalEntriesByUserID(userid);
     }
 
+    // Fetches a Journal Object based on userID and date of the journal
     public boolean journalEntryForDate(int userid, String date) throws Exception {
         String sqlStatement =  "SELECT * FROM JournalEntries WHERE UserID = ? AND Date = ?";
         return database.getJournalEntryForDate(sqlStatement, userid, date) != null;
     }
 
+    // Uses helper function in Database to remove a journal entry based on userid and date
     public void removeJournalEntry(int userid, String date) throws Exception {
         database.removeJournalEntry(userid, date);
     }

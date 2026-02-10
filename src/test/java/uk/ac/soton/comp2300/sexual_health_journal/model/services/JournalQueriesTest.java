@@ -296,9 +296,9 @@ public class JournalQueriesTest {
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entriesBefore = journalQueries.getAllEntries(testUserID);
-        int entryId = entriesBefore.get(0).getJournalID();
+        assertEquals(1, entriesBefore.size());
 
-        journalQueries.deleteEntry(entryId);
+        journalQueries.removeJournalEntry(testUserID, "2024-03-01");
 
         List<JournalEntry> entriesAfter = journalQueries.getAllEntries(testUserID);
         assertEquals(0, entriesAfter.size());
@@ -306,31 +306,42 @@ public class JournalQueriesTest {
 
     @Test
     @Order(15)
-    @DisplayName("Delete non-existent entry throws exception")
-    void testDeleteNonExistentEntry() {
-        Exception exception = assertThrows(Exception.class, () -> {
-            journalQueries.deleteEntry(99999);
-        });
+    @DisplayName("Delete non-existent entry doesn't affect entries")
+    void testDeleteNonExistentEntry() throws Exception {
+        byte[] content = Encryption.encrypt(testKey, "Existing entry");
+        byte[] topics = Encryption.encrypt(testKey, "test");
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-02", content, topics);
+        journalQueries.saveEntry(entry);
 
-        assertEquals("Journal doesn't exist", exception.getMessage());
+        int countBefore = journalQueries.getAllEntries(testUserID).size();
+
+        journalQueries.removeJournalEntry(testUserID, "1999-01-01");
+
+        int countAfter = journalQueries.getAllEntries(testUserID).size();
+        assertEquals(countBefore, countAfter);
     }
 
     @Test
     @Order(16)
-    @DisplayName("Delete with negative ID throws exception")
-    void testDeleteWithNegativeId() {
-        Exception exception = assertThrows(Exception.class, () -> {
-            journalQueries.deleteEntry(-1);
-        });
+    @DisplayName("Delete with negative user ID doesn't affect entries")
+    void testDeleteWithNegativeUserId() throws Exception {
+        byte[] content = Encryption.encrypt(testKey, "Entry");
+        byte[] topics = Encryption.encrypt(testKey, "test");
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-03", content, topics);
+        journalQueries.saveEntry(entry);
 
-        assertEquals("Journal doesn't exist", exception.getMessage());
+        int countBefore = journalQueries.getAllEntries(testUserID).size();
+
+        journalQueries.removeJournalEntry(-1, "2024-03-03");
+
+        int countAfter = journalQueries.getAllEntries(testUserID).size();
+        assertEquals(countBefore, countAfter);
     }
 
     @Test
     @Order(17)
     @DisplayName("Delete doesn't affect other entries")
     void testDeleteDoesntAffectOtherEntries() throws Exception {
-        // Create 3 entries
         for (int i = 1; i <= 3; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "topic" + i);
@@ -341,17 +352,23 @@ public class JournalQueriesTest {
         List<JournalEntry> entriesBefore = journalQueries.getAllEntries(testUserID);
         assertEquals(3, entriesBefore.size());
 
-        // Delete middle entry
-        int middleId = entriesBefore.get(1).getJournalID();
-        journalQueries.deleteEntry(middleId);
+        journalQueries.removeJournalEntry(testUserID, "2024-03-02");
 
         List<JournalEntry> entriesAfter = journalQueries.getAllEntries(testUserID);
         assertEquals(2, entriesAfter.size());
 
-        // Verify deleted entry is gone
+        boolean has03_01 = false;
+        boolean has03_02 = false;
+        boolean has03_03 = false;
         for (JournalEntry e : entriesAfter) {
-            assertNotEquals(middleId, e.getJournalID());
+            if (e.getDate().equals("2024-03-01")) has03_01 = true;
+            if (e.getDate().equals("2024-03-02")) has03_02 = true;
+            if (e.getDate().equals("2024-03-03")) has03_03 = true;
         }
+
+        assertTrue(has03_01);
+        assertFalse(has03_02);
+        assertTrue(has03_03);
     }
 
     @Test
@@ -366,7 +383,7 @@ public class JournalQueriesTest {
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
         int entryId = entries.get(0).getJournalID();
 
-        journalQueries.deleteEntry(entryId);
+        journalQueries.removeJournalEntry(testUserID, "2024-03-10");
 
         Exception exception = assertThrows(Exception.class, () -> {
             journalQueries.getEntry(entryId);
@@ -759,7 +776,7 @@ public class JournalQueriesTest {
 
         List<JournalEntry> entries1 = journalQueries.getAllEntries(testUserID);
         int deletedId = entries1.get(0).getJournalID();
-        journalQueries.deleteEntry(deletedId);
+        journalQueries.removeJournalEntry(testUserID, "2024-08-15");
 
         // Create a new entry
         byte[] content2 = Encryption.encrypt(testKey, "New entry");
@@ -854,7 +871,7 @@ public class JournalQueriesTest {
         assertEquals("CRUD test content", retrieved.getContent(testKey));
 
         // DELETE
-        journalQueries.deleteEntry(entryId);
+        journalQueries.removeJournalEntry(testUserID, "2024-10-01");
 
         // Verify deleted
         Exception exception = assertThrows(Exception.class, () -> {
@@ -898,8 +915,8 @@ public class JournalQueriesTest {
         List<JournalEntry> entriesBefore = journalQueries.getAllEntries(testUserID);
         assertEquals(5, entriesBefore.size());
 
-        // Delete first entry
-        journalQueries.deleteEntry(entriesBefore.get(0).getJournalID());
+        // Delete first entry by its date
+        journalQueries.removeJournalEntry(testUserID, entriesBefore.get(0).getDate());
 
         List<JournalEntry> entriesAfter = journalQueries.getAllEntries(testUserID);
         assertEquals(4, entriesAfter.size());
