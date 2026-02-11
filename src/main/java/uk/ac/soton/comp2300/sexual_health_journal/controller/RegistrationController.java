@@ -52,6 +52,8 @@ public class RegistrationController extends BaseController {
 
         if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty()) {
             displayError("Please fill in all fields");
+        } else if (username.length() < 6 || username.length() > 20) {
+            displayError("Username must be between 6 and 20 characters.");
         } else if (!username.matches("^[a-zA-Z0-9]*$")) {
             displayError("Invalid username");
         } else if (!password.equals(confirmedPassword)) {

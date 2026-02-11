@@ -4,21 +4,16 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
-import uk.ac.soton.comp2300.sexual_health_journal.controller.LoginController;
 import uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousIndividualController;
-import uk.ac.soton.comp2300.sexual_health_journal.controller.RegistrationController;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
-import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class App extends Application {
@@ -137,7 +132,7 @@ public class App extends Application {
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
 
-    public void switchToReadingSummaryView() {
+    public void switchToReadingSummary() {
         loadBaseLayout();
         ReadingsSummaryView view = new ReadingsSummaryView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
@@ -148,7 +143,10 @@ public class App extends Application {
         TutorialView view = new TutorialView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
-    public List<JournalEntry> getPreviousJournals() { //This function is used to generate a list of just the journal entries relevant to the user, while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+
+    // This function is used to generate a list of just the journal entries relevant to the user,
+    // while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+    public List<JournalEntry> getPreviousJournals() {
         List<JournalEntry> list = new ArrayList<>();
         try {
             JournalQueries jq = new JournalQueries(this.database);
@@ -162,15 +160,17 @@ public class App extends Application {
         return list;
     }
 
+    // This function switches to a generic, previous individual view before instantly telling it what Journal Entry it should expect
     public void switchToReadPreviousJournal(int index) {
         loadBaseLayout();
         PreviousIndividualView view = new PreviousIndividualView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
-        c.setJournalEntry(this.getPreviousJournals().get(index), index); //This one switches to a genereic previous individual view before instantly telling it what Journal Entry it should expect
+        c.setJournalEntry(this.getPreviousJournals().get(index), index);
     }
 
-    public String getMessage(){
-        return "Welcome home"; //dummy
+    public void resetLogins() {
+        this.currentUser = null;
+        this.secretKey = null;
     }
 }

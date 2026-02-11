@@ -6,5 +6,4 @@ public class PreviousOverviewView extends UIView {
     public PreviousOverviewView(App app) {
         super(app, "previous-overview.fxml");
     }
-
 }
