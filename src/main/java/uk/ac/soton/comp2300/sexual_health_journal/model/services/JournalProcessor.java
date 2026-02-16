@@ -2,18 +2,13 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 
+import dev.langchain4j.store.embedding.*;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
-import dev.langchain4j.model.embedding.AllMiniLmL6V2EmbeddingModel;
-import dev.langchain4j.model.embedding.HuggingFaceTokenizer;
-import dev.langchain4j.store.embedding.EmbeddingMatch;
-import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.RelevanceScore;
+import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
-
-
 
 import javax.crypto.SecretKey;
 import java.text.BreakIterator;
@@ -40,7 +35,8 @@ public class JournalProcessor {
     }
 
     private void addTopic(String topicName, String definition) {
-        TextSegment segment = TextSegment.from(definition, new dev.langchain4j.data.document.Metadata().add("topic", topicName));
+        TextSegment segment = TextSegment.from(definition, dev.langchain4j.data.document.Metadata.from("topic", topicName));
+
         Embedding embedding = embeddingModel.embed(definition).content();
         embeddingStore.add(embedding, segment);
     }
@@ -49,13 +45,20 @@ public class JournalProcessor {
         if (sentence == null || sentence.isEmpty()) throw new Exception("No sentence provided");
 
         Embedding sentenceVector = embeddingModel.embed(sentence).content();
-        // Finds topic matches from sentence vector - currently one but could be more
-        List<EmbeddingMatch<TextSegment>> matches = embeddingStore.findRelevant(sentenceVector, 1, THRESHOLD);
+        // Finds topic matches from sentence vector - currently max is one but could be more
+        EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
+                .queryEmbedding(sentenceVector)
+                .maxResults(1)
+                .minScore(THRESHOLD)
+                .build();
+
+        EmbeddingSearchResult<TextSegment> result = embeddingStore.search(request);
+        List<EmbeddingMatch<TextSegment>> matches = result.matches();
 
         if (matches.isEmpty()) {
             return "General";
         }
-        return matches.getFirst().embedded().metadata().get("topic");
+        return matches.getFirst().embedded().metadata().getString("topic");
     }
 
     public List<String> makeSentences(JournalEntry journalEntry, SecretKey secretKey) throws Exception {
@@ -93,7 +96,7 @@ public class JournalProcessor {
     public static void main(String[] args) {
         try {
             JournalProcessor processor = new JournalProcessor();
-            String testString = "I had a fight with Emily last night";
+            String testString = "I had a fight about condoms with my wife last night";
             String classification = processor.classify(testString);
             System.out.println(classification);
         } catch (Exception e) {
