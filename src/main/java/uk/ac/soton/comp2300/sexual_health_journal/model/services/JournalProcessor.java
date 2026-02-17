@@ -12,37 +12,40 @@ import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 
 import javax.crypto.SecretKey;
 import java.text.BreakIterator;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class JournalProcessor {
 
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore<TextSegment> embeddingStore;
-    private static final double THRESHOLD = 0.65;
+    private static final double THRESHOLD = 0.7;
 
+    // Constructor used in the application
     public JournalProcessor() {
-        embeddingModel = new AllMiniLmL6V2EmbeddingModel();
-        embeddingStore = new InMemoryEmbeddingStore();
+        this(new AllMiniLmL6V2EmbeddingModel(), new InMemoryEmbeddingStore<>());
         seedTopics();
     }
 
-    private void seedTopics() {
-        addTopic("Anxiety", "Feeling nervous, panic attacks, racing heart, fear, or overwhelming worry.");
-        addTopic("Contraception", "Pregnancy prevention, pills, condoms, coil, or birth control.");
-        addTopic("Relationship Issues", "Arguments, communication issues, boyfriend, girlfriend, partner.");
+    // Custom constructor, mainly for testing non-model methods
+    public JournalProcessor(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore) {
+        this.embeddingModel = embeddingModel;
+        this.embeddingStore = embeddingStore;
     }
 
-    private void addTopic(String topicName, String definition) {
-        TextSegment segment = TextSegment.from(definition, dev.langchain4j.data.document.Metadata.from("topic", topicName));
+    private void seedTopics() {
+        for (JournalTopic topic : JournalTopic.values()) {
+            addTopic(topic);
+        }
+    }
 
-        Embedding embedding = embeddingModel.embed(definition).content();
+    private void addTopic(JournalTopic topic) {
+        TextSegment segment = TextSegment.from(topic.getTopicPhrase(), dev.langchain4j.data.document.Metadata.from("topic", topic.getTopicName()));
+        Embedding embedding = embeddingModel.embed(topic.getTopicPhrase()).content();
         embeddingStore.add(embedding, segment);
     }
 
-    public String classify(String sentence) throws Exception {
-        if (sentence == null || sentence.isEmpty()) throw new Exception("No sentence provided");
+    public String classify(String sentence) {
+        if (sentence == null || sentence.isEmpty()) return "General";
 
         Embedding sentenceVector = embeddingModel.embed(sentence).content();
         // Finds topic matches from sentence vector - currently max is one but could be more
@@ -61,10 +64,9 @@ public class JournalProcessor {
         return matches.getFirst().embedded().metadata().getString("topic");
     }
 
-    public List<String> makeSentences(JournalEntry journalEntry, SecretKey secretKey) throws Exception {
+    public List<String> makeSentences(String content) {
         List<String> sentences = new ArrayList<>();
-        String content = journalEntry.getContent(secretKey);
-        if (content == null || content.isEmpty()) throw new Exception("No journal content provided");
+        if (content == null || content.isEmpty()) return sentences;
 
         BreakIterator iter = BreakIterator.getSentenceInstance(Locale.UK);
         iter.setText(content);
@@ -79,24 +81,55 @@ public class JournalProcessor {
         return sentences;
     }
 
+    public Map<String, Integer> processContent(String content) {
+        List<String> sentences = makeSentences(content);
+        Map<String, Integer> topicFrequencies = new HashMap<>();
+
+        if (sentences.isEmpty()) {
+            return topicFrequencies;
+        }
+
+        for (String sentence : sentences) {
+            String topic = classify(sentence);
+
+            if (!topic.equals("General")) {
+                topicFrequencies.put(topic, topicFrequencies.getOrDefault(topic, 0) + 1);
+            }
+        }
+        return topicFrequencies;
+    }
+
     public void processJournalEntry(JournalEntry journalEntry, SecretKey secretKey) throws Exception {
-        List<String> sentences = makeSentences(journalEntry, secretKey);
+        byte[] encryptedContent = journalEntry.getencContents();
 
-        List<TextSegment> segments = sentences.stream()
-                .map(TextSegment::from)
-                .toList();
+        String content = Encryption.decrypt(secretKey, encryptedContent);
 
-        if (segments.isEmpty()) return;
-        List<Embedding> embeddings = embeddingModel.embedAll(segments).content();
-        String overallTopic = classify(sentences.get(0));
+        if (content.isEmpty()) {
+            // journalEntry.setTopic("General");
+            return;
+        }
+
+        Map<String, Integer> topicFrequencies = processContent(content);
+        String mainTopic;
+        if (topicFrequencies.isEmpty()) {
+            mainTopic = "General";
+        } else {
+            mainTopic = topicFrequencies.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .map(Map.Entry::getKey)
+                    .orElse("General");
+        }
 
         // Use setters to modify journal entry object based on journal processing!
+        System.out.println("Entry classified as: " + mainTopic);
+        // journalEntry.setTopic(mainTopic);
+        // journalEntry.setTopicFrequencies(topicFrequencies);
     }
 
     public static void main(String[] args) {
         try {
             JournalProcessor processor = new JournalProcessor();
-            String testString = "I had a fight about condoms with my wife last night";
+            String testString = "I took my pill last night.";
             String classification = processor.classify(testString);
             System.out.println(classification);
         } catch (Exception e) {
