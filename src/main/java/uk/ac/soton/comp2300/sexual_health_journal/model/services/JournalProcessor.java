@@ -32,18 +32,21 @@ public class JournalProcessor {
         this.embeddingStore = embeddingStore;
     }
 
+    // Seed topics from enum in embedding model
     private void seedTopics() {
         for (JournalTopic topic : JournalTopic.values()) {
             addTopic(topic);
         }
     }
 
+    // Adds an individual topic to the embedding model
     private void addTopic(JournalTopic topic) {
         TextSegment segment = TextSegment.from(topic.getTopicPhrase(), dev.langchain4j.data.document.Metadata.from("topic", topic.getTopicName()));
         Embedding embedding = embeddingModel.embed(topic.getTopicPhrase()).content();
         embeddingStore.add(embedding, segment);
     }
 
+    // Classifies a sentence to a topic
     public String classify(String sentence) {
         if (sentence == null || sentence.isEmpty()) return "General";
 
@@ -64,6 +67,7 @@ public class JournalProcessor {
         return matches.getFirst().embedded().metadata().getString("topic");
     }
 
+    // Splits string content into sentences used for processing
     public List<String> makeSentences(String content) {
         List<String> sentences = new ArrayList<>();
         if (content == null || content.isEmpty()) return sentences;
@@ -81,6 +85,7 @@ public class JournalProcessor {
         return sentences;
     }
 
+    // Processes content by creating a topic - frequency mapping
     public Map<String, Integer> processContent(String content) {
         List<String> sentences = makeSentences(content);
         Map<String, Integer> topicFrequencies = new HashMap<>();
@@ -99,6 +104,7 @@ public class JournalProcessor {
         return topicFrequencies;
     }
 
+    // Takes and updates a journal entry object based on the processing of its string content
     public void processJournalEntry(JournalEntry journalEntry, SecretKey secretKey) throws Exception {
         byte[] encryptedContent = journalEntry.getencContents();
 

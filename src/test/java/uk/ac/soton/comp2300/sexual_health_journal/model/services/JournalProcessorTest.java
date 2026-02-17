@@ -13,6 +13,6 @@ public class JournalProcessorTest {
         var sentences = processor.makeSentences(input);
 
         assertEquals(2, sentences.size());
-        assertEquals("Hello world.", sentences.get(0));
+        assertEquals("Hello world.", sentences.getFirst());
     }
 }
