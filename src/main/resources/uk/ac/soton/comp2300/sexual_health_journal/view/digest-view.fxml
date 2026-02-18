@@ -1,10 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<VBox alignment="TOP_CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.DigestController">
    <children>
-      <Button layoutX="262.0" layoutY="188.0" mnemonicParsing="false" text="Digest Page" textFill="RED" />
+      <VBox alignment="CENTER_LEFT" maxWidth="800.0" spacing="5.0" styleClass="title-banner">
+         <children>
+            <Label fx:id="titleLabel" styleClass="h1" text="Your monthly digest" textAlignment="CENTER" wrapText="true" />
+         </children>
+      </VBox>
+      <VBox alignment="TOP_LEFT" maxWidth="800.0" prefHeight="172.0" prefWidth="696.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+         </padding>
+         <Label styleClass="h2" text="Key themes for your entries:" />
+         <TextArea fx:id="digestBox1" editable="false" focusTraversable="false" prefHeight="403.0" prefWidth="636.0" promptText="Journal content loading..." style="-fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; -fx-font-size: 16px;" styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS" />
+      </VBox>
+      <VBox alignment="TOP_LEFT" maxWidth="800.0" prefHeight="172.0" prefWidth="696.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+         </padding>
+         <Label styleClass="h2" text="Raise these points with your doctor:" />
+         <TextArea fx:id="digestBox2" editable="false" focusTraversable="false" prefWidth="636.0" promptText="Digest content loading..." style="-fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; -fx-font-size: 16px;" styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS" />
+      </VBox>
+      <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
+         <children>
+            <Button fx:id="copyButton" mnemonicParsing="false" text="Copy" />
+         </children>
+         <VBox.margin>
+            <Insets />
+         </VBox.margin>
+         <padding>
+            <Insets right="20.0" />
+         </padding>
+      </HBox>
    </children>
-</AnchorPane>
+   <padding>
+      <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+   </padding>
+</VBox>
