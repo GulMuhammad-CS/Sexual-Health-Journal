@@ -168,7 +168,7 @@ public class App extends Application {
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
         c.setJournalEntry(this.getPreviousJournals().get(index), index);
     }
-
+    //resetting login objects and credentials
     public void resetLogins() {
         this.currentUser = null;
         this.secretKey = null;
