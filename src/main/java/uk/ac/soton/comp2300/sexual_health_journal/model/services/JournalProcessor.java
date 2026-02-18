@@ -18,12 +18,17 @@ public class JournalProcessor {
 
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore<TextSegment> embeddingStore;
-    private static final double THRESHOLD = 0.7;
+    private SentimentAnalyser sentimentAnalyser;
+    // Important threshold similarity
+    private static final double THRESHOLD = 0.65;
+
+    private static final int MAX_CHARS_IN_SENTENCE = 400;
 
     // Constructor used in the application
     public JournalProcessor() {
         this(new AllMiniLmL6V2EmbeddingModel(), new InMemoryEmbeddingStore<>());
         seedTopics();
+        this.sentimentAnalyser = new SentimentAnalyser();
     }
 
     // Custom constructor, mainly for testing non-model methods
@@ -35,14 +40,17 @@ public class JournalProcessor {
     // Seed topics from enum in embedding model
     private void seedTopics() {
         for (JournalTopic topic : JournalTopic.values()) {
-            addTopic(topic);
+            for (String phrase : topic.getTopicPhrases()) {
+                addTopic(topic, phrase);
+            }
         }
     }
 
-    // Adds an individual topic to the embedding model
-    private void addTopic(JournalTopic topic) {
-        TextSegment segment = TextSegment.from(topic.getTopicPhrase(), dev.langchain4j.data.document.Metadata.from("topic", topic.getTopicName()));
-        Embedding embedding = embeddingModel.embed(topic.getTopicPhrase()).content();
+    // Adds a topic and phrase to the embedding model
+    private void addTopic(JournalTopic topic, String phrase) {
+        Embedding embedding = embeddingModel.embed(phrase).content();
+
+        TextSegment segment = TextSegment.from(phrase, dev.langchain4j.data.document.Metadata.from("topic", topic.getTopicName()));
         embeddingStore.add(embedding, segment);
     }
 
@@ -72,36 +80,55 @@ public class JournalProcessor {
         List<String> sentences = new ArrayList<>();
         if (content == null || content.isEmpty()) return sentences;
 
+        // Line breaks become sentences and removes excess whitespace
+        String cleanContent = content
+                .replaceAll("[\r\n]+", ". ")
+                .replaceAll("\\s+", " ")
+                .trim();
+
         BreakIterator iter = BreakIterator.getSentenceInstance(Locale.UK);
-        iter.setText(content);
+        iter.setText(cleanContent);
 
         int start = iter.first();
         for (int end = iter.next(); end != BreakIterator.DONE; start = end, end = iter.next()) {
             String sentence = content.substring(start, end).trim();
-            if (!sentence.isEmpty()) {
+            // Skips sentences too short or just punctuation
+            if (sentence.length() < 5 || sentence.matches("^[\\p{Punct}\\s]+$")) {
+                continue;
+            }
+
+            // Splits up very large sentences
+            if (sentence.length() > MAX_CHARS_IN_SENTENCE) {
+                sentences.addAll(splitLargeSentence(sentence));
+            } else {
                 sentences.add(sentence);
             }
         }
         return sentences;
     }
 
-    // Processes content by creating a topic - frequency mapping
-    public Map<String, Integer> processContent(String content) {
-        List<String> sentences = makeSentences(content);
-        Map<String, Integer> topicFrequencies = new HashMap<>();
-
-        if (sentences.isEmpty()) {
-            return topicFrequencies;
+    private List<String> splitLargeSentence(String sentence) {
+        List<String> splits = new ArrayList<>();
+        for (int i = 0; i < sentence.length(); i += MAX_CHARS_IN_SENTENCE) {
+            int end = Math.min(sentence.length(), i + MAX_CHARS_IN_SENTENCE);
+            splits.add(sentence.substring(i, end));
         }
+        return splits;
+    }
+
+    // Processes content by creating a topic - frequency mapping
+    public Map<String, TopicAnalysis> processContent(String content) {
+        List<String> sentences = makeSentences(content);
+        Map<String, TopicAnalysis> analysisMap = new HashMap<>();
 
         for (String sentence : sentences) {
             String topic = classify(sentence);
+            double score = sentimentAnalyser.getSentimentScore(sentence, topic);
 
-            if (!topic.equals("General")) {
-                topicFrequencies.put(topic, topicFrequencies.getOrDefault(topic, 0) + 1);
-            }
+            analysisMap.putIfAbsent(topic, new TopicAnalysis());
+            analysisMap.get(topic).update(score);
         }
-        return topicFrequencies;
+        return analysisMap;
     }
 
     // Takes and updates a journal entry object based on the processing of its string content
@@ -110,34 +137,49 @@ public class JournalProcessor {
 
         String content = Encryption.decrypt(secretKey, encryptedContent);
 
-        if (content.isEmpty()) {
+        // Fallbacks in extremely rare case of no content in entry
+        if (content == null || content.isEmpty()) {
             // journalEntry.setTopic("General");
+            // journalEntry.setOverallSentiment(0.0);
             return;
         }
 
-        Map<String, Integer> topicFrequencies = processContent(content);
-        String mainTopic;
-        if (topicFrequencies.isEmpty()) {
-            mainTopic = "General";
-        } else {
-            mainTopic = topicFrequencies.entrySet().stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse("General");
+        Map<String, TopicAnalysis> analysisMap = processContent(content);
+        String mainTopic = analysisMap.entrySet().stream()
+                .filter(entry -> !entry.getKey().equals("General")) // <--- THE FIX
+                .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
+                .map(Map.Entry::getKey)
+                .orElse("General");
+
+        double totalScore = 0.0;
+        int totalSentences = 0;
+
+        for (TopicAnalysis t : analysisMap.values()) {
+            totalScore += (t.getAverageSentiment() * t.getFrequency());
+            totalSentences += t.getFrequency();
         }
+        double overallSentiment = (totalSentences == 0) ? 0.0 : totalScore / totalSentences;
 
         // Use setters to modify journal entry object based on journal processing!
         System.out.println("Entry classified as: " + mainTopic);
+        // Example setters for later:
         // journalEntry.setTopic(mainTopic);
-        // journalEntry.setTopicFrequencies(topicFrequencies);
+        // journalEntry.setOverallSentiment(overallSentiment);
+        // journalEntry.setAnalysisMap(analysisMap);
+
+        // Will need to figure out how this output is hashed and stored
     }
 
     public static void main(String[] args) {
         try {
             JournalProcessor processor = new JournalProcessor();
-            String testString = "I took my pill last night.";
-            String classification = processor.classify(testString);
-            System.out.println(classification);
+
+            String complexEntry = "I am so worried that I might be pregnant because my period is late. " +
+                    "I missed my pill last week and now I am panicking. " +
+                    "On top of that, I feel really ugly and bloated today. " +
+                    "I just want to hide in bed.";
+
+            System.out.println(processor.processContent(complexEntry));
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during testing");
