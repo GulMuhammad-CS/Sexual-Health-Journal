@@ -121,25 +121,31 @@ public class Database {
 
     // Connects to the database and constructs a User object based on their username
     public User getUser(String username) throws SQLException {
-        String query = "SELECT UserID, UserName, Hash, SaltHash FROM Users WHERE UserName= ?;";
+        String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, " +
+                "p.GeneralTerms, p.JournalProcessing, p.JournalDeletion " +
+                "FROM Users u " +
+                "LEFT JOIN Preferences p ON u.UserID = p.UserID " +
+                "WHERE u.UserName = ?";
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, username);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return new User(
-                            resultSet.getInt("UserID"),
-                            resultSet.getString("UserName"),
-                            resultSet.getString("Hash"),
-                            resultSet.getString("SaltHash")
-                    );
-                } else {
+                    int userID = resultSet.getInt("UserID");
+                    String userName = resultSet.getString("UserName");
+                    String hash = resultSet.getString("Hash");
+                    String saltHash = resultSet.getString("SaltHash");
+                    boolean generalTerms = resultSet.getBoolean("GeneralTerms");
+                    boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
+                    boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
+                    return new User(userID, userName, hash, saltHash, generalTerms, journalProcessing, journalDeletion);
+                } else{
                     return null;
                 }
-
             }
 
         }
+
     }
 
     // Connects to the database and returns a Preferences Object corresponding to the userID
