@@ -1,9 +1,7 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
 import org.junit.jupiter.api.*;
-import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
-import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
-import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.*;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
@@ -78,6 +76,10 @@ public class DatabaseTest {
     @BeforeEach
     void cleanJournalEntries() throws SQLException {
         db.executeUpdate("DELETE FROM JournalEntries");
+        // Also clean resources/topics/bridge for isolation
+        db.executeUpdate("DELETE FROM Bridge");
+        db.executeUpdate("DELETE FROM Resources");
+        db.executeUpdate("DELETE FROM Topics");
     }
 
     // ========================================================================
@@ -116,6 +118,10 @@ public class DatabaseTest {
                     statement.executeQuery("SELECT * FROM Preferences LIMIT 1"));
             assertDoesNotThrow(() ->
                     statement.executeQuery("SELECT * FROM Resources LIMIT 1"));
+            assertDoesNotThrow(() ->
+                    statement.executeQuery("SELECT * FROM Topics LIMIT 1"));
+            assertDoesNotThrow(() ->
+                    statement.executeQuery("SELECT * FROM Bridge LIMIT 1"));
         }
     }
 
@@ -897,6 +903,496 @@ public class DatabaseTest {
     }
 
     // ========================================================================
+    // ADD TOPIC TESTS
+    // ========================================================================
+
+    @Test
+    @Order(60)
+    @DisplayName("addTopic inserts a new topic successfully")
+    void testAddTopicInserts() throws SQLException {
+        db.addTopic("Sexual Health");
+
+        Topic topic = db.getTopic("Sexual Health");
+        assertNotNull(topic);
+        assertEquals("Sexual Health", topic.getTopicName());
+    }
+
+    @Test
+    @Order(61)
+    @DisplayName("addTopic is idempotent (INSERT OR IGNORE)")
+    void testAddTopicIdempotent() throws SQLException {
+        db.addTopic("Contraception");
+        db.addTopic("Contraception");
+
+        List<Topic> allTopics = db.getAllTopics();
+        long count = allTopics.stream().filter(t -> t.getTopicName().equals("Contraception")).count();
+        assertEquals(1, count, "Duplicate topic should not be inserted");
+    }
+
+    @Test
+    @Order(62)
+    @DisplayName("addTopic assigns a positive auto-incremented ID")
+    void testAddTopicAssignsId() throws SQLException {
+        db.addTopic("STI Testing");
+
+        Topic topic = db.getTopic("STI Testing");
+        assertNotNull(topic);
+        assertTrue(topic.getTopicID() > 0, "Topic ID should be positive");
+    }
+
+    @Test
+    @Order(63)
+    @DisplayName("addTopic handles special characters")
+    void testAddTopicSpecialCharacters() throws SQLException {
+        String specialName = "Topic with \"quotes\" & <symbols>";
+        db.addTopic(specialName);
+
+        Topic topic = db.getTopic(specialName);
+        assertNotNull(topic);
+        assertEquals(specialName, topic.getTopicName());
+    }
+
+    @Test
+    @Order(64)
+    @DisplayName("addTopic handles Unicode characters")
+    void testAddTopicUnicode() throws SQLException {
+        String unicodeName = "健康テスト 🩺";
+        db.addTopic(unicodeName);
+
+        Topic topic = db.getTopic(unicodeName);
+        assertNotNull(topic);
+        assertEquals(unicodeName, topic.getTopicName());
+    }
+
+    // ========================================================================
+    // GET TOPIC TESTS
+    // ========================================================================
+
+    @Test
+    @Order(65)
+    @DisplayName("getTopic returns existing topic")
+    void testGetTopicReturnsExisting() throws SQLException {
+        db.addTopic("Consent");
+
+        Topic topic = db.getTopic("Consent");
+        assertNotNull(topic);
+        assertEquals("Consent", topic.getTopicName());
+        assertTrue(topic.getTopicID() > 0);
+    }
+
+    @Test
+    @Order(66)
+    @DisplayName("getTopic returns null for non-existent topic")
+    void testGetTopicReturnsNullForNonExistent() throws SQLException {
+        Topic topic = db.getTopic("NonExistentTopic");
+        assertNull(topic);
+    }
+
+    @Test
+    @Order(67)
+    @DisplayName("getTopic is case-sensitive")
+    void testGetTopicCaseSensitive() throws SQLException {
+        db.addTopic("Relationships");
+
+        Topic topic = db.getTopic("RELATIONSHIPS");
+        assertNull(topic, "Topic lookup should be case-sensitive");
+    }
+
+    @Test
+    @Order(68)
+    @DisplayName("getTopic with empty string returns null")
+    void testGetTopicEmptyString() throws SQLException {
+        Topic topic = db.getTopic("");
+        assertNull(topic);
+    }
+
+    @Test
+    @Order(69)
+    @DisplayName("getTopic SQL injection returns null")
+    void testGetTopicSqlInjection() throws SQLException {
+        db.addTopic("SafeTopic");
+
+        Topic topic = db.getTopic("' OR '1'='1");
+        assertNull(topic);
+    }
+
+    // ========================================================================
+    // GET ALL TOPICS TESTS
+    // ========================================================================
+
+    @Test
+    @Order(70)
+    @DisplayName("getAllTopics returns empty list when no topics exist")
+    void testGetAllTopicsEmpty() throws SQLException {
+        List<Topic> topics = db.getAllTopics();
+        assertNotNull(topics);
+        assertTrue(topics.isEmpty());
+    }
+
+    @Test
+    @Order(71)
+    @DisplayName("getAllTopics returns all inserted topics")
+    void testGetAllTopicsReturnsAll() throws SQLException {
+        db.addTopic("Topic A");
+        db.addTopic("Topic B");
+        db.addTopic("Topic C");
+
+        List<Topic> topics = db.getAllTopics();
+        assertEquals(3, topics.size());
+    }
+
+    @Test
+    @Order(72)
+    @DisplayName("getAllTopics returns topics with valid IDs and titles")
+    void testGetAllTopicsValidData() throws SQLException {
+        db.addTopic("Wellness");
+        db.addTopic("Prevention");
+
+        List<Topic> topics = db.getAllTopics();
+
+        for (Topic t : topics) {
+            assertTrue(t.getTopicID() > 0);
+            assertNotNull(t.getTopicName());
+            assertFalse(t.getTopicName().isEmpty());
+        }
+    }
+
+    @Test
+    @Order(73)
+    @DisplayName("getAllTopics returns unique topic IDs")
+    void testGetAllTopicsUniqueIds() throws SQLException {
+        db.addTopic("Alpha");
+        db.addTopic("Beta");
+        db.addTopic("Gamma");
+
+        List<Topic> topics = db.getAllTopics();
+        long uniqueIds = topics.stream().mapToInt(Topic::getTopicID).distinct().count();
+        assertEquals(topics.size(), uniqueIds, "All topic IDs should be unique");
+    }
+
+    // ========================================================================
+    // ADD RESOURCE TESTS
+    // ========================================================================
+
+    @Test
+    @Order(74)
+    @DisplayName("addResource inserts a resource linked to a single topic")
+    void testAddResourceSingleTopic() throws SQLException {
+        db.addTopic("STIs");
+
+        db.addResource(
+                List.of("STIs"),
+                "Understanding STIs",
+                "A summary about STIs",
+                "Advice info here",
+                "sti_image.png",
+                "Scenario info here",
+                "https://example.com/stis"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("STIs");
+        assertEquals(1, resources.size());
+        assertEquals("Understanding STIs", resources.get(0).getresourceTitle());
+        assertEquals("A summary about STIs", resources.get(0).getSummary());
+        assertEquals("Advice info here", resources.get(0).getAdviceInfo());
+        assertEquals("sti_image.png", resources.get(0).getimage());
+        assertEquals("Scenario info here", resources.get(0).getscenarioInfo());
+        assertEquals("https://example.com/stis", resources.get(0).geturl());
+    }
+
+    @Test
+    @Order(75)
+    @DisplayName("addResource inserts a resource linked to multiple topics")
+    void testAddResourceMultipleTopics() throws SQLException {
+        db.addTopic("Health");
+        db.addTopic("Education");
+
+        db.addResource(
+                List.of("Health", "Education"),
+                "Health Education Guide",
+                "Summary",
+                "Advice",
+                "image.png",
+                "Scenario",
+                "https://example.com/guide"
+        );
+
+        List<Resource> healthResources = db.getResourcesForTopic("Health");
+        List<Resource> educationResources = db.getResourcesForTopic("Education");
+
+        assertEquals(1, healthResources.size());
+        assertEquals(1, educationResources.size());
+        assertEquals(healthResources.get(0).getResourceID(), educationResources.get(0).getResourceID(),
+                "Same resource should appear under both topics");
+    }
+
+    @Test
+    @Order(76)
+    @DisplayName("addResource throws SQLException for non-existent topic")
+    void testAddResourceNonExistentTopic() {
+        assertThrows(SQLException.class, () ->
+                db.addResource(
+                        List.of("NonExistentTopic"),
+                        "Title", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                ));
+    }
+
+    @Test
+    @Order(77)
+    @DisplayName("addResource rolls back on failure (no partial inserts)")
+    void testAddResourceRollbackOnFailure() throws SQLException {
+        db.addTopic("ValidTopic");
+
+        try {
+            db.addResource(
+                    List.of("ValidTopic", "InvalidTopic"),
+                    "Rollback Test", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+            );
+            fail("Should have thrown SQLException");
+        } catch (SQLException e) {
+            // Expected
+        }
+
+        // The resource should not exist because the transaction was rolled back
+        List<Resource> resources = db.getResourcesForTopic("ValidTopic");
+        assertTrue(resources.isEmpty(), "Transaction should have been rolled back");
+    }
+
+    @Test
+    @Order(78)
+    @DisplayName("addResource assigns a positive resource ID")
+    void testAddResourceAssignsId() throws SQLException {
+        db.addTopic("Testing");
+
+        db.addResource(
+                List.of("Testing"),
+                "Test Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("Testing");
+        assertEquals(1, resources.size());
+        assertTrue(resources.get(0).getResourceID() > 0, "Resource ID should be positive");
+    }
+
+    @Test
+    @Order(79)
+    @DisplayName("addResource handles special characters in fields")
+    void testAddResourceSpecialCharacters() throws SQLException {
+        db.addTopic("Special");
+
+        db.addResource(
+                List.of("Special"),
+                "Title with \"quotes\" & <tags>",
+                "Summary with 'apostrophes'",
+                "Advice; -- SQL attempt",
+                "image (1).png",
+                "Scenario with\nnewlines",
+                "https://example.com/path?q=test&x=1"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("Special");
+        assertEquals(1, resources.size());
+        assertEquals("Title with \"quotes\" & <tags>", resources.get(0).getresourceTitle());
+    }
+
+    @Test
+    @Order(80)
+    @DisplayName("Multiple resources can be linked to the same topic")
+    void testMultipleResourcesSameTopic() throws SQLException {
+        db.addTopic("Shared");
+
+        for (int i = 1; i <= 3; i++) {
+            db.addResource(
+                    List.of("Shared"),
+                    "Resource " + i, "Summary " + i, "Advice " + i,
+                    "img" + i + ".png", "Scenario " + i, "https://example.com/" + i
+            );
+        }
+
+        List<Resource> resources = db.getResourcesForTopic("Shared");
+        assertEquals(3, resources.size());
+    }
+
+    // ========================================================================
+    // GET RESOURCES FOR TOPIC TESTS
+    // ========================================================================
+
+    @Test
+    @Order(81)
+    @DisplayName("getResourcesForTopic returns empty list for topic with no resources")
+    void testGetResourcesForTopicEmpty() throws SQLException {
+        db.addTopic("EmptyTopic");
+
+        List<Resource> resources = db.getResourcesForTopic("EmptyTopic");
+        assertNotNull(resources);
+        assertTrue(resources.isEmpty());
+    }
+
+    @Test
+    @Order(82)
+    @DisplayName("getResourcesForTopic returns empty list for non-existent topic")
+    void testGetResourcesForTopicNonExistent() throws SQLException {
+        List<Resource> resources = db.getResourcesForTopic("DoesNotExist");
+        assertNotNull(resources);
+        assertTrue(resources.isEmpty());
+    }
+
+    @Test
+    @Order(83)
+    @DisplayName("getResourcesForTopic is case-sensitive")
+    void testGetResourcesForTopicCaseSensitive() throws SQLException {
+        db.addTopic("CaseTopic");
+        db.addResource(
+                List.of("CaseTopic"),
+                "Case Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("CASETOPIC");
+        assertTrue(resources.isEmpty(), "Topic lookup should be case-sensitive");
+    }
+
+    @Test
+    @Order(84)
+    @DisplayName("getResourcesForTopic returns all fields correctly")
+    void testGetResourcesForTopicAllFields() throws SQLException {
+        db.addTopic("FieldTest");
+        db.addResource(
+                List.of("FieldTest"),
+                "My Title", "My Summary", "My Advice", "my_image.jpg", "My Scenario", "https://example.com/full"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("FieldTest");
+        assertEquals(1, resources.size());
+
+        Resource r = resources.get(0);
+        assertTrue(r.getResourceID() > 0);
+        assertEquals("My Title", r.getresourceTitle());
+        assertEquals("My Summary", r.getSummary());
+        assertEquals("My Advice", r.getAdviceInfo());
+        assertEquals("my_image.jpg", r.getimage());
+        assertEquals("My Scenario", r.getscenarioInfo());
+        assertEquals("https://example.com/full", r.geturl());
+    }
+
+    @Test
+    @Order(85)
+    @DisplayName("getResourcesForTopic SQL injection returns empty list")
+    void testGetResourcesForTopicSqlInjection() throws SQLException {
+        db.addTopic("SafeResource");
+        db.addResource(
+                List.of("SafeResource"),
+                "Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+        );
+
+        List<Resource> resources = db.getResourcesForTopic("' OR '1'='1");
+        assertTrue(resources.isEmpty());
+    }
+
+    @Test
+    @Order(86)
+    @DisplayName("getResourcesForTopic does not return resources from other topics")
+    void testGetResourcesForTopicIsolation() throws SQLException {
+        db.addTopic("TopicX");
+        db.addTopic("TopicY");
+
+        db.addResource(List.of("TopicX"), "Resource X", "Sum", "Adv", "img.png", "Scen", "https://x.com");
+        db.addResource(List.of("TopicY"), "Resource Y", "Sum", "Adv", "img.png", "Scen", "https://y.com");
+
+        List<Resource> xResources = db.getResourcesForTopic("TopicX");
+        List<Resource> yResources = db.getResourcesForTopic("TopicY");
+
+        assertEquals(1, xResources.size());
+        assertEquals(1, yResources.size());
+        assertEquals("Resource X", xResources.get(0).getresourceTitle());
+        assertEquals("Resource Y", yResources.get(0).getresourceTitle());
+    }
+
+    // ========================================================================
+    // CLEAR DATABASE TESTS
+    // ========================================================================
+
+    @Test
+    @Order(90)
+    @DisplayName("clearDatabase removes all resources, topics, and bridge data")
+    void testClearDatabaseRemovesAll() throws SQLException {
+        db.addTopic("ClearTopic1");
+        db.addTopic("ClearTopic2");
+        db.addResource(
+                List.of("ClearTopic1", "ClearTopic2"),
+                "ClearResource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+        );
+
+        // Verify data exists
+        assertEquals(2, db.getAllTopics().size());
+        assertFalse(db.getResourcesForTopic("ClearTopic1").isEmpty());
+
+        db.clearDatabase();
+
+        // Verify all cleared
+        assertTrue(db.getAllTopics().isEmpty(), "Topics should be cleared");
+        assertTrue(db.getResourcesForTopic("ClearTopic1").isEmpty(), "Resources should be cleared");
+        assertTrue(db.getResourcesForTopic("ClearTopic2").isEmpty(), "Resources should be cleared");
+    }
+
+    @Test
+    @Order(91)
+    @DisplayName("clearDatabase is idempotent (can be called on empty tables)")
+    void testClearDatabaseIdempotent() throws SQLException {
+        db.clearDatabase();
+        assertDoesNotThrow(() -> db.clearDatabase(), "Clearing an already empty database should not throw");
+    }
+
+    @Test
+    @Order(92)
+    @DisplayName("clearDatabase does not affect Users, Preferences, or JournalEntries")
+    void testClearDatabaseDoesNotAffectOtherTables() throws Exception {
+        // Insert journal entry
+        byte[] content = Encryption.encrypt(testKey, "Should survive clear");
+        byte[] topics = Encryption.encrypt(testKey, "persist");
+        db.executeUpdate("INSERT INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)",
+                testUserID, "2024-10-01", content, topics);
+
+        // Add some resources/topics
+        db.addTopic("TempTopic");
+        db.addResource(List.of("TempTopic"), "Temp", "Sum", "Adv", "img.png", "Scen", "https://temp.com");
+
+        db.clearDatabase();
+
+        // Users and preferences should still exist
+        User user = db.getUser("testUser");
+        assertNotNull(user, "Users should not be affected by clearDatabase");
+
+        Preferences prefs = db.getPreferences(testUserID);
+        assertNotNull(prefs, "Preferences should not be affected by clearDatabase");
+
+        // Journal entries should still exist
+        List<JournalEntry> entries = db.getJournalEntriesByUserID(testUserID);
+        assertEquals(1, entries.size(), "JournalEntries should not be affected by clearDatabase");
+    }
+
+    @Test
+    @Order(93)
+    @DisplayName("clearDatabase allows re-insertion of topics and resources")
+    void testClearDatabaseThenReinsert() throws SQLException {
+        db.addTopic("OldTopic");
+        db.addResource(List.of("OldTopic"), "Old", "Sum", "Adv", "img.png", "Scen", "https://old.com");
+
+        db.clearDatabase();
+
+        // Re-insert
+        db.addTopic("NewTopic");
+        db.addResource(List.of("NewTopic"), "New", "Sum", "Adv", "img.png", "Scen", "https://new.com");
+
+        List<Topic> topics = db.getAllTopics();
+        assertEquals(1, topics.size());
+        assertEquals("NewTopic", topics.get(0).getTopicName());
+
+        List<Resource> resources = db.getResourcesForTopic("NewTopic");
+        assertEquals(1, resources.size());
+        assertEquals("New", resources.get(0).getresourceTitle());
+    }
+
+    // ========================================================================
     // INTEGRATION TESTS
     // ========================================================================
 
@@ -997,5 +1493,39 @@ public class DatabaseTest {
         List<JournalEntry> entries = db.getJournalEntriesByUserID(testUserID);
         assertEquals(1, entries.size());
         assertEquals("", entries.get(0).getContent(testKey));
+    }
+
+    @Test
+    @Order(95)
+    @DisplayName("Full resource lifecycle: add topics, add resource, retrieve, clear")
+    void testResourceFullLifecycle() throws SQLException {
+        // Add topics
+        db.addTopic("Lifecycle1");
+        db.addTopic("Lifecycle2");
+
+        assertNotNull(db.getTopic("Lifecycle1"));
+        assertNotNull(db.getTopic("Lifecycle2"));
+        assertEquals(2, db.getAllTopics().size());
+
+        // Add resource linked to both topics
+        db.addResource(
+                List.of("Lifecycle1", "Lifecycle2"),
+                "Lifecycle Resource", "Summary", "Advice", "img.png", "Scenario", "https://lifecycle.com"
+        );
+
+        // Retrieve via both topics
+        List<Resource> res1 = db.getResourcesForTopic("Lifecycle1");
+        List<Resource> res2 = db.getResourcesForTopic("Lifecycle2");
+        assertEquals(1, res1.size());
+        assertEquals(1, res2.size());
+        assertEquals(res1.get(0).getResourceID(), res2.get(0).getResourceID());
+
+        // Clear
+        db.clearDatabase();
+
+        // Verify all gone
+        assertTrue(db.getAllTopics().isEmpty());
+        assertTrue(db.getResourcesForTopic("Lifecycle1").isEmpty());
+        assertTrue(db.getResourcesForTopic("Lifecycle2").isEmpty());
     }
 }
