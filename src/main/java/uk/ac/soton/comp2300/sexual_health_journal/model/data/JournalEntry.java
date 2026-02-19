@@ -7,10 +7,15 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 // Content byte[]
 // Topics byte[]
 
+// Temporary solution:
+// processingData Map<String, TopicAnalysis>
+
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 import javax.crypto.SecretKey;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -20,6 +25,8 @@ public class JournalEntry {
     private String date;
     private byte[] encContents;
     private byte[] encTopics;
+    // TODO: Currently has unencrypted processing data - figure out how to store this!
+    private Map<String, TopicAnalysis> processingData;
 
     public JournalEntry (int userID, String date, String contents, List<String> topics, SecretKey key) throws Exception {
         this.userID = userID;
@@ -67,5 +74,9 @@ public class JournalEntry {
 
     public void updateTopics(String topics, SecretKey key) throws Exception {
         this.encTopics = Encryption.encrypt(key,topics);
+    }
+
+    public void updateProcessingData(Map<String, TopicAnalysis> data) {
+        this.processingData = data;
     }
 }

@@ -18,6 +18,7 @@ public class JournalProcessor {
 
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore<TextSegment> embeddingStore;
+    // Separate sentiment analyser!
     private SentimentAnalyser sentimentAnalyser;
     // Important threshold similarity
     private static final double THRESHOLD = 0.65;
@@ -33,6 +34,7 @@ public class JournalProcessor {
 
     // Custom constructor, mainly for testing non-model methods
     public JournalProcessor(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore) {
+        System.out.println("Initialising and loading journal processor...");
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
     }
@@ -76,6 +78,7 @@ public class JournalProcessor {
     }
 
     // Splits string content into sentences used for processing
+    // TODO: Extra NLP layer to improve sentence splitting OR 2-sentence sliding window to handle context better
     public List<String> makeSentences(String content) {
         List<String> sentences = new ArrayList<>();
         if (content == null || content.isEmpty()) return sentences;
@@ -107,6 +110,8 @@ public class JournalProcessor {
         return sentences;
     }
 
+    // TODO: improve this large sentence split - work backwards from the end of a sentence
+    // TODO: Or scrap this entirely if no longer needed with extra NLP layer
     private List<String> splitLargeSentence(String sentence) {
         List<String> splits = new ArrayList<>();
         for (int i = 0; i < sentence.length(); i += MAX_CHARS_IN_SENTENCE) {
@@ -137,39 +142,28 @@ public class JournalProcessor {
 
         String content = Encryption.decrypt(secretKey, encryptedContent);
 
-        // Fallbacks in extremely rare case of no content in entry
+        // Returns in the (impossible) case of no content in entry
         if (content == null || content.isEmpty()) {
-            // journalEntry.setTopic("General");
-            // journalEntry.setOverallSentiment(0.0);
             return;
         }
 
         Map<String, TopicAnalysis> analysisMap = processContent(content);
+
+        // Unused main topic logic - feel free to use this in other areas if wanted!
         String mainTopic = analysisMap.entrySet().stream()
                 .filter(entry -> !entry.getKey().equals("General")) // <--- THE FIX
                 .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
                 .map(Map.Entry::getKey)
                 .orElse("General");
 
-        double totalScore = 0.0;
-        int totalSentences = 0;
-
-        for (TopicAnalysis t : analysisMap.values()) {
-            totalScore += (t.getAverageSentiment() * t.getFrequency());
-            totalSentences += t.getFrequency();
-        }
-        double overallSentiment = (totalSentences == 0) ? 0.0 : totalScore / totalSentences;
-
         // Use setters to modify journal entry object based on journal processing!
         System.out.println("Entry classified as: " + mainTopic);
-        // Example setters for later:
-        // journalEntry.setTopic(mainTopic);
-        // journalEntry.setOverallSentiment(overallSentiment);
-        // journalEntry.setAnalysisMap(analysisMap);
-
-        // Will need to figure out how this output is hashed and stored
+        journalEntry.updateProcessingData(analysisMap);
+        // TODO: Change update processing data to use encrypted JSON
     }
 
+    // Very basic initial test instance
+    // TODO: Better testing and improving accuracy
     public static void main(String[] args) {
         try {
             JournalProcessor processor = new JournalProcessor();
@@ -179,6 +173,7 @@ public class JournalProcessor {
                     "On top of that, I feel really ugly and bloated today. " +
                     "I just want to hide in bed.";
 
+            System.out.println("About to process:");
             System.out.println(processor.processContent(complexEntry));
         } catch (Exception e) {
             e.printStackTrace();

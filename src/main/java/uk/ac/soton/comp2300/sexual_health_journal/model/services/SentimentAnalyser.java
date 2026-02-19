@@ -6,13 +6,13 @@ import ai.djl.repository.zoo.Criteria;
 import ai.djl.repository.zoo.ZooModel;
 import ai.djl.training.util.ProgressBar;
 
-public class SentimentAnalyser {
-    private ZooModel<String, Classifications> model;
+public class SentimentAnalyser implements AutoCloseable {
+    private final ZooModel<String, Classifications> model;
+    private final ThreadLocal<Predictor<String, Classifications>> predictorThreadLocal;
     private static final String MODEL_URL = "djl://ai.djl.huggingface.pytorch/distilbert-base-uncased-finetuned-sst-2-english";
 
     public SentimentAnalyser() {
         try {
-            System.out.println("Loading SentimentAnalyser...");
             Criteria<String, Classifications> criteria = Criteria.builder()
                     .setTypes(String.class, Classifications.class)
                     .optModelUrls(MODEL_URL)
@@ -20,16 +20,19 @@ public class SentimentAnalyser {
                     .optProgress(new ProgressBar())
                     .build();
 
-            this.model = criteria.loadModel();
+            model = criteria.loadModel();
+            predictorThreadLocal = ThreadLocal.withInitial(model::newPredictor);
         } catch (Exception e) {
             throw new RuntimeException("Failed to load sentiment model", e);
         }
     }
 
+    // TODO: improve sentiment range? - very negative sentiment could mean urgent
     public double getSentimentScore(String sentence, String topic) {
-        try (Predictor<String, Classifications> predictor = model.newPredictor()) {
-
+        try {
+            Predictor<String, Classifications> predictor = predictorThreadLocal.get();
             Classifications result = predictor.predict(sentence);
+
             double positiveProb = result.get("POSITIVE").getProbability();
             double negativeProb = result.get("NEGATIVE").getProbability();
             double normalisedScore = positiveProb - negativeProb;
@@ -46,11 +49,9 @@ public class SentimentAnalyser {
     // Sentiment fallbacks - will need tweaks
     private double applyContext(double currentScore, String text, String topic) {
         String lower = text.toLowerCase();
-
-        // CASE: Medical Maintenance (Negative results are GOOD)
         if (topic.equals("Medical Maintenance") || topic.equals("Physical Health")) {
             if (lower.contains("negative") && (lower.contains("result") || lower.contains("test"))) {
-                return 0.9; // Strongly Positive
+                return 0.9;
             }
         }
 
@@ -70,5 +71,17 @@ public class SentimentAnalyser {
         }
 
         return currentScore;
+    }
+
+    @Override
+    public void close() {
+        Predictor<String, Classifications> predictor = predictorThreadLocal.get();
+        if (predictor != null) {
+            predictor.close();
+            predictorThreadLocal.remove();
+        }
+        if (model != null) {
+            model.close();
+        }
     }
 }
