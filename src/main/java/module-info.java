@@ -12,6 +12,12 @@ module uk.ac.soton.comp2300.sexual_health_journal {
     requires java.sql;
     requires org.xerial.sqlitejdbc;
     requires java.desktop;
+    requires com.fasterxml.jackson.annotation;
+    requires ch.randelshofer.fastdoubleparser;
+//    requires com.fasterxml.jackson.databind;
+//
+//
+//    opens uk.ac.soton.comp2300.sexual_health_journal.model to com.fasterxml.jackson.databind;
 
     opens uk.ac.soton.comp2300.sexual_health_journal to javafx.fxml;
     opens uk.ac.soton.comp2300.sexual_health_journal.controller to javafx.fxml;
