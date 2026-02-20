@@ -10,6 +10,7 @@ public class User {
     private boolean generalTerms;
     private boolean journalProcessing;
     private boolean journalDeletion;
+
     public User(int userID, String userName, String hash, String saltHash, boolean generalTerms, boolean journalProcessing, boolean journalDeletion) {
         this.userID = userID;
         this.userName = userName;
@@ -19,12 +20,14 @@ public class User {
         this.journalProcessing = journalProcessing;
         this.journalDeletion = journalDeletion;
     }
+
     public User(int userID, String userName, String hash, String saltHash) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
         this.saltHash = saltHash;
     }
+
     public int getUserID() {
         return userID;
     }
