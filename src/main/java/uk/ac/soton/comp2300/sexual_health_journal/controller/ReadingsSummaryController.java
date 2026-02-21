@@ -4,18 +4,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Resource;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.ResourceQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
-import javax.crypto.SecretKey;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ReadingsSummaryController extends BaseController {
 
@@ -30,13 +26,16 @@ public class ReadingsSummaryController extends BaseController {
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
 
+    // Tracks why no resources were found, so the UI can display an informative message
+    private String emptyStateMessage = null;
+
     // Default topics shown to users who have opted out of journal processing
     private static final List<String> DEFAULT_TOPICS = List.of(
-            "Sexual Health",
+            "Physical Health",
             "Contraception",
-            "STIs",
-            "Mental Health",
-            "Relationships"
+            "Emotional Wellbeing",
+            "Relationship Dynamics",
+            "Medical Maintenance"
     );
 
     @Override
@@ -49,37 +48,32 @@ public class ReadingsSummaryController extends BaseController {
         updateCarousel();
     }
 
-    // Tracks why no resources were found, so the UI can display an informative message
-    private String emptyStateMessage = null;
-
     /**
      * Loads resources based on the user's journal processing preference.
-     * Opted-in users get resources matched to topics from their recent journals.
-     * Opted-out users get a base set of resources from default topics.
+     * Opted-in users: uses DigestGenerator to get topic frequencies from journal entries,
+     * then fetches resources ordered by how often each topic appeared.
+     * Opted-out users: fetches a base set of resources from default topics.
      */
-
-
-    // needs to use patricks logic.
     private void loadResources() {
         User currentUser = app.getCurrentUser();
         ResourceQueries resourceQueries = new ResourceQueries(database);
 
-        Set<String> topicNames;
+        // Ordered list of topic names to fetch resources for
+        List<String> orderedTopics;
 
         if (currentUser.isJournalProcessing()) {
-            topicNames = extractTopicsFromRecentJournals();
+            orderedTopics = getTopicsFromDigest();
 
-            // If no topics could be extracted, don't silently fall back — inform the user
-            if (topicNames.isEmpty()) {
-                return; // emptyStateMessage already set by extractTopicsFromRecentJournals
+            if (orderedTopics == null) {
+                return; // emptyStateMessage already set
             }
         } else {
-            topicNames = new LinkedHashSet<>(DEFAULT_TOPICS);
+            orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
         }
 
-        // Fetch resources for each topic, using a set to avoid duplicates by resource ID
+        // Fetch resources for each topic in frequency order, deduplicating by resource ID
         Set<Integer> seenIds = new LinkedHashSet<>();
-        for (String topic : topicNames) {
+        for (String topic : orderedTopics) {
             try {
                 List<Resource> topicResources = resourceQueries.getResourcesForTopic(topic);
                 for (Resource r : topicResources) {
@@ -93,63 +87,50 @@ public class ReadingsSummaryController extends BaseController {
         }
 
         if (resources.isEmpty() && emptyStateMessage == null) {
-            emptyStateMessage = "No resources found for your topics.";
+            emptyStateMessage = "No resources found for your topics. Try writing more journal entries.";
         }
     }
 
     /**
-     * Retrieves all journal entries from the last 30 days, decrypts their topic tags,
-     * and returns a deduplicated set of topic names.
-     * Sets emptyStateMessage if no topics could be extracted, rather than silently falling back.
+     * Uses DigestGenerator to process the user's journal entries from the last month
+     * and returns topic names sorted by descending frequency.
+     * Returns null and sets emptyStateMessage if no topics could be extracted.
      */
+    private List<String> getTopicsFromDigest() {
+        try {
+            DigestGenerator digestGenerator = new DigestGenerator();
+            Map<String, TopicAnalysis> digestMap = digestGenerator.generateDigest().getMonthlyAnalysis();
 
-    // needs to use Patricks digest logic
-    private Set<String> extractTopicsFromRecentJournals() {
-        Set<String> topicNames = new LinkedHashSet<>();
-        SecretKey key = app.getSecretKey();
-        LocalDate cutoff = LocalDate.now().minusDays(30);
-
-        List<JournalEntry> allJournals = app.getPreviousJournals();
-
-        if (allJournals.isEmpty()) {
-            emptyStateMessage = "You have no journal entries yet. Start journaling to get personalised reading suggestions.";
-            return topicNames;
-        }
-
-        int recentCount = 0;
-        for (JournalEntry entry : allJournals) {
-            try {
-                LocalDate entryDate = LocalDate.parse(entry.getDate(), DateTimeFormatter.ISO_LOCAL_DATE);
-                if (entryDate.isBefore(cutoff)) {
-                    continue;
-                }
-                recentCount++;
-
-                String decryptedTopics = entry.getTopics(key);
-                if (decryptedTopics != null && !decryptedTopics.isBlank()) {
-                    String[] topics = decryptedTopics.split(",");
-                    for (String t : topics) {
-                        String trimmed = t.trim();
-                        if (!trimmed.isEmpty()) {
-                            topicNames.add(trimmed);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Error processing journal " + entry.getJournalID() + ": " + e.getMessage());
+            if (digestMap == null || digestMap.isEmpty()) {
+                emptyStateMessage = "No topics found from your recent journal entries. "
+                        + "Start journaling to get personalised reading suggestions.";
+                return null;
             }
-        }
 
-        if (recentCount == 0) {
-            emptyStateMessage = "No journal entries from the last 30 days. Write a new entry to get fresh reading suggestions.";
-        } else if (topicNames.isEmpty()) {
-            emptyStateMessage = "Your recent journal entries don't have any topics tagged.";
-        }
+            // Sort topics by frequency (highest first)
+            List<String> sortedTopics = digestMap.entrySet().stream()
+                    .sorted(Comparator.comparingInt(
+                            (Map.Entry<String, TopicAnalysis> e) -> e.getValue().getFrequency()
+                    ).reversed())
+                    .map(Map.Entry::getKey)
+                    .toList();
 
-        return topicNames;
+            if (sortedTopics.isEmpty()) {
+                emptyStateMessage = "Your recent journals could not be matched to any topics. "
+                        + "Try adding more detail to your entries.";
+                return null;
+            }
+
+            return sortedTopics;
+
+        } catch (Exception e) {
+            System.out.println("Error generating digest: " + e.getMessage());
+            emptyStateMessage = "Something went wrong while analysing your journals. Please try again later.";
+            return null;
+        }
     }
 
-    // Carousel Navigation
+    // ── Carousel Navigation ──
 
     private void showPrevious() {
         if (!resources.isEmpty()) {
@@ -167,7 +148,7 @@ public class ReadingsSummaryController extends BaseController {
 
     /**
      * Updates all carousel UI elements to reflect the current resource.
-     * If no resources are available, displays an appropriate empty state.
+     * If no resources are available, displays the appropriate empty state message.
      */
     private void updateCarousel() {
         if (resources.isEmpty()) {

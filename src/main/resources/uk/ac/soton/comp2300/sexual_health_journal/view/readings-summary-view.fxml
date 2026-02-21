@@ -39,7 +39,7 @@
                 <Region prefHeight="10.0" />
 
                 <!-- Carousel Row -->
-                <HBox alignment="CENTER" spacing="20.0" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER" spacing="20.0">
                     <children>
 
                         <!-- Left Arrow -->
@@ -47,12 +47,12 @@
                                 styleClass="carousel-arrow" />
 
                         <!-- Card Container -->
-                        <StackPane HBox.hgrow="ALWAYS" maxWidth="480.0" minHeight="220.0">
+                        <StackPane HBox.hgrow="ALWAYS" maxWidth="480.0">
                             <children>
-                                <VBox fx:id="readingCard" alignment="TOP_LEFT" spacing="12.0"
-                                      styleClass="content-card" minHeight="220.0">
+                                <VBox fx:id="readingCard" alignment="TOP_LEFT" spacing="10.0"
+                                      styleClass="content-card">
                                     <padding>
-                                        <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+                                        <Insets bottom="18.0" left="24.0" right="24.0" top="18.0" />
                                     </padding>
                                     <children>
 
@@ -68,9 +68,6 @@
                                                text="A brief description of this reading will appear here."
                                                wrapText="true" maxWidth="400.0"
                                                styleClass="card-description" />
-
-                                        <!-- Pushes footer to the bottom of the card -->
-                                        <Region VBox.vgrow="ALWAYS" />
 
                                         <!-- Footer row: page indicator left, action button right -->
                                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
