@@ -1,4 +1,3 @@
-
 module uk.ac.soton.comp2300.sexual_health_journal {
     requires javafx.controls;
     requires javafx.fxml;
@@ -12,6 +11,11 @@ module uk.ac.soton.comp2300.sexual_health_journal {
     requires java.sql;
     requires org.xerial.sqlitejdbc;
     requires java.desktop;
+    requires langchain4j.core;
+    requires langchain4j.embeddings;
+    requires langchain4j.embeddings.all.minilm.l6.v2;
+    requires langchain4j;
+    requires ai.djl.api;
 
     opens uk.ac.soton.comp2300.sexual_health_journal to javafx.fxml;
     opens uk.ac.soton.comp2300.sexual_health_journal.controller to javafx.fxml;
