@@ -12,7 +12,9 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import javax.crypto.SecretKey;
 import java.io.File;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -78,18 +80,36 @@ public class JournalQueriesTest {
     // SAVE ENTRY TESTS
     // ========================================================================
 
+
+    private byte[] generateDummyAnalysis(SecretKey secretKey) {
+        Map<String, TopicAnalysis> dummyMap=new HashMap<>();
+        TopicAnalysis topicAnalysis=new TopicAnalysis();
+        topicAnalysis.update(0.8);
+        dummyMap.put("health", topicAnalysis);
+        byte[] analysis= AnalysisConverter.serializeAndEncrypt(dummyMap, secretKey);
+        return analysis;
+    }
+
     @Test
     @Order(1)
     @DisplayName("Save a new journal entry")
     void testSaveNewEntry() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "My first journal entry");
         byte[] topics = Encryption.encrypt(testKey, "health,wellness");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-15", content, topics);
+        Map<String, TopicAnalysis> dummyMap=new HashMap<>();
+        TopicAnalysis topicAnalysis=new TopicAnalysis();
+        topicAnalysis.update(0.8);
+        dummyMap.put("health", topicAnalysis);
+        byte[] analysis= AnalysisConverter.serializeAndEncrypt(dummyMap, testKey);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-15", content, topics, analysis);
 
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
         assertEquals(1, entries.size());
+        Map<String, TopicAnalysis> retrievedMap=entries.get(0).getAnalysisMap(testKey);
+        assertNotNull(retrievedMap);
+        assertTrue(retrievedMap.containsKey("health"));
     }
 
     @Test
@@ -101,7 +121,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, originalContent);
         byte[] topics = Encryption.encrypt(testKey, originalTopics);
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-16", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-16", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -119,7 +139,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 5; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "topic" + i);
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-" + String.format("%02d", i), content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-" + String.format("%02d", i), content, topics,generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -135,7 +155,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, specialContent);
         byte[] topics = Encryption.encrypt(testKey, "special");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-20", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-20", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -151,7 +171,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, unicodeContent);
         byte[] topics = Encryption.encrypt(testKey, "unicode");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-21", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-21", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -167,7 +187,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, longContent);
         byte[] topics = Encryption.encrypt(testKey, "long");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-22", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-22", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -183,7 +203,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, formattedContent);
         byte[] topics = Encryption.encrypt(testKey, "formatted");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-23", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-23", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -197,7 +217,7 @@ public class JournalQueriesTest {
     void testSaveEntryWithEmptyContent() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "");
         byte[] topics = Encryption.encrypt(testKey, "empty");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-24", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-01-24", content, topics, generateDummyAnalysis(testKey));
 
         journalQueries.saveEntry(entry);
 
@@ -212,11 +232,14 @@ public class JournalQueriesTest {
 
     @Test
     @Order(9)
-    @DisplayName("Get existing entry by ID")
+    @DisplayName("Get existing entry with analysis by ID")
     void testGetExistingEntry() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry to retrieve");
         byte[] topics = Encryption.encrypt(testKey, "retrieve");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-02-01", content, topics);
+        Map<String, TopicAnalysis> dummyMap = new HashMap<>();
+        dummyMap.put("General", new TopicAnalysis());
+        byte[] analysis=AnalysisConverter.serializeAndEncrypt(dummyMap, testKey);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-02-01", content, topics, analysis);
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -272,7 +295,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, originalContent);
         byte[] topics = Encryption.encrypt(testKey, originalTopics);
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-02-02", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-02-02", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -292,7 +315,7 @@ public class JournalQueriesTest {
     void testDeleteExistingEntry() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry to delete");
         byte[] topics = Encryption.encrypt(testKey, "delete");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-01", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-01", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entriesBefore = journalQueries.getAllEntries(testUserID);
@@ -310,7 +333,7 @@ public class JournalQueriesTest {
     void testDeleteNonExistentEntry() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Existing entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-02", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-02", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -327,7 +350,7 @@ public class JournalQueriesTest {
     void testDeleteWithNegativeUserId() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-03", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-03", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -345,7 +368,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 3; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "topic" + i);
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-0" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-0" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -377,7 +400,7 @@ public class JournalQueriesTest {
     void testDeleteThenGetThrowsException() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry to delete and get");
         byte[] topics = Encryption.encrypt(testKey, "delete");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-10", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-03-10", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -403,7 +426,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 5; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "topic" + i);
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-04-" + String.format("%02d", i), content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-04-" + String.format("%02d", i), content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -446,7 +469,7 @@ public class JournalQueriesTest {
         for (String date : dates) {
             byte[] content = Encryption.encrypt(testKey, "Entry for " + date);
             byte[] topics = Encryption.encrypt(testKey, "date");
-            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -469,7 +492,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 3; i++) {
             byte[] content = Encryption.encrypt(testKey, "User1 Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "user1");
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-05-0" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-05-0" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -477,7 +500,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 2; i++) {
             byte[] content = Encryption.encrypt(user2Key, "User2 Entry " + i);
             byte[] topics = Encryption.encrypt(user2Key, "user2");
-            JournalEntry entry = new JournalEntry(0, user2ID, "2024-05-1" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, user2ID, "2024-05-1" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -506,7 +529,7 @@ public class JournalQueriesTest {
     void testRemoveEntryByUserIdAndDate() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry to remove");
         byte[] topics = Encryption.encrypt(testKey, "remove");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-15", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-15", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entriesBefore = journalQueries.getAllEntries(testUserID);
@@ -526,7 +549,7 @@ public class JournalQueriesTest {
         for (String date : dates) {
             byte[] content = Encryption.encrypt(testKey, "Entry for " + date);
             byte[] topics = Encryption.encrypt(testKey, "test");
-            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -556,13 +579,13 @@ public class JournalQueriesTest {
         // Create entry for user 1
         byte[] content1 = Encryption.encrypt(testKey, "User1 entry");
         byte[] topics1 = Encryption.encrypt(testKey, "user1");
-        JournalEntry entry1 = new JournalEntry(0, testUserID, "2024-06-10", content1, topics1);
+        JournalEntry entry1 = new JournalEntry(0, testUserID, "2024-06-10", content1, topics1, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry1);
 
         // Create entry for user 2 with same date
         byte[] content2 = Encryption.encrypt(user2Key, "User2 entry");
         byte[] topics2 = Encryption.encrypt(user2Key, "user2");
-        JournalEntry entry2 = new JournalEntry(0, user2ID, "2024-06-10", content2, topics2);
+        JournalEntry entry2 = new JournalEntry(0, user2ID, "2024-06-10", content2, topics2, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry2);
 
         // Remove user 1's entry
@@ -580,7 +603,7 @@ public class JournalQueriesTest {
     void testRemoveNonExistentDate() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Existing entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-20", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-20", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -597,7 +620,7 @@ public class JournalQueriesTest {
     void testRemoveNonExistentUserId() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Existing entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-21", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-21", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -614,7 +637,7 @@ public class JournalQueriesTest {
     void testRemoveWithIsoDateFormat() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry with time");
         byte[] topics = Encryption.encrypt(testKey, "time");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-25T14:30:00", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-25T14:30:00", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         journalQueries.removeJournalEntry(testUserID, "2024-06-25T14:30:00");
@@ -631,7 +654,7 @@ public class JournalQueriesTest {
     void testRemoveWithNegativeUserId() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-26", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-26", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -648,7 +671,7 @@ public class JournalQueriesTest {
     void testRemoveWithEmptyDateString() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-27", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-06-27", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -669,7 +692,7 @@ public class JournalQueriesTest {
     void testSqlInjectionPreventionInRemoveDate() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Entry");
         byte[] topics = Encryption.encrypt(testKey, "test");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-07-01", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-07-01", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         int countBefore = journalQueries.getAllEntries(testUserID).size();
@@ -690,13 +713,13 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, "Injection test");
         byte[] topics = Encryption.encrypt(testKey, "injection");
-        JournalEntry entry = new JournalEntry(0, testUserID, maliciousDate, content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, maliciousDate, content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         // Add another entry to verify no deletion occurred
         byte[] content2 = Encryption.encrypt(testKey, "Safe entry");
         byte[] topics2 = Encryption.encrypt(testKey, "safe");
-        JournalEntry entry2 = new JournalEntry(0, testUserID, "2024-07-03", content2, topics2);
+        JournalEntry entry2 = new JournalEntry(0, testUserID, "2024-07-03", content2, topics2, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry2);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -711,7 +734,7 @@ public class JournalQueriesTest {
 
         byte[] content = Encryption.encrypt(testKey, maliciousContent);
         byte[] topics = Encryption.encrypt(testKey, "injection");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-07-04", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-07-04", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -730,7 +753,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 3; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "id");
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-08-0" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-08-0" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -753,7 +776,7 @@ public class JournalQueriesTest {
     void testJournalIdPersistsAfterRetrieval() throws Exception {
         byte[] content = Encryption.encrypt(testKey, "Persistence test");
         byte[] topics = Encryption.encrypt(testKey, "persist");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-08-10", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-08-10", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> entries = journalQueries.getAllEntries(testUserID);
@@ -771,7 +794,7 @@ public class JournalQueriesTest {
         // Create and delete an entry
         byte[] content1 = Encryption.encrypt(testKey, "Entry to delete");
         byte[] topics1 = Encryption.encrypt(testKey, "delete");
-        JournalEntry entry1 = new JournalEntry(0, testUserID, "2024-08-15", content1, topics1);
+        JournalEntry entry1 = new JournalEntry(0, testUserID, "2024-08-15", content1, topics1, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry1);
 
         List<JournalEntry> entries1 = journalQueries.getAllEntries(testUserID);
@@ -781,7 +804,7 @@ public class JournalQueriesTest {
         // Create a new entry
         byte[] content2 = Encryption.encrypt(testKey, "New entry");
         byte[] topics2 = Encryption.encrypt(testKey, "new");
-        JournalEntry entry2 = new JournalEntry(0, testUserID, "2024-08-16", content2, topics2);
+        JournalEntry entry2 = new JournalEntry(0, testUserID, "2024-08-16", content2, topics2, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry2);
 
         List<JournalEntry> entries2 = journalQueries.getAllEntries(testUserID);
@@ -803,7 +826,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 3; i++) {
             byte[] content = Encryption.encrypt(testKey, "User1 Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "user1");
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-09-0" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-09-0" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -811,7 +834,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 2; i++) {
             byte[] content = Encryption.encrypt(user2Key, "User2 Entry " + i);
             byte[] topics = Encryption.encrypt(user2Key, "user2");
-            JournalEntry entry = new JournalEntry(0, user2ID, "2024-09-1" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, user2ID, "2024-09-1" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -836,7 +859,7 @@ public class JournalQueriesTest {
     void testCrossUserDecryptionFails() throws Exception {
         byte[] content = Encryption.encrypt(user2Key, "User2 secret content");
         byte[] topics = Encryption.encrypt(user2Key, "secret");
-        JournalEntry entry = new JournalEntry(0, user2ID, "2024-09-20", content, topics);
+        JournalEntry entry = new JournalEntry(0, user2ID, "2024-09-20", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         List<JournalEntry> user2Entries = journalQueries.getAllEntries(user2ID);
@@ -859,7 +882,7 @@ public class JournalQueriesTest {
         // CREATE
         byte[] content = Encryption.encrypt(testKey, "CRUD test content");
         byte[] topics = Encryption.encrypt(testKey, "crud");
-        JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-01", content, topics);
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-01", content, topics, generateDummyAnalysis(testKey));
         journalQueries.saveEntry(entry);
 
         // READ
@@ -892,7 +915,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= numEntries; i++) {
             byte[] content = Encryption.encrypt(testKey, "Consistency Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "consistency");
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-" + String.format("%02d", i), content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-" + String.format("%02d", i), content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -908,7 +931,7 @@ public class JournalQueriesTest {
         for (int i = 1; i <= 5; i++) {
             byte[] content = Encryption.encrypt(testKey, "Entry " + i);
             byte[] topics = Encryption.encrypt(testKey, "delete");
-            JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-2" + i, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, "2024-10-2" + i, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -931,7 +954,7 @@ public class JournalQueriesTest {
         for (String date : dates) {
             byte[] content = Encryption.encrypt(testKey, "Entry for " + date);
             byte[] topics = Encryption.encrypt(testKey, "remove");
-            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
@@ -964,7 +987,7 @@ public class JournalQueriesTest {
         for (String date : dateFormats) {
             byte[] content = Encryption.encrypt(testKey, "Entry for " + date);
             byte[] topics = Encryption.encrypt(testKey, "date");
-            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics);
+            JournalEntry entry = new JournalEntry(0, testUserID, date, content, topics, generateDummyAnalysis(testKey));
             journalQueries.saveEntry(entry);
         }
 
