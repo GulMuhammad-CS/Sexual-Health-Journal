@@ -20,8 +20,8 @@ public class JournalQueries {
     }
 
     public void saveEntry(JournalEntry journal) throws SQLException {
-        String insertSql = "INSERT OR REPLACE INTO JournalEntries (UserID, Date, Content, Topics) VALUES (?, ?, ?, ?)";
-        database.executeUpdate(insertSql, journal.getUserID(), journal.getDate(), journal.getencContents(), journal.getencTopics() );
+        String insertSql = "INSERT OR REPLACE INTO JournalEntries (UserID, Date, Content, Topics, Analysis) VALUES (?, ?, ?, ?, ?)";
+        database.executeUpdate(insertSql, journal.getUserID(), journal.getDate(), journal.getencContents(), journal.getencTopics(), journal.getencAnalysis() );
     }
 
     // Fetches a Journal Object based on JournalID

@@ -38,12 +38,13 @@ public class JournalEntry {
         updateTopics(formatTopics(topics), key);
     }
 
-    public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics) {
+    public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics, byte[] analysis) throws Exception {
         this.journalID = journalID;
         this.userID = userID;
         this.date = date;
         this.encContents = contents;
         this.encTopics = topics;
+        this.encAnalysis = analysis;
     }
 
     public int getJournalID() {return this.journalID;}
