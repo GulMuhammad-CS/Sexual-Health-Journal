@@ -61,6 +61,8 @@ public class Database {
                 "Date TEXT NOT NULL," +
                 "Content BLOB NOT NULL," +
                 "Topics BLOB NOT NULL," +
+                "Analysis BLOB"+
+                "MoodMeter INTEGER," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable = "CREATE TABLE IF NOT EXISTS Resources(" +
                 "ResourceID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -181,11 +183,14 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     );
                 } else {
                     return null;
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
     }
@@ -204,11 +209,14 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     );
                 } else {
                     return null;
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
     }
@@ -228,9 +236,12 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     ));
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
         return entries;

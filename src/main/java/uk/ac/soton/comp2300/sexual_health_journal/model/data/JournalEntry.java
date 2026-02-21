@@ -10,6 +10,7 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 // Temporary solution:
 // processingData Map<String, TopicAnalysis>
 
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.AnalysisConverter;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
@@ -25,6 +26,8 @@ public class JournalEntry {
     private String date;
     private byte[] encContents;
     private byte[] encTopics;
+    private byte[] encAnalysis;
+    private transient Map<String, TopicAnalysis> analysisMap;
     // TODO: Currently has unencrypted processing data - figure out how to store this!
     private Map<String, TopicAnalysis> processingData;
 
@@ -35,12 +38,13 @@ public class JournalEntry {
         updateTopics(formatTopics(topics), key);
     }
 
-    public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics) {
+    public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics, byte[] analysis) throws Exception {
         this.journalID = journalID;
         this.userID = userID;
         this.date = date;
         this.encContents = contents;
         this.encTopics = topics;
+        this.encAnalysis = analysis;
     }
 
     public int getJournalID() {return this.journalID;}
@@ -64,12 +68,26 @@ public class JournalEntry {
     public String getTopics(SecretKey key) throws Exception {
         return Encryption.decrypt(key, this.encTopics);
     }
+    public Map<String, TopicAnalysis> getAnalysisMap(SecretKey key) {
+        if (this.analysisMap == null) {
+            this.analysisMap = AnalysisConverter.decryptAndDeserialize(this.encAnalysis, key);
+        }
+        return this.analysisMap;
+    }
+    public byte[] getencAnalysis() {return encAnalysis;}
 
     public void setJournalID(int jid) {this.journalID = journalID;}
     public void setUserID(int uid) {this.userID = userID;}
     public void setDate(String d) {this.date = d;}
     public void updateContents(String contents, SecretKey key) throws Exception {
         this.encContents = Encryption.encrypt(key,contents);
+    }
+    public void setAnalysisMap(Map<String, TopicAnalysis> map,  SecretKey key) {
+        this.analysisMap = map;
+        this.encAnalysis=AnalysisConverter.serializeAndEncrypt(map, key);
+    }
+    public void setEncAnalysis(byte[] encAnalysis){
+        this.encAnalysis=encAnalysis;
     }
 
     public void updateTopics(String topics, SecretKey key) throws Exception {

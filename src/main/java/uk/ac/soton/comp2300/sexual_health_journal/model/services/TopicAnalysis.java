@@ -4,6 +4,8 @@ public class TopicAnalysis {
     private int frequency = 0;
     private double totalSentiment = 0.0;
 
+    public TopicAnalysis() {}
+
     public void update(double sentimentScore) {
         this.frequency += 1;
         this.totalSentiment += sentimentScore;
@@ -13,8 +15,9 @@ public class TopicAnalysis {
         return frequency;
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public double getAverageSentiment() {
-        if (frequency == 0) {return 0;} else return totalSentiment / frequency;
+        return frequency==0 ? 0.0 : totalSentiment/frequency;
     }
 
     @Override
