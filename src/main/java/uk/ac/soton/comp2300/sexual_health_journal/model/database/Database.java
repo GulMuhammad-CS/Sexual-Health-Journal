@@ -61,6 +61,8 @@ public class Database {
                 "Date TEXT NOT NULL," +
                 "Content BLOB NOT NULL," +
                 "Topics BLOB NOT NULL," +
+                "Processed BLOB"+
+                "MoodMeter INTEGER NOT NULL," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable = "CREATE TABLE IF NOT EXISTS Resources(" +
                 "ResourceID INTEGER PRIMARY KEY AUTOINCREMENT," +

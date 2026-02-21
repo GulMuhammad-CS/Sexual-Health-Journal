@@ -16,6 +16,9 @@ module uk.ac.soton.comp2300.sexual_health_journal {
     requires langchain4j.embeddings.all.minilm.l6.v2;
     requires langchain4j;
     requires ai.djl.api;
+    requires com.fasterxml.jackson.annotation;
+    requires com.fasterxml.jackson.core;
+    requires com.fasterxml.jackson.databind;
 
     opens uk.ac.soton.comp2300.sexual_health_journal to javafx.fxml;
     opens uk.ac.soton.comp2300.sexual_health_journal.controller to javafx.fxml;
