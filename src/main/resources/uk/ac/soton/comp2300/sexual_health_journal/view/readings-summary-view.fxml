@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="500.0" prefWidth="600.0" styleClass="root"
+            xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.ReadingsSummaryController">
+
+    <children>
+        <VBox alignment="TOP_CENTER" spacing="10.0"
+              AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+
+            <padding>
+                <Insets bottom="25.0" left="50.0" right="50.0" top="25.0" />
+            </padding>
+
+            <children>
+
+                <!-- Title Banner - reuses existing title-banner style -->
+                <VBox alignment="CENTER" spacing="4.0" styleClass="title-banner">
+                    <children>
+                        <Label text="Suggested Reading" styleClass="h1" />
+                        <Label text="Resources tailored to your journal topics"
+                               styleClass="subtitle-label" />
+                    </children>
+                </VBox>
+
+                <!-- Spacer -->
+                <Region prefHeight="10.0" />
+
+                <!-- Carousel Row -->
+                <HBox alignment="CENTER" spacing="20.0" VBox.vgrow="ALWAYS">
+                    <children>
+
+                        <!-- Left Arrow -->
+                        <Button fx:id="prevButton" mnemonicParsing="false" text="‹"
+                                styleClass="carousel-arrow" />
+
+                        <!-- Card Container -->
+                        <StackPane HBox.hgrow="ALWAYS" maxWidth="480.0" minHeight="220.0">
+                            <children>
+                                <VBox fx:id="readingCard" alignment="TOP_LEFT" spacing="12.0"
+                                      styleClass="content-card" minHeight="220.0">
+                                    <padding>
+                                        <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+                                    </padding>
+                                    <children>
+
+                                        <!-- Reading Title -->
+                                        <Label fx:id="readingTitleLabel" text="Reading Title"
+                                               styleClass="h2" wrapText="true" maxWidth="400.0" />
+
+                                        <!-- Divider under title -->
+                                        <Separator styleClass="card-separator" />
+
+                                        <!-- Reading Description -->
+                                        <Label fx:id="readingDescriptionLabel"
+                                               text="A brief description of this reading will appear here."
+                                               wrapText="true" maxWidth="400.0"
+                                               styleClass="card-description" />
+
+                                        <!-- Pushes footer to the bottom of the card -->
+                                        <Region VBox.vgrow="ALWAYS" />
+
+                                        <!-- Footer row: page indicator left, action button right -->
+                                        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                            <children>
+                                                <Label fx:id="pageIndicatorLabel" text="1 / 1"
+                                                       styleClass="page-indicator" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="viewReadingButton" mnemonicParsing="false"
+                                                        text="Read More →"
+                                                        styleClass="button-primary" />
+                                            </children>
+                                        </HBox>
+
+                                    </children>
+                                </VBox>
+                            </children>
+                        </StackPane>
+
+                        <!-- Right Arrow -->
+                        <Button fx:id="nextButton" mnemonicParsing="false" text="›"
+                                styleClass="carousel-arrow" />
+
+                    </children>
+                </HBox>
+
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

@@ -255,3 +255,62 @@
 
     -fx-effect: dropshadow(three-pass-box, rgba(76, 140, 94, 0.6), 8, 0, 0, 0);
 }
+
+/* ── Subtitle Label ── */
+.subtitle-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -fx-text-secondary;
+}
+
+/* ── Carousel Arrow Buttons ── */
+.carousel-arrow {
+    -fx-background-color: -fx-color-bg-panel;
+    -fx-text-fill: -fx-color-dark;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-min-width: 42px;
+    -fx-min-height: 42px;
+    -fx-max-width: 42px;
+    -fx-max-height: 42px;
+    -fx-background-radius: 21px;
+    -fx-border-radius: 21px;
+    -fx-border-color: -fx-color-med;
+    -fx-border-width: 1.5px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.carousel-arrow:hover {
+    -fx-background-color: -fx-color-med;
+}
+
+.carousel-arrow:armed {
+    -fx-background-color: -fx-color-soft;
+}
+
+.carousel-arrow:disabled {
+    -fx-background-color: #E0E0E0;
+    -fx-text-fill: #A0A0A0;
+    -fx-border-color: #D0D0D0;
+    -fx-opacity: 0.6;
+}
+
+/* ── Reading Card Inner Styles ── */
+.card-separator {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -fx-color-med transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 2px 0 2px 0;
+}
+
+.card-description {
+    -fx-text-fill: -fx-text-secondary;
+    -fx-font-size: 14px;
+    -fx-line-spacing: 3px;
+}
+
+.page-indicator {
+    -fx-text-fill: -fx-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+}

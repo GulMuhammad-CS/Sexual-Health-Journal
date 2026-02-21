@@ -12,7 +12,7 @@ public class MainController extends BaseController {
     @FXML private Button TutorialButton;
     @FXML private Button SettingsButton;
     @FXML private Button LogInButton;
-    @FXML private Button DetailedButton;
+    @FXML private Button ReadingSummaryButton;
 
     // Attaches events for all navigation in the sidebars
     @Override
@@ -24,7 +24,8 @@ public class MainController extends BaseController {
         TutorialButton.setOnAction((ActionEvent event) -> app.switchToTutorialView());
         SettingsButton.setOnAction((ActionEvent event) -> app.switchToSettingsView());
         LogInButton.setOnAction((ActionEvent event) -> logOut());
-        DetailedButton.setOnAction((ActionEvent event) -> app.switchToDetailedReading());
+        //DetailedButton.setOnAction((ActionEvent event) -> app.switchToDetailedReading());
+        ReadingSummaryButton.setOnAction((ActionEvent event) -> app.switchToReadingSummary());
     }
 
     // Secure logout

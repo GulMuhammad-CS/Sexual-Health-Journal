@@ -113,6 +113,90 @@ public class seedDatabase {
                 "You're feeling anxious about intimacy...",
                 "https://example.com/anxiety"
         );
+
+        // Additional resources
+
+        resourceQueries.addResource(
+                List.of("Contraception"),
+                "IUD and IUS Guide",
+                "Long-acting reversible contraception explained",
+                "Highly effective and lasts 3-10 years depending on type",
+                "iud.png",
+                "You're considering a long-term contraceptive option...",
+                "https://example.com/iud"
+        );
+        resourceQueries.addResource(
+                List.of("Contraception"),
+                "Emergency Contraception",
+                "What to do if contraception fails or is missed",
+                "Most effective the sooner it is taken after unprotected sex",
+                "emergency.png",
+                "You've had unprotected sex and are worried about pregnancy...",
+                "https://example.com/emergency-contraception"
+        );
+        resourceQueries.addResource(
+                List.of("STIs", "Sexual Health"),
+                "Gonorrhoea Guide",
+                "Recognising and treating gonorrhoea",
+                "Can be cured with antibiotics but drug resistance is growing",
+                "gonorrhoea.png",
+                "You've noticed unusual discharge and are worried...",
+                "https://example.com/gonorrhoea"
+        );
+        resourceQueries.addResource(
+                List.of("STIs"),
+                "HPV and Vaccination",
+                "Understanding human papillomavirus and how vaccination helps",
+                "The HPV vaccine is offered in schools and protects against several cancers",
+                "hpv.png",
+                "You've been asked about your HPV vaccination status...",
+                "https://example.com/hpv"
+        );
+        resourceQueries.addResource(
+                List.of("Mental Health", "Sexual Health"),
+                "Body Image and Intimacy",
+                "How body image concerns can affect sexual wellbeing",
+                "Focus on what your body can do rather than how it looks",
+                "body-image.png",
+                "You're feeling self-conscious about being intimate with someone...",
+                "https://example.com/body-image"
+        );
+        resourceQueries.addResource(
+                List.of("Relationships"),
+                "Communication in Relationships",
+                "Practical tips for talking openly with your partner",
+                "Use 'I feel' statements and listen actively",
+                "communication.png",
+                "You're finding it hard to talk to your partner about something important...",
+                "https://example.com/communication"
+        );
+        resourceQueries.addResource(
+                List.of("Relationships", "Mental Health"),
+                "Recognising Unhealthy Relationships",
+                "Warning signs that a relationship may be harmful",
+                "If you feel controlled or afraid, reach out for support",
+                "unhealthy.png",
+                "You're wondering whether your relationship is normal...",
+                "https://example.com/unhealthy-relationships"
+        );
+        resourceQueries.addResource(
+                List.of("Sexual Health"),
+                "Fertility Awareness",
+                "Understanding your fertility cycle and reproductive health",
+                "Tracking your cycle can help you understand your body better",
+                "fertility.png",
+                "You want to learn more about how your cycle works...",
+                "https://example.com/fertility"
+        );
+        resourceQueries.addResource(
+                List.of("Mental Health"),
+                "Seeking Professional Support",
+                "When and how to access mental health services",
+                "Your GP is a good first point of contact for mental health concerns",
+                "support.png",
+                "You've been struggling with your mental health and don't know where to turn...",
+                "https://example.com/mental-health-support"
+        );
     }
 
     public static void main(String [] args) throws SQLException {
