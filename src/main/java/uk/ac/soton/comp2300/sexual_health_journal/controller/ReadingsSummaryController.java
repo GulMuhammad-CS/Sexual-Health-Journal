@@ -61,7 +61,7 @@ public class ReadingsSummaryController extends BaseController {
         // Ordered list of topic names to fetch resources for
         List<String> orderedTopics;
 
-        if (currentUser.isJournalProcessing()) {
+        if (currentUser.getPreferences().isJournalProcessing()) {
             orderedTopics = getTopicsFromDigest();
 
             if (orderedTopics == null) {
