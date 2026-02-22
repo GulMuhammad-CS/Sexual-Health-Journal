@@ -7,18 +7,17 @@ public class User {
     private String userName;
     private String hash;
     private String saltHash;
-    private boolean generalTerms;
-    private boolean journalProcessing;
-    private boolean journalDeletion;
+    private Preferences preferences;
+//    private boolean generalTerms;
+//    private boolean journalProcessing;
+//    private boolean journalDeletion;
 
-    public User(int userID, String userName, String hash, String saltHash, boolean generalTerms, boolean journalProcessing, boolean journalDeletion) {
+    public User(int userID, String userName, String hash, String saltHash, Preferences preferences) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
         this.saltHash = saltHash;
-        this.generalTerms = generalTerms;
-        this.journalProcessing = journalProcessing;
-        this.journalDeletion = journalDeletion;
+        this.preferences = preferences;
     }
 
     public User(int userID, String userName, String hash, String saltHash) {
@@ -46,9 +45,7 @@ public class User {
     public int getCurrentUserID() {
         return currentUserID;
     }
-    public boolean isGeneralTerms() {return generalTerms;}
-    public boolean isJournalProcessing() {return journalProcessing;}
-    public boolean isJournalDeletion() {return journalDeletion;}
+    public Preferences getPreferences() {return preferences;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -61,9 +58,7 @@ public class User {
     public void setCurrentUserID(int currentUserID) {
         User.currentUserID = currentUserID;
     }
-    public void setGeneralTerms(boolean generalTerms) { this.generalTerms = generalTerms;}
-    public void setJournalProcessing(boolean journalProcessing) {  this.journalProcessing = journalProcessing;}
-    public void setJournalDeletion(boolean journalDeletion) {this.journalDeletion = journalDeletion;}
+    public void setPreferences(Preferences preferences) {this.preferences = preferences;}
     @Override
     public String toString() {
         return "User{"+

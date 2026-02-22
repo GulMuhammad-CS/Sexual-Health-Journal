@@ -15,6 +15,11 @@ public class Preferences {
         this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
         this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
     }
+    public Preferences(boolean  generalTerms, boolean journalProcessing, boolean journalDeletion) {
+        this.generalTerms = new SimpleBooleanProperty(generalTerms);
+        this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
+        this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
+    }
 
     public int getUserID() {
         return userID;

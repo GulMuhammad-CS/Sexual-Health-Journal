@@ -140,7 +140,8 @@ public class Database {
                     boolean generalTerms = resultSet.getBoolean("GeneralTerms");
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
-                    return new User(userID, userName, hash, saltHash, generalTerms, journalProcessing, journalDeletion);
+                    Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion);
+                    return new User(userID, userName, hash, saltHash, preferences);
                 } else{
                     return null;
                 }

@@ -27,6 +27,7 @@ public class JournalEntry {
     private byte[] encContents;
     private byte[] encTopics;
     private byte[] encAnalysis;
+    //transient variable to ensure only the correct variable is directly saved
     private transient Map<String, TopicAnalysis> analysisMap;
     // TODO: Currently has unencrypted processing data - figure out how to store this!
     private Map<String, TopicAnalysis> processingData;
@@ -68,6 +69,7 @@ public class JournalEntry {
     public String getTopics(SecretKey key) throws Exception {
         return Encryption.decrypt(key, this.encTopics);
     }
+    //only setting analysisMap if it's null, and simply returning it otherwise
     public Map<String, TopicAnalysis> getAnalysisMap(SecretKey key) {
         if (this.analysisMap == null) {
             this.analysisMap = AnalysisConverter.decryptAndDeserialize(this.encAnalysis, key);
@@ -94,7 +96,7 @@ public class JournalEntry {
         this.encTopics = Encryption.encrypt(key,topics);
     }
 
-    public void updateProcessingData(Map<String, TopicAnalysis> data) {
-        this.processingData = data;
-    }
+//    public void updateProcessingData(Map<String, TopicAnalysis> data) {
+//        this.processingData = data;
+//    }
 }
