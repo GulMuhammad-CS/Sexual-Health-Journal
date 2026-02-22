@@ -158,7 +158,7 @@ public class JournalProcessor {
 
         // Use setters to modify journal entry object based on journal processing!
         System.out.println("Entry classified as: " + mainTopic);
-        journalEntry.updateProcessingData(analysisMap);
+        journalEntry.setAnalysisMap(analysisMap, secretKey);
         // TODO: Change update processing data to use encrypted JSON
     }
 

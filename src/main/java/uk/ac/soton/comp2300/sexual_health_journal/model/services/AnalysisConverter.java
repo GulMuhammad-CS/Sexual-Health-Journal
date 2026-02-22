@@ -28,8 +28,11 @@ public class AnalysisConverter {
     public static Map<String, TopicAnalysis> decryptAndDeserialize(byte[] data, SecretKey key) {
         try {
             if (data == null || data.length == 0) return new HashMap<>();
+
+            //decrypting bytes to JSON string
             String json = Encryption.decrypt(key, data);
 
+            //converting said string to Map
             return mapper.readValue(json, new TypeReference<Map<String, TopicAnalysis>>(){});
 
         } catch (Exception e) {
