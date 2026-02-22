@@ -54,7 +54,7 @@
                     </graphic>
                 </Button>
 
-                <Button fx:id="DetailedButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Suggested Reading" textAlignment="CENTER" wrapText="true">
+                <Button fx:id="ReadingSummaryButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Suggested Reading" textAlignment="CENTER" wrapText="true">
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
