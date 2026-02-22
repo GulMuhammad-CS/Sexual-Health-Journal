@@ -56,6 +56,12 @@ public class JournalProcessor {
         embeddingStore.add(embedding, segment);
     }
 
+    public record ClassifyResult(String topic, double score) {
+        public boolean confident(double threshold) {
+            return score >= threshold;
+        }
+    }
+
     // Classifies a sentence to a topic
     public String classify(String sentence) {
         if (sentence == null || sentence.isEmpty()) return "General";
@@ -77,8 +83,26 @@ public class JournalProcessor {
         return matches.getFirst().embedded().metadata().getString("topic");
     }
 
+    // New classify method to allow for context window
+    public ClassifyResult classifyDetailed (String sentence) {
+        if (sentence == null || sentence.isEmpty()) return new ClassifyResult("General", 0.0);
+
+        Embedding sentenceVector = embeddingModel.embed(sentence).content();
+
+        EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
+                .queryEmbedding(sentenceVector)
+                .maxResults(1)
+                .build();
+
+        EmbeddingSearchResult<TextSegment> result = embeddingStore.search(request);
+        List<EmbeddingMatch<TextSegment>> matches = result.matches();
+
+        if (matches.isEmpty()) {return new ClassifyResult("General", 0.0);}
+        EmbeddingMatch<TextSegment> match = matches.getFirst();
+        return new ClassifyResult(match.embedded().metadata().getString("topic"), match.score());
+    }
+
     // Splits string content into sentences used for processing
-    // TODO: Extra NLP layer to improve sentence splitting OR 2-sentence sliding window to handle context better
     public List<String> makeSentences(String content) {
         List<String> sentences = new ArrayList<>();
         if (content == null || content.isEmpty()) return sentences;
@@ -114,14 +138,33 @@ public class JournalProcessor {
     // TODO: Or scrap this entirely if no longer needed with extra NLP layer
     private List<String> splitLargeSentence(String sentence) {
         List<String> splits = new ArrayList<>();
-        for (int i = 0; i < sentence.length(); i += MAX_CHARS_IN_SENTENCE) {
-            int end = Math.min(sentence.length(), i + MAX_CHARS_IN_SENTENCE);
-            splits.add(sentence.substring(i, end));
+
+        int start = 0;
+        while (start < sentence.length()) {
+            if (sentence.length() - start <= MAX_CHARS_IN_SENTENCE) {
+                splits.add(sentence.substring(start));
+                break;
+            }
+
+            int end = start + MAX_CHARS_IN_SENTENCE;
+
+            // Move back to the nearest whitespace for a cleaner break-off
+            while (end > start && !Character.isWhitespace(sentence.charAt(end))) {
+                end--;
+            }
+
+            // Fallback for strings with no spaces
+            if (end == start) {
+                end = start + MAX_CHARS_IN_SENTENCE;
+            }
+
+            splits.add(sentence.substring(start, end).trim());
+            start = end;
         }
         return splits;
     }
 
-    // Processes content by creating a topic - frequency mapping
+    // Processes content by creating a topic and analysis object mapping
     public Map<String, TopicAnalysis> processContent(String content) {
         List<String> sentences = makeSentences(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
@@ -132,6 +175,48 @@ public class JournalProcessor {
 
             analysisMap.putIfAbsent(topic, new TopicAnalysis());
             analysisMap.get(topic).update(score);
+        }
+        return analysisMap;
+    }
+
+    public Map<String, TopicAnalysis> processContentDetailed(String content) {
+        List<String> sentences = makeSentences(content);
+        Map<String, TopicAnalysis> analysisMap = new HashMap<>();
+        final double CONFIDENT_THRESHOLD = 0.75;
+        String previousSentence = "";
+        String previousTopic = "";
+
+        for (String currSentence : sentences) {
+            ClassifyResult sentenceResult = classifyDetailed(currSentence);
+            String topic = "General";
+
+            boolean singularSuccess = sentenceResult.confident(CONFIDENT_THRESHOLD) && currSentence.length() > 30;
+            if (singularSuccess) {
+                topic = sentenceResult.topic();
+            } else {
+                if (!previousSentence.isEmpty()) {
+                    String combinedSentence = previousSentence + " " + currSentence + " " + currSentence;
+                    ClassifyResult combinedResult = classifyDetailed(combinedSentence);
+                    if (combinedResult.topic().equals(previousTopic)) {
+                        topic = previousTopic;
+                    } else if (combinedResult.score() > sentenceResult.score()) {
+                        topic = combinedResult.topic();
+                    } else {
+                        if (sentenceResult.score() >= THRESHOLD) {
+                            topic = sentenceResult.topic();
+                        }
+                    }
+                } else if (sentenceResult.score() >= THRESHOLD) {
+                    topic = sentenceResult.topic();
+                }
+            }
+
+            double sentimentScore = sentimentAnalyser.getSentimentScore(currSentence, topic);
+            analysisMap.putIfAbsent(topic, new TopicAnalysis());
+            analysisMap.get(topic).update(sentimentScore);
+
+            previousSentence = currSentence;
+            previousTopic = topic;
         }
         return analysisMap;
     }
@@ -156,10 +241,10 @@ public class JournalProcessor {
                 .map(Map.Entry::getKey)
                 .orElse("General");
 
-        // Use setters to modify journal entry object based on journal processing!
+        // Modifies journal entry object based on journal processing
         System.out.println("Entry classified as: " + mainTopic);
         journalEntry.setAnalysisMap(analysisMap, secretKey);
-        // TODO: Change update processing data to use encrypted JSON
+
     }
 
     // Very basic initial test instance
@@ -175,6 +260,8 @@ public class JournalProcessor {
 
             System.out.println("About to process:");
             System.out.println(processor.processContent(complexEntry));
+
+            System.out.println(processor.processContentDetailed("I did a pregnancy test. It was positive"));
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during testing");
