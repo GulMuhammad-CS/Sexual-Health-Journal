@@ -37,8 +37,9 @@ public class SentimentAnalyser implements AutoCloseable {
             double negativeProb = result.get("NEGATIVE").getProbability();
             double normalisedScore = positiveProb - negativeProb;
 
+            System.out.println("Sentiment: " + normalisedScore + " " + sentence);
             // Apply context to sentiment score based on medical topics
-            return applyContext(normalisedScore, topic, sentence);
+            return applyContext(normalisedScore, sentence, topic);
 
         } catch (Exception e) {
             System.err.println("Sentiment analysis failure: " + e.getMessage());
@@ -48,10 +49,29 @@ public class SentimentAnalyser implements AutoCloseable {
 
     // Sentiment fallbacks - will need tweaks
     private double applyContext(double currentScore, String text, String topic) {
-        String lower = text.toLowerCase();
+        String lower = text.toLowerCase().trim();
+
         if (topic.equals("Medical Maintenance") || topic.equals("Physical Health")) {
-            if (lower.contains("negative") && (lower.contains("result") || lower.contains("test"))) {
+            boolean isProcedure = lower.contains("test") || lower.contains("check") ||
+                    lower.contains("appointment") || lower.contains("clinic") ||
+                    lower.contains("doctor") || lower.contains("screen");
+
+            // Detects actual explicit emotion that we should respect
+            boolean hasEmotion = lower.contains("scared") || lower.contains("nervous") ||
+                    lower.contains("terrified") || lower.contains("pain") ||
+                    lower.contains("hurt") || lower.contains("worried");
+
+            // If it's just a procedure with no explicit fear/pain, force it to be Neutral/Proactive
+            if (isProcedure && !hasEmotion) {
+                return 0.1;
+            }
+
+            boolean containsResultPhrase = lower.contains("result") || lower.contains("test") || lower.contains("it was");
+            if (lower.contains("negative") && containsResultPhrase) {
                 return 0.9;
+            }
+            if (lower.contains("positive") && containsResultPhrase) {
+                return -0.9;
             }
         }
 
@@ -59,12 +79,18 @@ public class SentimentAnalyser implements AutoCloseable {
             if (lower.contains("forgot") || lower.contains("missed") || lower.contains("broke") || lower.contains("slip")) {
                 return -0.9;
             }
+
         }
 
         if (topic.equals("Pregnancy & Fertility")) {
+            if (lower.contains("positive") && (lower.contains("test") || lower.contains("it was"))) {
+                return currentScore * 1.5;
+            }
+
             if (lower.contains("scared") || lower.contains("worried") || lower.contains("terrified")) {
                 return -0.8;
             }
+
             if (lower.contains("hope") || lower.contains("trying") || lower.contains("excited")) {
                 return 0.8;
             }

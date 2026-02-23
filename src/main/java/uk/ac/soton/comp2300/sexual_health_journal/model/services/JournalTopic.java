@@ -20,6 +20,7 @@ public enum JournalTopic {
 
     PREGNANCY_FERTILITY("Pregnancy & Fertility", List.of(
             "Think I might be pregnant, taking a pregnancy test, positive pregnancy test.",
+            "The test was positive, it came back positive, big fat positive.",
             "We are trying for a baby, trying to conceive, tracking ovulation.",
             "My period is late, missed period, morning sickness, early pregnancy symptoms.",
             "Worried about being pregnant, scared of pregnancy, abortion, miscarriage."
