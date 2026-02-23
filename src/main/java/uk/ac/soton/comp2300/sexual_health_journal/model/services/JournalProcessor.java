@@ -146,8 +146,8 @@ public class JournalProcessor {
                 break;
             }
 
-            int end = start + MAX_CHARS_IN_SENTENCE;
 
+            int end = start + MAX_CHARS_IN_SENTENCE;
             // Move back to the nearest whitespace for a cleaner break-off
             while (end > start && !Character.isWhitespace(sentence.charAt(end))) {
                 end--;
@@ -232,7 +232,7 @@ public class JournalProcessor {
             return;
         }
 
-        Map<String, TopicAnalysis> analysisMap = processContent(content);
+        Map<String, TopicAnalysis> analysisMap = processContentDetailed(content);
 
         // Unused main topic logic - feel free to use this in other areas if wanted!
         String mainTopic = analysisMap.entrySet().stream()
