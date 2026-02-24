@@ -11,7 +11,6 @@ public class Digest {
     private final Map<String, TopicAnalysis> monthlyAnalysis;
     private final List<String> messages;
 
-    // Used by DigestGenerator only
     public Digest(Map<String, TopicAnalysis> monthlyAnalysis, List<String> messages) {
         this.monthlyAnalysis = Collections.unmodifiableMap(monthlyAnalysis);
         this.messages = Collections.unmodifiableList(messages);

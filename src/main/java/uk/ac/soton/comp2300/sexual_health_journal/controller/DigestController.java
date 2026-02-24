@@ -25,8 +25,6 @@ public class DigestController extends BaseController {
         loadDigest();
     }
 
-    // Loads the digest content into the two text areas
-    // WARNING AI GENERATED - not sure if this is correct / might need to be changed later
     private void loadDigest() {
         try {
             List<JournalEntry> entries = app.getPreviousJournals();
@@ -37,12 +35,12 @@ public class DigestController extends BaseController {
                 copyButton.setDisable(true);
                 return;
             }
-            DigestGenerator dg = new DigestGenerator();
+            DigestGenerator dg = new DigestGenerator(app);
             Digest d = dg.generateDigest();
             List<String> messages = d.getMessages();
 
-            digestBox1.setText(("-"+messages.get(0) + "\n-" + messages.get(1)));
-            digestBox2.setText(("-"+messages.get(2) + "\n-" + messages.get(3)));
+            digestBox1.setText((messages.get(0) + "\n"+messages.get(1)));
+            digestBox2.setText((messages.get(2) + "\n"+ messages.get(3)));
         } catch (Exception e) {
             displayError("Failed to load digest. Please try again.");
             e.printStackTrace();

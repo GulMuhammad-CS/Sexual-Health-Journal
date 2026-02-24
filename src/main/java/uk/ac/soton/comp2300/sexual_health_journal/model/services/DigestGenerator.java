@@ -1,23 +1,45 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
 import org.jspecify.annotations.NonNull;
+import uk.ac.soton.comp2300.sexual_health_journal.App;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Topic;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 
+import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class DigestGenerator {
-    private final JournalProcessor jp = new JournalProcessor(); // created once
+    private final Database database;
+    private final App app;
+
+    public DigestGenerator(App app) {
+        this.app = app;
+        this.database = app.getDatabase();
+    }
 
     private @NonNull List<Map<String, TopicAnalysis>> getFromDB() {
+        LocalDate oneMonthAgo = LocalDate.now().minusMonths(1);
+        List<JournalEntry> jList = app.getPreviousJournals();
+
         List<Map<String, TopicAnalysis>> returnList = new ArrayList<>();
-        returnList.add(jp.processContent("I had a fight with my partner over contraception"));
-        returnList.add(jp.processContent("I saw a bird, fairly boring day."));
-        returnList.add(jp.processContent("We decided to have sex without protection"));
-        returnList.add(jp.processContent("I am pregnant and somewhat scared"));
+        for (JournalEntry entry : jList) {
+            LocalDate entryDate = LocalDate.parse(entry.getDate());
+            if (entryDate.isAfter(oneMonthAgo)) {
+                try {
+                    returnList.add(entry.getAnalysisMap(app.getSecretKey()));
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
         return returnList;
     }
+
 
     private TopicAnalysis mergeAnalysis(TopicAnalysis existing, TopicAnalysis incoming) {
         TopicAnalysis merged = new TopicAnalysis();
@@ -57,7 +79,8 @@ public class DigestGenerator {
                 .limit(2)
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
-
+        if (topTwo.size()==0){topTwo.add("We haven't been able to identify anything yet, please write more");}
+        if (topTwo.size()==1){topTwo.add("");}
         if (monthlyPoll.containsKey("Pregnancy & Fertility")) {
             returnDoctor.add("You have mentioned your pregnancy, you should speak to your doctor about the next appropriate steps");
         } if (monthlyPoll.containsKey("Physical Health") && monthlyPoll.get("Physical Health").getAverageSentiment() < 0) {
@@ -66,9 +89,9 @@ public class DigestGenerator {
             returnDoctor.add("You have mentioned that you are having troubles with your current contraception, you may want to speak to a doctor about alternatives");
         } if (monthlyPoll.containsKey("Sexual Function") && monthlyPoll.get("Sexual Function").getAverageSentiment() < 0) {
             returnDoctor.add("You have mentioned problems with your sexual experiences, if these persist you may want to consult a doctor");
-        } else {
+        } if (returnDoctor.size()==0){
             returnDoctor.add("Everything seems to be healthy, keep journalling to ensure you stay on top of everything");
-        }
+        }if(returnDoctor.size()==1){returnDoctor.add("");}
 
         returnThemes.addAll(topTwo);
         List<String> returnStr = new ArrayList<>();
