@@ -9,7 +9,7 @@ import ai.djl.training.util.ProgressBar;
 public class SentimentAnalyser implements AutoCloseable {
     private final ZooModel<String, Classifications> model;
     private final ThreadLocal<Predictor<String, Classifications>> predictorThreadLocal;
-    private static final String MODEL_URL = "djl://ai.djl.huggingface.pytorch/distilbert-base-uncased-finetuned-sst-2-english";
+    private static final String MODEL_URL = "djl://ai.djl.huggingface.pytorch/cardiffnlp/twitter-roberta-base-sentiment-latest";
 
     public SentimentAnalyser() {
         try {
@@ -33,10 +33,13 @@ public class SentimentAnalyser implements AutoCloseable {
             Predictor<String, Classifications> predictor = predictorThreadLocal.get();
             Classifications result = predictor.predict(sentence);
 
-            double positiveProb = result.get("POSITIVE").getProbability();
-            double negativeProb = result.get("NEGATIVE").getProbability();
-            double normalisedScore = positiveProb - negativeProb;
+            System.out.println("Model Labels: " + result.getClassNames());
+            double positiveProb = 0.0;
+            double negativeProb = 0.0;
+            positiveProb = result.get("Positive").getProbability();
+            negativeProb = result.get("Negative").getProbability();
 
+            double normalisedScore = positiveProb - negativeProb;
             System.out.println("Sentiment: " + normalisedScore + " " + sentence);
             // Apply context to sentiment score based on medical topics
             return applyContext(normalisedScore, sentence, topic);

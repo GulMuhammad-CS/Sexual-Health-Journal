@@ -27,7 +27,7 @@ public enum JournalTopic {
     )),
 
     SEXUAL_FUNCTION("Sexual Function", List.of(
-            "Can't get hard, losing my erection, soft, erectile dysfunction, ED.",
+            "Can't get hard, losing my erection, soft, erectile dysfunction, ED, can't get it up.",
             "I came too fast, premature ejaculation, couldn't finish, delayed orgasm.",
             "Pain during sex, dryness, uncomfortable intercourse.",
             "Not in the mood, low sex drive, no libido, avoiding intimacy."
