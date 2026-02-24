@@ -33,14 +33,13 @@ public class SentimentAnalyser implements AutoCloseable {
             Predictor<String, Classifications> predictor = predictorThreadLocal.get();
             Classifications result = predictor.predict(sentence);
 
-            System.out.println("Model Labels: " + result.getClassNames());
             double positiveProb = 0.0;
             double negativeProb = 0.0;
             positiveProb = result.get("Positive").getProbability();
             negativeProb = result.get("Negative").getProbability();
 
             double normalisedScore = positiveProb - negativeProb;
-            System.out.println("Sentiment: " + normalisedScore + " " + sentence);
+            System.out.println("Raw Sentiment Score: " + normalisedScore);
             // Apply context to sentiment score based on medical topics
             return applyContext(normalisedScore, sentence, topic);
 
