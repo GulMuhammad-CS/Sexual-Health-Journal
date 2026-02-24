@@ -37,6 +37,7 @@ public class App extends Application {
     // Initialises requirements to start application
     @Override
     public void start(Stage stage) {
+        journalProcessor = new JournalProcessor();
         try {
             // Creates database
             this.database=new Database(Database.name);
@@ -70,6 +71,7 @@ public class App extends Application {
     public User getCurrentUser() {
         return currentUser;
     }
+    public JournalProcessor getJournalProcessor() { return  journalProcessor; }
 
     // Loads the base layout used for sidebars in most windows
     public void loadBaseLayout() {
