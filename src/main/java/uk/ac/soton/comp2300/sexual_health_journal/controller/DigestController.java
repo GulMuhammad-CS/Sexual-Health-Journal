@@ -6,8 +6,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 
 import java.util.List;
 
@@ -27,9 +29,7 @@ public class DigestController extends BaseController {
     // WARNING AI GENERATED - not sure if this is correct / might need to be changed later
     private void loadDigest() {
         try {
-            JournalQueries jq = new JournalQueries(database);
             List<JournalEntry> entries = app.getPreviousJournals();
-
             if (entries == null || entries.isEmpty()) {
                 titleLabel.setText("No journal entries yet");
                 digestBox1.setText("You haven't written any journal entries yet. Start journaling to see your monthly digest!");
@@ -37,11 +37,12 @@ public class DigestController extends BaseController {
                 copyButton.setDisable(true);
                 return;
             }
+            DigestGenerator dg = new DigestGenerator();
+            Digest d = dg.generateDigest();
+            List<String> messages = d.getMessages();
 
-            // TODO: Replace with actual ML/digest generation logic once implemented
-            digestBox1.setText("Digest generation not yet implemented.");
-            digestBox2.setText("Digest generation not yet implemented.");
-
+            digestBox1.setText(("-"+messages.get(0) + "\n-" + messages.get(1)));
+            digestBox2.setText(("-"+messages.get(2) + "\n-" + messages.get(3)));
         } catch (Exception e) {
             displayError("Failed to load digest. Please try again.");
             e.printStackTrace();

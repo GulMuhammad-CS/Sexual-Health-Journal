@@ -8,15 +8,17 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class DigestGenerator {
+    private final JournalProcessor jp = new JournalProcessor(); // created once
+
     private @NonNull List<Map<String, TopicAnalysis>> getFromDB() {
         List<Map<String, TopicAnalysis>> returnList = new ArrayList<>();
-        JournalProcessor jp=new JournalProcessor();
-        returnList.add(jp.processContent("I had a fight with my partner as he doesn't like wearing protection and I don't like the side effects of the pill."));
+        returnList.add(jp.processContent("I had a fight with my partner over contraception"));
         returnList.add(jp.processContent("I saw a bird, fairly boring day."));
         returnList.add(jp.processContent("We decided to have sex without protection"));
         returnList.add(jp.processContent("I am pregnant and somewhat scared"));
         return returnList;
     }
+
     private TopicAnalysis mergeAnalysis(TopicAnalysis existing, TopicAnalysis incoming) {
         TopicAnalysis merged = new TopicAnalysis();
         for (int i = 0; i < existing.getFrequency(); i++) {
@@ -28,6 +30,7 @@ public class DigestGenerator {
         return merged;
     }
     private Map<String, TopicAnalysis> generateDigestForMonth() {
+
         List<Map<String, TopicAnalysis>> pastMonthList = this.getFromDB();
         Map<String, TopicAnalysis> monthlyMap = new HashMap<>();
         for (Map<String, TopicAnalysis> analysis : pastMonthList) {
@@ -39,6 +42,7 @@ public class DigestGenerator {
     }public Digest generateDigest() {
         Map<String, TopicAnalysis> monthlyAnalysis = generateDigestForMonth();
         List<String> messages = generateMessages(monthlyAnalysis);
+        System.out.println(messages);
         return new Digest(monthlyAnalysis, messages);
     }
 
