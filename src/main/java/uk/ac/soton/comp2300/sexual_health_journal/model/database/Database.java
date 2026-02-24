@@ -61,6 +61,8 @@ public class Database {
                 "Date TEXT NOT NULL," +
                 "Content BLOB NOT NULL," +
                 "Topics BLOB NOT NULL," +
+                "Analysis BLOB"+
+                "MoodMeter INTEGER," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable = "CREATE TABLE IF NOT EXISTS Resources(" +
                 "ResourceID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -138,7 +140,8 @@ public class Database {
                     boolean generalTerms = resultSet.getBoolean("GeneralTerms");
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
-                    return new User(userID, userName, hash, saltHash, generalTerms, journalProcessing, journalDeletion);
+                    Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion);
+                    return new User(userID, userName, hash, saltHash, preferences);
                 } else{
                     return null;
                 }
@@ -181,11 +184,14 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     );
                 } else {
                     return null;
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
     }
@@ -204,11 +210,14 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     );
                 } else {
                     return null;
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
     }
@@ -228,9 +237,12 @@ public class Database {
                             resultSet.getInt("UserID"),
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
-                            resultSet.getBytes("Topics")
+                            resultSet.getBytes("Topics"),
+                            resultSet.getBytes("Analysis")
                     ));
                 }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
         return entries;

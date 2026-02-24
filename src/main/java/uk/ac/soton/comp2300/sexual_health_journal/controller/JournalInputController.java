@@ -85,6 +85,9 @@ public class JournalInputController extends BaseController {
             List<String> topics = new ArrayList<>();
             // Executes Journal Save Query
             JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey());
+            if (app.getCurrentUser().getPreferences().isJournalProcessing()){
+                app.getJournalProcessor().processJournalEntry(journal, app.getSecretKey());
+            }
             new JournalQueries(database).saveEntry(journal);
             // Informs user
             displaySuccess("Journal entry saved successfully!");
