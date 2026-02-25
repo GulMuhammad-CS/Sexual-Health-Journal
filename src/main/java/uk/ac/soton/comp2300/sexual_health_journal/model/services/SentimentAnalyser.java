@@ -37,7 +37,7 @@ public class SentimentAnalyser implements AutoCloseable {
             double negativeProb = result.get("Negative").getProbability();
 
             double normalisedScore = positiveProb - negativeProb;
-            System.out.println("Raw Sentiment Score: " + normalisedScore);
+            //System.out.println("Raw Sentiment Score: " + normalisedScore);
             // Apply context to sentiment score based on medical topics
             return applyContext(normalisedScore, sentence, topic);
 

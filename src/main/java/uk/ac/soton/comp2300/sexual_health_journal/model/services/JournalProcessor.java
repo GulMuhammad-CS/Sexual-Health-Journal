@@ -1,5 +1,6 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
+import dev.langchain4j.data.document.DefaultDocument;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 
 import dev.langchain4j.store.embedding.*;
@@ -9,10 +10,12 @@ import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
+import dev.langchain4j.data.document.splitter.DocumentSplitters;
 
 import javax.crypto.SecretKey;
 import java.text.BreakIterator;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class JournalProcessor {
  
@@ -120,50 +123,26 @@ public class JournalProcessor {
 
         int start = iter.first();
         for (int end = iter.next(); end != BreakIterator.DONE; start = end, end = iter.next()) {
-            String sentence = content.substring(start, end).trim();
-            // Skips sentences too short or just punctuation
-            if (sentence.length() < 5 || sentence.matches("^[\\p{Punct}\\s]+$")) {
-                continue;
-            }
-
-            // Splits up very large sentences
-            if (sentence.length() > MAX_CHARS_IN_SENTENCE) {
-                sentences.addAll(splitLargeSentence(sentence));
-            } else {
+            String sentence = cleanContent.substring(start, end).trim();
+            if (sentence.length() > 5 && !sentence.matches("^[\\p{Punct}\\s]+$")) {
                 sentences.add(sentence);
             }
         }
-        return sentences;
+        return sentences.stream()
+                .flatMap(s -> splitIfLarge(s).stream())
+                .collect(Collectors.toList());
     }
 
-    // TODO: improve this large sentence split - work backwards from the end of a sentence
-    // TODO: Or scrap this entirely if no longer needed with extra NLP layer
-    private List<String> splitLargeSentence(String sentence) {
-        List<String> splits = new ArrayList<>();
-
-        int start = 0;
-        while (start < sentence.length()) {
-            if (sentence.length() - start <= MAX_CHARS_IN_SENTENCE) {
-                splits.add(sentence.substring(start));
-                break;
-            }
-
-
-            int end = start + MAX_CHARS_IN_SENTENCE;
-            // Move back to the nearest whitespace for a cleaner break-off
-            while (end > start && !Character.isWhitespace(sentence.charAt(end))) {
-                end--;
-            }
-
-            // Fallback for strings with no spaces
-            if (end == start) {
-                end = start + MAX_CHARS_IN_SENTENCE;
-            }
-
-            splits.add(sentence.substring(start, end).trim());
-            start = end;
+    private List<String> splitIfLarge(String sentence) {
+        if (sentence.length() <= MAX_CHARS_IN_SENTENCE) {
+            return List.of(sentence);
         }
-        return splits;
+        var splitter = DocumentSplitters.recursive(MAX_CHARS_IN_SENTENCE,0);
+
+        return splitter.split(new DefaultDocument(sentence)) // Wrap string in Document
+                .stream()
+                .map(TextSegment::text)
+                .collect(Collectors.toList());
     }
 
     // Processes content by creating a topic and analysis object mapping
