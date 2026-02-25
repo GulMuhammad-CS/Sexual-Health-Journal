@@ -22,6 +22,8 @@ public class JournalProcessor {
     private SentimentAnalyser sentimentAnalyser;
     // Important threshold similarity
     private static final double THRESHOLD = 0.65;
+    private static final int CONTEXT_SIZE = 1;
+    private static final double CONTEXT_BIAS = 0.05;
 
     private static final int MAX_CHARS_IN_SENTENCE = 400;
 
@@ -57,8 +59,8 @@ public class JournalProcessor {
     }
 
     public record ClassifyResult(String topic, double score) {
-        public boolean confident(double threshold) {
-            return score >= threshold;
+        public boolean confident() {
+            return score >= THRESHOLD;
         }
     }
 
@@ -183,43 +185,70 @@ public class JournalProcessor {
     public Map<String, TopicAnalysis> processContentDetailed(String content) {
         List<String> sentences = makeSentences(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
-        final double CONFIDENT_THRESHOLD = 0.75;
-        String previousSentence = "";
-        String previousTopic = "";
 
-        for (String currSentence : sentences) {
+        for (int i = 0; i < sentences.size(); i++) {
+            String currSentence = sentences.get(i);
             ClassifyResult sentenceResult = classifyDetailed(currSentence);
-            String topic = "General";
 
-            boolean singularSuccess = sentenceResult.confident(CONFIDENT_THRESHOLD) && currSentence.length() > 30;
-            if (singularSuccess) {
-                topic = sentenceResult.topic();
-            } else {
-                if (!previousSentence.isEmpty()) {
-                    String combinedSentence = previousSentence + " " + currSentence + " " + currSentence;
-                    ClassifyResult combinedResult = classifyDetailed(combinedSentence);
-                    if (combinedResult.topic().equals(previousTopic)) {
-                        topic = previousTopic;
-                    } else if (combinedResult.score() > sentenceResult.score()) {
-                        topic = combinedResult.topic();
-                    } else {
-                        if (sentenceResult.score() >= THRESHOLD) {
-                            topic = sentenceResult.topic();
-                        }
-                    }
-                } else if (sentenceResult.score() >= THRESHOLD) {
-                    topic = sentenceResult.topic();
-                }
-            }
+            String contextWindow = buildContextWindow(sentences, i);
+            ClassifyResult contextResult = classifyDetailed(contextWindow);
+
+            String topic = determineBestTopic(sentenceResult, contextResult, currSentence);
 
             double sentimentScore = sentimentAnalyser.getSentimentScore(currSentence, topic);
             analysisMap.putIfAbsent(topic, new TopicAnalysis());
             analysisMap.get(topic).update(sentimentScore);
 
-            previousSentence = currSentence;
-            previousTopic = topic;
+            System.out.printf("Processed: [%s] -> Topic: %s (Solo: %.2f, Context: %.2f)%n",
+                    currSentence, topic, sentenceResult.score(), contextResult.score());
         }
         return analysisMap;
+    }
+
+    private String determineBestTopic(ClassifyResult solo, ClassifyResult context, String sentence) {
+        double minSoloThreshold = 0.35;
+        double disagreementThreshold = 0.5;
+        int significantLength = 5; // Length in words
+
+        int wordCount = sentence.split("\\s+").length;
+
+        // Use context for very short sentences
+        if (wordCount < significantLength) {
+            return context.confident() ? context.topic : solo.topic();
+        }
+
+        // Ignores sentences very likely to be completely irrelevant
+        if (solo.score() < minSoloThreshold) {
+            return "General";
+        }
+
+        boolean topicMatch = solo.topic().equals(context.topic());
+        // If the solo topic is different from the context window, and the solo score is not irrelevant.
+        if (!topicMatch && solo.score() > disagreementThreshold) {
+            return solo.confident() ? solo.topic() : "General";
+        }
+
+        // Single sentence and context window is consistent
+        if (topicMatch) {
+            return solo.score() >= THRESHOLD ? solo.topic() : "General";
+        }
+
+        // Trust the single sentence only if it beats the context window
+        if (solo.score() > (context.score() + CONTEXT_BIAS)) {
+            return solo.confident() ? solo.topic() : "General";
+        } else {
+            return context.confident() ? context.topic() : "General";
+        }
+    }
+
+    private String buildContextWindow(List<String> sentences, int currIndex) {
+        StringBuilder window = new StringBuilder();
+        int start = Math.max(0, currIndex - CONTEXT_SIZE);
+
+        for (int i = start; i <= currIndex; i++) {
+            window.append(sentences.get(i)).append(" ");
+        }
+        return window.toString().trim();
     }
 
     // Takes and updates a journal entry object based on the processing of its string content
@@ -260,9 +289,14 @@ public class JournalProcessor {
                     "I just want to hide in bed.";
 
             System.out.println("About to process:");
-            System.out.println(processor.processContent(complexEntry));
+            //System.out.println(processor.processContentDetailed(complexEntry));
 
-            System.out.println(processor.processContentDetailed("I want to have sex but I can't get it up."));
+            String testEntry = "We decided to have sex last night. It really hurt. I don't know why.";
+            String entry = "My period is late and I am panicking. My boss is being really annoying today.";
+
+            System.out.println("Processing: " + complexEntry);
+            Map<String, TopicAnalysis> result = processor.processContentDetailed(complexEntry);
+            System.out.println("Result: " + result);
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during testing");

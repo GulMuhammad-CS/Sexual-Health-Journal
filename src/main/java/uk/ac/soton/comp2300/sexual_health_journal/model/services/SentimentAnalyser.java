@@ -50,53 +50,77 @@ public class SentimentAnalyser implements AutoCloseable {
     // Sentiment fallbacks - will need tweaks
     private double applyContext(double currentScore, String text, String topic) {
         String lower = text.toLowerCase().trim();
+        switch (topic) {
+            case "Medical Maintenance":
+            case "Physical Health":
+                return handleMedicalContext(currentScore, lower);
 
-        if (topic.equals("Medical Maintenance") || topic.equals("Physical Health")) {
-            boolean isProcedure = lower.contains("test") || lower.contains("check") ||
-                    lower.contains("appointment") || lower.contains("clinic") ||
-                    lower.contains("doctor") || lower.contains("screen");
+            case "Contraception":
+                if (containsAny(lower, "forgot", "missed", "broke", "slip", "late", "fail")) {
+                    // Force negative regardless of tone ("I missed my pill" is bad even if said calmly)
+                    return Math.min(currentScore, -0.6);
+                }
+                break;
 
-            // Detects actual explicit emotion that we should respect
-            boolean hasEmotion = lower.contains("scared") || lower.contains("nervous") ||
-                    lower.contains("terrified") || lower.contains("pain") ||
-                    lower.contains("hurt") || lower.contains("worried");
-
-            // If it's just a procedure with no explicit fear/pain, force it to be Neutral/Proactive
-            if (isProcedure && !hasEmotion) {
-                return 0.1;
-            }
-
-            boolean containsResultPhrase = lower.contains("result") || lower.contains("test") || lower.contains("it was");
-            if (lower.contains("negative") && containsResultPhrase) {
-                return 0.9;
-            }
-            if (lower.contains("positive") && containsResultPhrase) {
-                return -0.9;
-            }
-        }
-
-        if (topic.equals("Contraception")) {
-            if (lower.contains("forgot") || lower.contains("missed") || lower.contains("broke") || lower.contains("slip")) {
-                return -0.9;
-            }
-
-        }
-
-        if (topic.equals("Pregnancy & Fertility")) {
-            if (lower.contains("positive") && (lower.contains("test") || lower.contains("it was"))) {
-                return currentScore * 1.5;
-            }
-
-            if (lower.contains("scared") || lower.contains("worried") || lower.contains("terrified")) {
-                return -0.8;
-            }
-
-            if (lower.contains("hope") || lower.contains("trying") || lower.contains("excited")) {
-                return 0.8;
-            }
+            case "Pregnancy & Fertility":
+                return handlePregnancyContext(currentScore, lower);
         }
 
         return currentScore;
+
+    }
+
+    private double handleMedicalContext(double currentScore, String lower) {
+        boolean isResult = containsAny(lower, "result", "test", "came back");
+
+        if (isResult) {
+            // Negative test result is good
+            if (lower.contains("negative") || lower.contains("clear")) return 0.9;
+            // Positive test result is (usually) bad
+            if (lower.contains("positive") && !lower.contains("body positive")) return -0.8;
+        }
+
+        // Check for mention of procedure and pain/fear
+        boolean isProcedure = containsAny(lower, "appointment", "clinic", "doctor", "check up", "screen");
+        boolean hasPainOrFear = containsAny(lower, "scared", "nervous", "terrified", "pain", "hurt", "worried", "stinging");
+
+        // If it's a routine procedure without explicit mention of pain/fear, treat as Neutral/Slightly Positive (Proactive)
+        if (isProcedure && !hasPainOrFear && Math.abs(currentScore) < 0.3) {
+            return 0.1;
+        }
+
+        return currentScore;
+    }
+
+    private double handlePregnancyContext(double currentScore, String lower) {
+        boolean isResult = containsAny(lower, "result", "test", "came back", "lines");
+        boolean isPositiveResult = lower.contains("positive") || lower.contains("two lines") || lower.contains("pregnant");
+
+        if (isResult && isPositiveResult) {
+            // Disambiguate based on other words in the sentence
+            if (containsAny(lower, "scared", "worried", "fuck", "shit", "panic", "unwanted")) {
+                return -0.8; // Unwanted pregnancy
+            }
+            if (containsAny(lower, "excited", "happy", "finally", "yay", "hope", "yippee")) {
+                return 0.9; // Wanted pregnancy
+            }
+            // If ambiguous, return the raw score (or slightly emphasized)
+            return currentScore * 1.2;
+        }
+
+        // Fear of pregnancy is negative
+        if (containsAny(lower, "scared", "worried", "terrified") && lower.contains("pregnant")) {
+            return -0.7;
+        }
+
+        return currentScore;
+    }
+
+    private boolean containsAny(String text, String... keywords) {
+        for (String keyword : keywords) {
+            if (text.contains(keyword)) return true;
+        }
+        return false;
     }
 
     @Override
