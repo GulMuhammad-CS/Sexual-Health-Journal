@@ -15,7 +15,7 @@ import java.text.BreakIterator;
 import java.util.*;
 
 public class JournalProcessor {
-
+ 
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore<TextSegment> embeddingStore;
     // Separate sentiment analyser!
@@ -170,9 +170,10 @@ public class JournalProcessor {
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
 
         for (String sentence : sentences) {
+            System.out.println("--- Sentence: " + sentence);
             String topic = classify(sentence);
             double score = sentimentAnalyser.getSentimentScore(sentence, topic);
-
+            System.out.println("Contextualised Sentiment Score: " + score);
             analysisMap.putIfAbsent(topic, new TopicAnalysis());
             analysisMap.get(topic).update(score);
         }
@@ -228,7 +229,7 @@ public class JournalProcessor {
         String content = Encryption.decrypt(secretKey, encryptedContent);
 
         // Returns in the (impossible) case of no content in entry
-        if (content == null || content.isEmpty()) {
+        if (content.isEmpty()) {
             return;
         }
 
@@ -236,7 +237,7 @@ public class JournalProcessor {
 
         // Unused main topic logic - feel free to use this in other areas if wanted!
         String mainTopic = analysisMap.entrySet().stream()
-                .filter(entry -> !entry.getKey().equals("General")) // <--- THE FIX
+                .filter(entry -> !entry.getKey().equals("General"))
                 .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
                 .map(Map.Entry::getKey)
                 .orElse("General");
@@ -261,7 +262,7 @@ public class JournalProcessor {
             System.out.println("About to process:");
             System.out.println(processor.processContent(complexEntry));
 
-            System.out.println(processor.processContentDetailed("I did a pregnancy test. It was positive"));
+            System.out.println(processor.processContentDetailed("I want to have sex but I can't get it up."));
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during testing");
