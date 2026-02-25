@@ -71,20 +71,29 @@ public class SentimentAnalyser implements AutoCloseable {
     }
 
     private double handleMedicalContext(double currentScore, String lower) {
-        boolean isResult = containsAny(lower, "result", "test", "came back");
+        boolean isMedicalPositive = lower.contains("positive")
+                && !lower.contains("body positive")
+                && !lower.contains("feeling")
+                && !lower.contains("staying")
+                && !lower.contains("keeping");
 
-        if (isResult) {
-            // Negative test result is good
-            if (lower.contains("negative") || lower.contains("clear")) return 0.9;
-            // Positive test result is (usually) bad
-            if (lower.contains("positive") && !lower.contains("body positive")) return -0.8;
+        if (isMedicalPositive) {
+            return -0.8; // Infection confirmed
         }
 
-        // Check for mention of procedure and pain/fear
-        boolean isProcedure = containsAny(lower, "appointment", "clinic", "doctor", "check up", "screen");
+        boolean isMedicalNegative = (lower.contains("negative") || lower.contains("clear"))
+                && !lower.contains("feeling")
+                && !lower.contains("thought")
+                && !lower.contains("mindset");
+
+        if (isMedicalNegative) {
+            return 0.8; // Infection cleared or relief
+        }
+
+        // Routine procedures are positive
+        boolean isProcedure = containsAny(lower, "appointment", "clinic", "doctor", "check up", "screen", "test", "result");
         boolean hasPainOrFear = containsAny(lower, "scared", "nervous", "terrified", "pain", "hurt", "worried", "stinging");
 
-        // If it's a routine procedure without explicit mention of pain/fear, treat as Neutral/Slightly Positive (Proactive)
         if (isProcedure && !hasPainOrFear && Math.abs(currentScore) < 0.3) {
             return 0.1;
         }
