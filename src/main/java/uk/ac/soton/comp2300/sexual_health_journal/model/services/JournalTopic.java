@@ -5,9 +5,10 @@ import java.util.List;
 public enum JournalTopic {
 
     PHYSICAL_HEALTH("Physical Health", List.of(
-            "I tested positive for Chlamydia, Gonorrhea, or Syphilis.",
-            "My STI test came back positive, I have an infection.",
-            "Doctor said I have a positive diagnosis, diagnosed with an STI.",
+            "I tested positive for Chlamydia, Gonorrhea, Syphilis, or HIV.",
+            "My STI results confirm I have an infection.",
+            "Doctor diagnosed me with an STI, I have a positive diagnosis.",
+
             "It hurts when I pee, stinging, burning sensation, painful urination.",
             "I have a rash, bumps, blisters, warts, or sores on my genitals.",
             "Unusual discharge, bad smell or odor, yellow, green or coloured discharge.",
@@ -31,7 +32,9 @@ public enum JournalTopic {
     )),
 
     PREGNANCY_FERTILITY("Pregnancy & Fertility", List.of(
-            "Think I might be pregnant, taking a pregnancy test, positive pregnancy test.",
+            "The pregnancy test was positive.",
+            "My test was positive and I am pregnant.",
+            "Think I might be pregnant, taking a pregnancy test, buying a pregnancy test, positive pregnancy test.",
             "We are trying for a baby, trying to conceive, tracking ovulation, fertility window, IVF treatment.",
             "My period is late, missed period, late mentstruation, implantation bleeding, haven't got my period yet.",
             "Morning sickness, sore boobs, nausea, early pregnancy symptoms.",

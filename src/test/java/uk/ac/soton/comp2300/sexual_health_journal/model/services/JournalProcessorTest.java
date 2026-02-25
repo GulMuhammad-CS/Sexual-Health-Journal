@@ -160,6 +160,28 @@ public class JournalProcessorTest {
         assertNotNull(result);
     }
 
+    @Test
+    @DisplayName("Topic Disambiguation: Positive Test Types")
+    void testPositiveTestDisambiguation() {
+        // Case 1: Pregnancy (The "Good" Positive - usually)
+        String pregnancyInput = "The pregnancy test came back positive.";
+        Map<String, TopicAnalysis> pregResult = processor.processContentDetailed(pregnancyInput);
+
+        assertTrue(pregResult.containsKey("Pregnancy & Fertility"),
+                "Explicit 'pregnancy test' should classify as Pregnancy.");
+        assertFalse(pregResult.containsKey("Physical Health"),
+                "Pregnancy test should NOT leak into Physical Health.");
+
+        // Case 2: STI (The "Bad" Positive)
+        String stiInput = "My chlamydia test came back positive.";
+        Map<String, TopicAnalysis> stiResult = processor.processContentDetailed(stiInput);
+
+        assertTrue(stiResult.containsKey("Physical Health") || stiResult.containsKey("Medical Maintenance"),
+                "Explicit 'chlamydia test' should classify as Physical Health/Medical.");
+        assertFalse(stiResult.containsKey("Pregnancy & Fertility"),
+                "STI test should NOT leak into Pregnancy.");
+    }
+
     // ==================================================================================
     // 5. System Stress Test
     // ==================================================================================
