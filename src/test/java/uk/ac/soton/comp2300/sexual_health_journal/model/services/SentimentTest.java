@@ -67,7 +67,7 @@ public class SentimentTest {
         String input = "My chlamydia test came back negative.";
         double score = analyser.getSentimentScore(input, "Medical Maintenance");
 
-        // Your code sets this to exactly 0.9
+        // Set this to exactly 0.9
         assertEquals(0.9, score, 0.01,
                 "Negative STI test should return hardcoded 0.9 (Relief)");
     }

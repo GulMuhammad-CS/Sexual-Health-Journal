@@ -87,7 +87,7 @@ public class SentimentAnalyser implements AutoCloseable {
                 && !lower.contains("mindset");
 
         if (isMedicalNegative) {
-            return 0.8; // Infection cleared or relief
+            return 0.9; // Infection cleared or relief
         }
 
         // Routine procedures are positive
