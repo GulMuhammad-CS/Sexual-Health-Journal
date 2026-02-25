@@ -61,7 +61,7 @@ public class Database {
                 "Date TEXT NOT NULL," +
                 "Content BLOB NOT NULL," +
                 "Topics BLOB NOT NULL," +
-                "Analysis BLOB"+
+                "Analysis BLOB,"+
                 "MoodMeter INTEGER," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable = "CREATE TABLE IF NOT EXISTS Resources(" +
@@ -185,7 +185,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     );
                 } else {
                     return null;
@@ -211,7 +212,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     );
                 } else {
                     return null;
@@ -238,7 +240,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     ));
                 }
             } catch (Exception e) {

@@ -17,6 +17,7 @@ public class PreviousIndividualController extends BaseController {
     @FXML private Button nextButton;
     @FXML private Button previousButton;
     @FXML private Button delButton;
+    @FXML private Slider moodSlider;
 
     @Override
     public void attachEvents() {
@@ -57,6 +58,7 @@ public class PreviousIndividualController extends BaseController {
                 System.out.println("Error");
             }
             titleLabel.setText(this.journalEntry.getDate());
+            moodSlider.setValue(this.journalEntry.getMood());
 
             JournalEntry previous = this.getPreviousJournalEntry(this.currentIndex);
             previousButton.setVisible(previous != null);
