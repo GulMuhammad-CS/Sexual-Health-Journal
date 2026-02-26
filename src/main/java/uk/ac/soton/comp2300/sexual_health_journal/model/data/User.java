@@ -49,6 +49,7 @@ public class User {
         return currentUserID;
     }
     public Preferences getPreferences() {return preferences;}
+    public String getSex() {return sex;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -62,6 +63,7 @@ public class User {
         User.currentUserID = currentUserID;
     }
     public void setPreferences(Preferences preferences) {this.preferences = preferences;}
+    public void setSex (String sex) {this.sex=sex;}
     @Override
     public String toString() {
         return "User{"+

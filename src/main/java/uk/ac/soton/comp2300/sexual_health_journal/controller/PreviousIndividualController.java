@@ -69,7 +69,10 @@ public class PreviousIndividualController extends BaseController {
                     .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
                     .map(Map.Entry::getKey)
                     .orElse("General");
-            mainTopicText.setText("Today's Core Theme: " + mainTopic);
+            if(app.getCurrentUser().getPreferences().isJournalProcessing()){
+                mainTopicText.setText("Today's Core Theme: " + mainTopic);
+            }
+
 
             JournalEntry previous = this.getPreviousJournalEntry(this.currentIndex);
             previousButton.setVisible(previous != null);

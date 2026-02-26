@@ -82,8 +82,8 @@
       </HBox>
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
          <children>
-            <Label minHeight="-Infinity" minWidth="-Infinity" text="Select the Appropriate Sex:" textAlignment="CENTER" />
-            <ChoiceBox id="sexChoiceBox" prefWidth="150.0" />
+            <Label minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Select Your Assigned  Sex at Birth:" textAlignment="CENTER" />
+            <ChoiceBox fx:id="sexChoiceBox" maxWidth="1.7976931348623157E308" />
          </children>
       </VBox>
    </children>

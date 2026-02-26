@@ -47,8 +47,8 @@ public class Database {
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserName TEXT NOT NULL," +
                 "Hash TEXT NOT NULL," +
-                "SaltHash TEXT NOT NULL" +
-                "Sex TEXT NOT NULL," +
+                "SaltHash TEXT NOT NULL," +
+                "Sex TEXT NOT NULL" +
                 ");";
         String createPreferencesTable = "CREATE TABLE IF NOT EXISTS Preferences(" +
                 "UserID INTEGER PRIMARY KEY," +
