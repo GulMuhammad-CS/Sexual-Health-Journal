@@ -48,6 +48,7 @@ public class Database {
                 "UserName TEXT NOT NULL," +
                 "Hash TEXT NOT NULL," +
                 "SaltHash TEXT NOT NULL" +
+                "Sex TEXT NOT NULL," +
                 ");";
         String createPreferencesTable = "CREATE TABLE IF NOT EXISTS Preferences(" +
                 "UserID INTEGER PRIMARY KEY," +
@@ -123,7 +124,7 @@ public class Database {
 
     // Connects to the database and constructs a User object based on their username
     public User getUser(String username) throws SQLException {
-        String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, " +
+        String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, u.Sex, " +
                 "p.GeneralTerms, p.JournalProcessing, p.JournalDeletion " +
                 "FROM Users u " +
                 "LEFT JOIN Preferences p ON u.UserID = p.UserID " +
@@ -137,11 +138,12 @@ public class Database {
                     String userName = resultSet.getString("UserName");
                     String hash = resultSet.getString("Hash");
                     String saltHash = resultSet.getString("SaltHash");
+                    String sex= resultSet.getString("Sex");
                     boolean generalTerms = resultSet.getBoolean("GeneralTerms");
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
                     Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion);
-                    return new User(userID, userName, hash, saltHash, preferences);
+                    return new User(userID, userName, hash, saltHash, sex, preferences);
                 } else{
                     return null;
                 }
