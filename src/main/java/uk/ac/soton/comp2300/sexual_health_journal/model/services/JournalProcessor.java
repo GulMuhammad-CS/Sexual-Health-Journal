@@ -24,7 +24,7 @@ public class JournalProcessor {
     // Separate sentiment analyser!
     private SentimentAnalyser sentimentAnalyser;
     // Important threshold similarity
-    private static final double THRESHOLD = 0.68;
+    private static final double THRESHOLD = 0.69;
     private static final int CONTEXT_SIZE = 1;
     private static final double CONTEXT_BIAS = 0.05;
 
