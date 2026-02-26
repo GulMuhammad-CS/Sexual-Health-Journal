@@ -17,7 +17,11 @@ public enum JournalTopic {
 
             "Bleeding between periods, spotting, blood in urine.",
             "My period cramps are bad, my period cramps are killing me, heavy bleeding, pelvic pain.",
-            "PMS symptoms, bloating from period, ovulation pain, severe menstrual pain."
+            "PMS symptoms, bloating from period, ovulation pain, severe menstrual pain.",
+
+            "My stomach hurts, stomach ache, tummy pain, abdominal pain.",
+            "I feel sick, nausea, nauseous, throwing up, vomiting.",
+            "Sharp pain in my side, dull ache, weird feeling in my stomach."
 
     )),
 
@@ -62,7 +66,13 @@ public enum JournalTopic {
             "Feeling lonely, depressed, isolated, sad, overwhelmed, mood swings.",
             "Trauma, coerced, flashbacks, panic attack, feeling unsafe, dissociated.",
             "Felt forced, didn't want to do it, coerced, bad memories, flashbacks.",
-            "Post-sex blues, feeling sad after orgasm, crying after sex."
+            "Post-sex blues, feeling sad after orgasm, crying after sex.",
+
+            // General - useful for catching in context of sexual health
+            "I am so stressed at work, hate my job, my boss is annoying.",
+            "School is overwhelming, exam stress, worried about grades.",
+            "I feel burnout, exhausted, mental load, overwhelmed by life.",
+            "Financial stress, worried about money, can't afford rent, money is tight."
     )),
 
     RELATIONSHIPS("Relationship Dynamics", List.of(
@@ -115,7 +125,12 @@ public enum JournalTopic {
             "Got tested for STIs, waiting for test results, received my results.",
             "Taking antibiotics, treatment, PrEP, PEP, vaccination, HPV vaccine.",
             "Scheduled a health check up, routine screening, smear test, pap smear.",
-            "Chlamydia, Gonorrhea, Syphilis, HIV test, blood test."
+            "Chlamydia, Gonorrhea, Syphilis, HIV test, blood test.",
+
+            "The test was painful, the procedure hurt, the exam was uncomfortable.",
+            "I hated the swab, the speculum hurt, it was invasive.",
+            "The nurse was gentle, the doctor really helpful, the appointment went well.",
+            "I was scared of the needle, the injection hurt."
     ));
 
     private final String topicName;

@@ -51,6 +51,9 @@ public class SentimentAnalyser implements AutoCloseable {
     private double applyContext(double currentScore, String text, String topic) {
         String lower = text.toLowerCase().trim();
         switch (topic) {
+            case "General":
+                return handleGeneralContext(currentScore, lower);
+
             case "Medical Maintenance":
             case "Physical Health":
                 return handleMedicalContext(currentScore, lower);
@@ -60,10 +63,14 @@ public class SentimentAnalyser implements AutoCloseable {
                     // Force negative regardless of tone ("I missed my pill" is bad even if said calmly)
                     return Math.min(currentScore, -0.6);
                 }
-                break;
+
 
             case "Pregnancy & Fertility":
                 return handlePregnancyContext(currentScore, lower);
+
+            case "Body Image":
+                if (currentScore < -0.5) return currentScore * 0.8;
+                break;
         }
 
         return currentScore;
@@ -123,6 +130,23 @@ public class SentimentAnalyser implements AutoCloseable {
         }
 
         return currentScore;
+    }
+
+    private double handleGeneralContext(double currentScore, String lower) {
+        String[] mundaneNegatives = {
+                "boring", "dull", "slow", "nothing", "tired", "sleepy",
+                "exhausted", "busy", "long day", "normal", "fine", "okay", "meh"
+        };
+
+        // If the sentence is "boring"
+        if (containsAny(lower, mundaneNegatives)) {
+            // Check if there are NO high-alarm words present
+            if (!containsAny(lower, "pain", "hurt", "sad", "cry", "angry", "hate", "terrible", "awful")) {
+                return currentScore * 0.2;
+            }
+        }
+
+        return currentScore * 0.5;
     }
 
     private boolean containsAny(String text, String... keywords) {

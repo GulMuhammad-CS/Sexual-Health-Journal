@@ -132,9 +132,6 @@ public class JournalProcessorTest {
                 "Context window should prevent vague middle sentences from becoming General.");
     }
 
-    // ==================================================================================
-    // 4. Text Processing & Robustness
-    // ==================================================================================
 
     @Test
     @DisplayName("Robustness: Null and Empty Input")
@@ -144,6 +141,15 @@ public class JournalProcessorTest {
 
         Map<String, TopicAnalysis> emptyResult = processor.processContentDetailed("   ");
         assertTrue(emptyResult.isEmpty(), "Whitespace input should return empty map");
+    }
+
+    @Test
+    @DisplayName("General entry is general")
+    void testGeneralEntry() {
+        String testEntry = "I woke up early this morning and made some coffee. Then I took the bus into town to buy some groceries for the week. The shops were quite busy and it was raining, which was a bit boring. I came home, cooked pasta for dinner, and watched a movie on TV. It was a normal day.";
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(testEntry);
+        TopicAnalysis analysis = result.get("General");
+        assertEquals(5, analysis.getFrequency());
     }
 
     @Test
@@ -181,10 +187,6 @@ public class JournalProcessorTest {
         assertFalse(stiResult.containsKey("Pregnancy & Fertility"),
                 "STI test should NOT leak into Pregnancy.");
     }
-
-    // ==================================================================================
-    // 5. System Stress Test
-    // ==================================================================================
 
     @Test
     @Order(Integer.MAX_VALUE) // Run last

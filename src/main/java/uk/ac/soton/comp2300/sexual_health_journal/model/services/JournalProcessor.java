@@ -24,7 +24,7 @@ public class JournalProcessor {
     // Separate sentiment analyser!
     private SentimentAnalyser sentimentAnalyser;
     // Important threshold similarity
-    private static final double THRESHOLD = 0.65;
+    private static final double THRESHOLD = 0.69;
     private static final int CONTEXT_SIZE = 1;
     private static final double CONTEXT_BIAS = 0.05;
 
@@ -193,7 +193,15 @@ public class JournalProcessor {
 
         // Use context for very short sentences
         if (wordCount < significantLength) {
-            return context.confident() ? context.topic : solo.topic();
+            if (context.confident()) {
+                return context.topic();
+            }
+            // If context failed, only use solo if it is also confident
+            if (solo.confident()) {
+                return solo.topic();
+            }
+            // If neither is confident, it's just vague noise
+            return "General";
         }
 
         // Ignores sentences very likely to be completely irrelevant
@@ -274,7 +282,7 @@ public class JournalProcessor {
             String entry = "My period is late and I am panicking. My boss is being really annoying today.";
 
             System.out.println("Processing: " + complexEntry);
-            Map<String, TopicAnalysis> result = processor.processContentDetailed(complexEntry);
+            Map<String, TopicAnalysis> result = processor.processContentDetailed("I woke up early this morning and made some coffee. Then I took the bus into town to buy some groceries for the week. The shops were quite busy and it was raining, which was a bit boring. I came home, cooked pasta for dinner, and watched a movie on TV. It was a normal day.");
             System.out.println("Result: " + result);
         } catch (Exception e) {
             e.printStackTrace();
