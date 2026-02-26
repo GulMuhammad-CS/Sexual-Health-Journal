@@ -98,7 +98,7 @@ public class ReadingsSummaryController extends BaseController {
      */
     private List<String> getTopicsFromDigest() {
         try {
-            DigestGenerator digestGenerator = new DigestGenerator();
+            DigestGenerator digestGenerator = new DigestGenerator(app);
             Map<String, TopicAnalysis> digestMap = digestGenerator.generateDigest().getMonthlyAnalysis();
 
             if (digestMap == null || digestMap.isEmpty()) {

@@ -7,8 +7,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -55,7 +57,14 @@ public class JournalInputController extends BaseController {
         submitButton.disableProperty().bind(contentArea.textProperty().isEmpty());
         cancelButton.setOnAction(e -> onCancel());
     }
-
+    private String getCustomPrompt(){
+        DigestGenerator dg=new DigestGenerator(app);
+        Digest d=dg.generateDigest();
+        if(Math.random()<0.4){
+            return ("It appears you've not talked about "+d.getLeastFrequent()+" in a while, why not expand on it?");
+        }
+        return "Capture your thoughts, feelings, and experiences.";
+    }
     // Formats the window for the current date
     // If journal exists for current day, user cannot create another entry.
     public void initialiseFormatting() {
@@ -68,6 +77,8 @@ public class JournalInputController extends BaseController {
                 journalWritten.set(true);
                 headerLabel.setText("You have already journaled today!");
                 subheaderLabel.setText("Well done! Feel free to check out your previous journal entries.");
+            }else{
+                subheaderLabel.setText(getCustomPrompt());
             }
         } catch (Exception e) {
             displayError("Internal error. Try reloading this page.");
