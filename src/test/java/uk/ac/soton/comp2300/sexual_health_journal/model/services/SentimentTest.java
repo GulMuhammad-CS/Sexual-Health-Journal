@@ -77,7 +77,7 @@ public class SentimentTest {
     void testPositiveSTIResult() {
         // "Positive" usually means good sentiment, but in STIs it means "Infected"
         String input = "The doctor said my gonorrhoea test was positive.";
-        double score = analyser.getSentimentScore(input, "Medical Maintenance");
+        double score = analyser.getSentimentScore(input, "Physical Health");
 
         // Your code sets this to exactly -0.8
         assertEquals(-0.8, score, 0.01,
