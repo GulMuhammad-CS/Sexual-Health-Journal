@@ -21,7 +21,11 @@ public enum JournalTopic {
 
             "My stomach hurts, stomach ache, tummy pain, abdominal pain.",
             "I feel sick, nausea, nauseous, throwing up, vomiting.",
-            "Sharp pain in my side, dull ache, weird feeling in my stomach."
+            "Sharp pain in my side, dull ache, weird feeling in my stomach.",
+
+            "My penis feels weird, funny feeling down there, strange sensation.",
+            "Tingling in my penis, numbness, discomfort in testicles.",
+            "Something feels wrong with my genitals."
 
     )),
 
@@ -86,7 +90,12 @@ public enum JournalTopic {
             "Polyamory, open relationship, ethical non-monogamy.",
             "We were intimate, had sex with my partner, made love, sleeping together.",
             "My partner initiated sex, I initiated sex, physical intimacy.",
-            "We talked about our relationship, discussed boundaries, deep conversation."
+            "We talked about our relationship, discussed boundaries, deep conversation.",
+
+            "My partner is sleeping with other people, girlfriend is having sex with others.",
+            "Boyfriend is seeing someone else, partner wants an open relationship.",
+            "My partner's sex drive is different to mine, sexual incompatibility.",
+            "I am jealous of my partner's other lovers, cuckolding, swinging."
     )),
 
     DATING_AND_NOVELTY("Dating & New Partners", List.of(
