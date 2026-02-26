@@ -41,6 +41,21 @@
     -fx-text-fill: -fx-color-accent;
 }
 
+.h3 {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+.h4 {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+
 .title-banner {
     -fx-background-color: -fx-color-bg-panel;
     -fx-border-color: -fx-color-med;

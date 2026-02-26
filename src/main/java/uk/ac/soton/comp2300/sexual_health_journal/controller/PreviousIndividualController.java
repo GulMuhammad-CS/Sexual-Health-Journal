@@ -4,8 +4,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class PreviousIndividualController extends BaseController {
@@ -18,6 +21,7 @@ public class PreviousIndividualController extends BaseController {
     @FXML private Button previousButton;
     @FXML private Button delButton;
     @FXML private Slider moodSlider;
+    @FXML private Label mainTopicText;
 
     @Override
     public void attachEvents() {
@@ -59,6 +63,13 @@ public class PreviousIndividualController extends BaseController {
             }
             titleLabel.setText(this.journalEntry.getDate());
             moodSlider.setValue(this.journalEntry.getMood());
+            Map<String, TopicAnalysis> analysisMap=this.journalEntry.getAnalysisMap(app.getSecretKey());
+            String mainTopic = analysisMap.entrySet().stream()
+                    .filter(entry -> !entry.getKey().equals("General"))
+                    .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
+                    .map(Map.Entry::getKey)
+                    .orElse("General");
+            mainTopicText.setText("Today's Core Theme: " + mainTopic);
 
             JournalEntry previous = this.getPreviousJournalEntry(this.currentIndex);
             previousButton.setVisible(previous != null);
