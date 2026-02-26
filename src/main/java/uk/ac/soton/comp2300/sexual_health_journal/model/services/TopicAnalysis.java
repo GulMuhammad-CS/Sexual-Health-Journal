@@ -5,7 +5,11 @@ public class TopicAnalysis {
 
     private int sentimentCount = 0;
     private double totalSentiment = 0.0;
+
+    private double minSentiment = 1.0;
     private static final double NOISE_THRESHOLD = 0.05;
+    private static final double HIGH_NEG_THRESHOLD = -0.75;
+
 
     //constructor for JSON deserialization
     public TopicAnalysis() {}
@@ -13,6 +17,10 @@ public class TopicAnalysis {
     //updating the values for topic analysis
     public void update(double sentimentScore) {
         this.frequency += 1;
+        if (sentimentScore < minSentiment) {
+            this.minSentiment = sentimentScore;
+        }
+
         // Only update sentiment if it's more significant than noise threshold
         if (Math.abs(sentimentScore) > NOISE_THRESHOLD) {
             this.totalSentiment += sentimentScore;
@@ -24,14 +32,28 @@ public class TopicAnalysis {
         return frequency;
     }
 
-    //keeping the calculated getter for the UI
+    // keeping the calculated getter for the UI
     @com.fasterxml.jackson.annotation.JsonIgnore
     public double getAverageSentiment() {
-        return sentimentCount==0 ? 0.0 : totalSentiment/sentimentCount;
+        if (sentimentCount == 0) return 0.0;
+
+        double stdAverage = totalSentiment / sentimentCount;
+
+        // Weights high negative sentiment greater in average
+        if (minSentiment <= HIGH_NEG_THRESHOLD) {
+            return (stdAverage + minSentiment) / 2.0;
+        }
+
+        return stdAverage;
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public double getPeakSeverity() {
+        return minSentiment;
     }
 
     @Override
     public String toString() {
-        return String.format("{count=%d, sentiment=%.2f}", frequency, getAverageSentiment());
+        return String.format("{count=%d, sentiment=%.2f, severity=%.2f}}", frequency, getAverageSentiment(), minSentiment);
     }
 }
