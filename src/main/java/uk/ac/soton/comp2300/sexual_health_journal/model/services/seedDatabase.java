@@ -30,14 +30,14 @@ public class seedDatabase {
     // Adding Topics From JoutnalTopic Enum
     private void seedTopics() throws SQLException {
         List<String> topics = List.of(
-                "Physical Health",
-                "Contraception",
+                "Physical Health", // prioritise
+                "Contraception", // prioritise
                 "Pregnancy & Fertility",
                 "Sexual Function",
-                "Emotional Wellbeing",
-                "Relationship Dynamics",
+                "Emotional Wellbeing", // prioritise
+                "Relationship Dynamics", // prioritise
                 "Dating & New Partners",
-                "Body Image",
+                "Body Image",    // prioritise
                 "Sexual Identity",
                 "Medical Maintenance"
         );
@@ -62,27 +62,9 @@ public class seedDatabase {
                 "You've noticed something unusual and are worried it could be an STI...",
                 "https://example.com/sti-symptoms"
         );
-        resourceQueries.addResource(
-                List.of("Physical Health"),
-                "Pelvic Pain Guide",
-                "Understanding causes of pelvic and abdominal pain",
-                "Persistent pelvic pain should always be checked by a healthcare professional",
-                "pelvic-pain.png",
-                "You've been experiencing pain in your lower abdomen...",
-                "https://example.com/pelvic-pain"
-        );
-        resourceQueries.addResource(
-                List.of("Physical Health", "Medical Maintenance"),
-                "Unusual Discharge Guide",
-                "What different types of discharge can mean",
-                "Changes in colour, smell, or consistency can indicate infection",
-                "discharge.png",
-                "You've noticed a change in your discharge and are unsure what it means...",
-                "https://example.com/discharge"
-        );
 
         // ── Contraception ──
-
+        // --- having a gender thing here would be very useful
         resourceQueries.addResource(
                 List.of("Contraception"),
                 "Condom Guide",
@@ -101,15 +83,7 @@ public class seedDatabase {
                 "You've just started taking the pill...",
                 "https://example.com/pill"
         );
-        resourceQueries.addResource(
-                List.of("Contraception"),
-                "IUD and IUS Guide",
-                "Long-acting reversible contraception explained",
-                "Highly effective and lasts 3-10 years depending on type",
-                "iud.png",
-                "You're considering a long-term contraceptive option...",
-                "https://example.com/iud"
-        );
+
         resourceQueries.addResource(
                 List.of("Contraception"),
                 "Emergency Contraception",

@@ -26,12 +26,21 @@
 
             <children>
 
-                <!-- Title Banner - reuses existing title-banner style -->
+                <!-- Title Banner -->
                 <VBox alignment="CENTER" spacing="4.0" styleClass="title-banner">
                     <children>
                         <Label text="Suggested Reading" styleClass="h1" />
-                        <Label text="Resources tailored to your journal topics"
+                        <Label fx:id="subtitleLabel"
+                               text="Explore resources across a range of health topics"
                                styleClass="subtitle-label" />
+                        <!--
+                            Shown only for opted-in users. Populated by the controller
+                            with the user's top journal topics, e.g.:
+                            "Based on your journals: Contraception · Emotional Wellbeing · Physical Health"
+                        -->
+                        <Label fx:id="topicsContextLabel"
+                               styleClass="topics-context-label"
+                               wrapText="true" managed="false" visible="false" />
                     </children>
                 </VBox>
 
@@ -55,6 +64,16 @@
                                         <Insets bottom="18.0" left="24.0" right="24.0" top="18.0" />
                                     </padding>
                                     <children>
+
+                                        <!-- Personalised badge, hidden for opted-out users -->
+                                        <HBox fx:id="personalisedBadge" alignment="CENTER_LEFT"
+                                              spacing="6.0" managed="false" visible="false">
+                                            <children>
+                                                <Label text="✦" styleClass="badge-icon" />
+                                                <Label text="Personalised from your journals"
+                                                       styleClass="personalised-badge" />
+                                            </children>
+                                        </HBox>
 
                                         <!-- Reading Title -->
                                         <Label fx:id="readingTitleLabel" text="Reading Title"

@@ -10,7 +10,6 @@ public class Resource {
     private String url;
 
 
-
     public Resource (int resourceID, String resourceTitle, String summary, String adviceInfo, String image, String scenarioInfo, String url) {
         this.resourceID = resourceID; // set to any value when creating Resource
         this.resourceTitle = resourceTitle;

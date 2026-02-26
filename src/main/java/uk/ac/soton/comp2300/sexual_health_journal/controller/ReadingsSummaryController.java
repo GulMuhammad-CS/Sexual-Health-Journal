@@ -3,6 +3,7 @@ package uk.ac.soton.comp2300.sexual_health_journal.controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Resource;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
@@ -11,7 +12,6 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class ReadingsSummaryController extends BaseController {
 
@@ -19,12 +19,16 @@ public class ReadingsSummaryController extends BaseController {
     @FXML private Button nextButton;
     @FXML private Button viewReadingButton;
     @FXML private VBox readingCard;
+    @FXML private HBox personalisedBadge;
+    @FXML private Label subtitleLabel;
+    @FXML private Label topicsContextLabel;
     @FXML private Label readingTitleLabel;
     @FXML private Label readingDescriptionLabel;
     @FXML private Label pageIndicatorLabel;
 
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
+
 
     // Tracks why no resources were found, so the UI can display an informative message
     private String emptyStateMessage = null;
@@ -53,10 +57,35 @@ public class ReadingsSummaryController extends BaseController {
      * Opted-in users: uses DigestGenerator to get topic frequencies from journal entries,
      * then fetches resources ordered by how often each topic appeared.
      * Opted-out users: fetches a base set of resources from default topics.
+     *
+     * Further information / TODO:
+     * Limit to a maximum of 5 Resources displayed
+     * Use Hard-Coded Topic Priority to order them. THEN use frequency to order...
+     * Will need to have a gender attribute for the user so that we can tailer resources.
+     * Each Resource will have some type of attribute for its appropriate sentiment.
+     * We will then filter for the appropriate resources
+     * Some resources will be purposely neutral due to risk of incorrect assumption
+     *
+     * TOPICS WE ARE PRIORITISING:
+     * (see the seed database)
      */
     private void loadResources() {
         User currentUser = app.getCurrentUser();
         ResourceQueries resourceQueries = new ResourceQueries(database);
+
+        // priority for topics
+        Map<String, Integer> map = new HashMap<>();
+        map.put("Pregnancy & Fertility", 10);
+        map.put("Medical Maintenance", 9);
+        map.put("Physical Health", 8);
+        map.put("Contraception", 7);
+        map.put("Emotional Wellbeing", 2);
+        map.put("Relationship Dynamics", 2);
+        map.put("Sexual Function", 2);
+        map.put("Dating & New Partners", 2);
+        map.put("Body Image", 2);
+        map.put("Sexual Identity", 2);
+
 
         // Ordered list of topic names to fetch resources for
         List<String> orderedTopics;
@@ -67,8 +96,21 @@ public class ReadingsSummaryController extends BaseController {
             if (orderedTopics == null) {
                 return; // emptyStateMessage already set
             }
+
+            // Show the personalised badge and the topics context label in the banner
+            personalisedBadge.setVisible(true);
+            personalisedBadge.setManaged(true);
+
+            subtitleLabel.setText("Resources tailored to your journal topics");
+
+            String topicList = String.join(" · ", orderedTopics);
+            topicsContextLabel.setText("Topics we think are relevant to you : " + topicList);
+            topicsContextLabel.setVisible(true);
+            topicsContextLabel.setManaged(true);
+
         } else {
             orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
+            // Badge and context label stay hidden (managed=false, visible=false from FXML)
         }
 
         // Fetch resources for each topic in frequency order, deduplicating by resource ID
