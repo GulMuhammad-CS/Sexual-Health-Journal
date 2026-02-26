@@ -53,9 +53,9 @@ public class seedDatabase {
 
         // ── Physical Health ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource(  // NEUTRAL, ALL
                 List.of("Physical Health"),
-                "Recognising STI Symptoms",
+                "Learn About STIs",
                 "Common signs and symptoms of sexually transmitted infections",
                 "If you notice unusual discharge, sores, or pain, get tested as soon as possible",
                 "sti-symptoms.png",
@@ -63,9 +63,11 @@ public class seedDatabase {
                 "https://example.com/sti-symptoms"
         );
 
+
+
         // ── Contraception ──
-        // --- having a gender thing here would be very useful
-        resourceQueries.addResource(
+
+        resourceQueries.addResource( // NEUTRAL, MALE
                 List.of("Contraception"),
                 "Condom Guide",
                 "Everything you need to know about using condoms effectively",
@@ -74,7 +76,7 @@ public class seedDatabase {
                 "You're about to have sex for the first time...",
                 "https://example.com/condoms"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Contraception"),
                 "The Pill Guide",
                 "How combined oral contraceptives work and what to do if you miss a dose",
@@ -84,7 +86,7 @@ public class seedDatabase {
                 "https://example.com/pill"
         );
 
-        resourceQueries.addResource(
+        resourceQueries.addResource(  // NEGATIVE, ALL
                 List.of("Contraception"),
                 "Emergency Contraception",
                 "What to do if contraception fails or is missed",
@@ -96,7 +98,7 @@ public class seedDatabase {
 
         // ── Pregnancy & Fertility ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
                 "Fertility Awareness",
                 "Understanding your fertility cycle and reproductive health",
@@ -105,7 +107,7 @@ public class seedDatabase {
                 "You want to learn more about how your cycle works...",
                 "https://example.com/fertility"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
                 "Pregnancy Testing Guide",
                 "When and how to take a pregnancy test for accurate results",
@@ -114,7 +116,7 @@ public class seedDatabase {
                 "Your period is late and you're wondering whether to take a test...",
                 "https://example.com/pregnancy-test"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, FEMALE
                 List.of("Pregnancy & Fertility"),
                 "Unplanned Pregnancy Options",
                 "Understanding your choices if you have an unplanned pregnancy",
@@ -126,37 +128,28 @@ public class seedDatabase {
 
         // ── Sexual Function ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Sexual Function"),
-                "Pain During Sex",
-                "Common causes of pain during intercourse and how to address them",
-                "Pain during sex is common and treatable — don't suffer in silence",
-                "pain-sex.png",
+                "Issues With Sex",
+                "Common issues and causes of discomfort during sex",
+                "Issues during sex are common — don't suffer in silence",
+                "issues-sex.png",
                 "You've been experiencing discomfort during intercourse...",
                 "https://example.com/pain-during-sex"
-        );
-        resourceQueries.addResource(
-                List.of("Sexual Function", "Emotional Wellbeing"),
-                "Low Libido Guide",
-                "Understanding changes in sex drive and what can help",
-                "Many factors affect libido including stress, medication, and hormones",
-                "libido.png",
-                "You've noticed you're not in the mood as much as usual...",
-                "https://example.com/low-libido"
         );
 
         // ── Emotional Wellbeing ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),
-                "Anxiety and Intimacy",
-                "How anxiety can affect your sexual and romantic life",
-                "Speak to a professional if anxiety is affecting your relationships",
+                "Neutral Emotional Wellbeing Resource",
+                "bla bla bla",
+                "bla bla",
                 "anxiety.png",
-                "You're feeling anxious about intimacy...",
-                "https://example.com/anxiety"
+                "",
+                "https://example.com/neutral-emotional-wellbeing"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),
                 "Seeking Professional Support",
                 "When and how to access mental health services",
@@ -165,7 +158,7 @@ public class seedDatabase {
                 "You've been struggling with your mental health and don't know where to turn...",
                 "https://example.com/mental-health-support"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),
                 "Processing Regret and Guilt",
                 "Dealing with difficult feelings after sexual experiences",
@@ -177,7 +170,7 @@ public class seedDatabase {
 
         // ── Relationship Dynamics ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Relationship Dynamics"),
                 "Healthy Relationships",
                 "What makes a relationship healthy and how to recognise warning signs",
@@ -186,7 +179,7 @@ public class seedDatabase {
                 "You're feeling unsure about your relationship...",
                 "https://example.com/relationships"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Relationship Dynamics"),
                 "Communication in Relationships",
                 "Practical tips for talking openly with your partner",
@@ -195,7 +188,7 @@ public class seedDatabase {
                 "You're finding it hard to talk to your partner about something important...",
                 "https://example.com/communication"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Relationship Dynamics"),
                 "Recognising Unhealthy Relationships",
                 "Warning signs that a relationship may be harmful",
@@ -205,18 +198,28 @@ public class seedDatabase {
                 "https://example.com/unhealthy-relationships"
         );
 
+        resourceQueries.addResource( // NEGATIVE, ALL
+                List.of("Relationship Dynamics"),
+                "Getting Help in an abusive relationship NOTE: COULD REMOVE BASED ON ACCURACY",
+                "Warning signs that a relationship may be harmful",
+                "If you feel controlled or afraid, reach out for support",
+                "unhealthy.png",
+                "You're wondering whether your relationship is normal...",
+                "https://example.com/unhealthy-relationships"
+        );
+
         // ── Dating & New Partners ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Dating & New Partners"),
-                "Consent Guide",
-                "Understanding consent in sexual encounters",
-                "Consent must be freely given, reversible, informed, enthusiastic, and specific",
+                "So You've Met someone new....",
+                "general advice about meeting someone new",
+                "blabla",
                 "consent.png",
-                "You're unsure whether your partner consented...",
+                "blabla",
                 "https://example.com/consent"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Dating & New Partners", "Medical Maintenance"),
                 "New Partner Checkup",
                 "Why getting tested before or after a new partner matters",
@@ -229,7 +232,7 @@ public class seedDatabase {
         // ── Body Image ──
 
         resourceQueries.addResource(
-                List.of("Body Image"),
+                List.of("Body Image"), // NEGATIVE, ALL
                 "Body Image and Intimacy",
                 "How body image concerns can affect sexual wellbeing",
                 "Focus on what your body can do rather than how it looks",
@@ -237,19 +240,9 @@ public class seedDatabase {
                 "You're feeling self-conscious about being intimate with someone...",
                 "https://example.com/body-image"
         );
-        resourceQueries.addResource(
-                List.of("Body Image", "Emotional Wellbeing"),
-                "Building Body Confidence",
-                "Practical steps towards a healthier relationship with your body",
-                "Self-compassion is the foundation of body acceptance",
-                "body-confidence.png",
-                "You've been feeling unhappy with how you look...",
-                "https://example.com/body-confidence"
-        );
-
         // ── Sexual Identity ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Sexual Identity"),
                 "Exploring Your Sexuality",
                 "A guide for those questioning their sexual orientation",
@@ -258,7 +251,7 @@ public class seedDatabase {
                 "You've been questioning who you're attracted to...",
                 "https://example.com/exploring-sexuality"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Sexual Identity"),
                 "Gender Identity Support",
                 "Understanding and exploring gender identity",
@@ -267,7 +260,7 @@ public class seedDatabase {
                 "You've been thinking about your gender identity...",
                 "https://example.com/gender-identity"
         );
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Sexual Identity"),
                 "Coming Out Guide",
                 "Advice and support for coming out to friends, family, or colleagues",
@@ -279,7 +272,7 @@ public class seedDatabase {
 
         // ── Medical Maintenance ──
 
-        resourceQueries.addResource(
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Medical Maintenance"),
                 "Sexual Health Checkup Guide",
                 "Why regular checkups matter and what to expect",
@@ -288,52 +281,6 @@ public class seedDatabase {
                 "You're thinking about getting a sexual health checkup...",
                 "https://example.com/checkup"
         );
-        resourceQueries.addResource(
-                List.of("Medical Maintenance"),
-                "HPV and Vaccination",
-                "Understanding human papillomavirus and how vaccination helps",
-                "The HPV vaccine is offered in schools and protects against several cancers",
-                "hpv.png",
-                "You've been asked about your HPV vaccination status...",
-                "https://example.com/hpv"
-        );
-        resourceQueries.addResource(
-                List.of("Medical Maintenance"),
-                "Understanding STI Testing",
-                "What happens during an STI test and how to prepare",
-                "Testing is quick, confidential, and nothing to be embarrassed about",
-                "sti-testing.png",
-                "You've decided to get tested but aren't sure what to expect...",
-                "https://example.com/sti-testing"
-        );
-        resourceQueries.addResource(
-                List.of("Medical Maintenance", "Physical Health"),
-                "Chlamydia Guide",
-                "Understanding chlamydia symptoms, testing, and treatment",
-                "Get tested regularly if sexually active — chlamydia often has no symptoms",
-                "chlamydia.png",
-                "You've received a positive chlamydia test...",
-                "https://example.com/chlamydia"
-        );
-        resourceQueries.addResource(
-                List.of("Medical Maintenance", "Physical Health"),
-                "HIV & AIDS",
-                "Understanding HIV transmission, prevention, and treatment",
-                "Regular testing is important — effective treatments are available",
-                "hiv.png",
-                "You've been told a partner has HIV...",
-                "https://example.com/hiv"
-        );
-        resourceQueries.addResource(
-                List.of("Medical Maintenance", "Physical Health"),
-                "Gonorrhoea Guide",
-                "Recognising and treating gonorrhoea",
-                "Can be cured with antibiotics but drug resistance is growing",
-                "gonorrhoea.png",
-                "You've noticed unusual discharge and are worried...",
-                "https://example.com/gonorrhoea"
-        );
-
     }
 
     public static void main(String [] args) throws SQLException {
