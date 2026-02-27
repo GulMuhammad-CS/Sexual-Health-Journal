@@ -8,12 +8,12 @@ import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Resource;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.ResourceQueries;
-import uk.ac.soton.comp2300.sexual_health_journal.model.database.TopicQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
-import java.sql.Array;
+
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ReadingsSummaryController extends BaseController {
 
@@ -45,6 +45,7 @@ public class ReadingsSummaryController extends BaseController {
             "Medical Maintenance"
     );
 
+    // Hard-coded importance levels for each topic.
     private static final Map<String, Integer> TOPIC_IMPORTANCE;
         static {
             Map<String, Integer> map = new HashMap<>();
@@ -53,7 +54,7 @@ public class ReadingsSummaryController extends BaseController {
             map.put("Physical Health", 8);
             map.put("Contraception", 7);
             map.put("Emotional Wellbeing", 2);
-            map.put("Relationship Dynamics", 2);
+            map.put("Relationship Dynamics", 5);
             map.put("Sexual Function", 2);
             map.put("Dating & New Partners", 2);
             map.put("Body Image", 2);
@@ -74,37 +75,26 @@ public class ReadingsSummaryController extends BaseController {
     }
 
     /**
-     * Loads resources based on the user's journal processing preference.
-     * Opted-in users: uses DigestGenerator to get topic frequencies from journal entries,
-     * then fetches resources ordered by how often each topic appeared.
+     * Loads resources based on the user's journal processing preference and digestMap.
+     * Opted-in users: fetches 5 of the most relevant resources to the user
      * Opted-out users: fetches a base set of resources from default topics.
-     *
-     * Further information / TODO:
-     * Limit to a maximum of 5 Resources displayed
-     * Use Hard-Coded Topic Priority to order them. THEN use frequency to order...
-     * Will need to have a gender attribute for the user so that we can tailer resources.
-     * Each Resource will have some type of attribute for its appropriate sentiment.
-     * We will then filter for the appropriate resources
-     * Some resources will be purposely neutral due to risk of incorrect assumption
-     *
-     * TOPICS WE ARE PRIORITISING:
-     * (see the seed database)
      */
+
     private void loadResources() {
         User currentUser = app.getCurrentUser();
-        ResourceQueries resourceQueries = new ResourceQueries(database);
 
-        // Ordered list of topic names to fetch resources for
-        List<String> orderedTopics;
+        ResourceQueries resourceQueries = new ResourceQueries(database);
+        List<String> orderedTopics = new ArrayList<>();
+        List<Resource> orderedResources = new ArrayList<>();
 
         if (currentUser.getPreferences().isJournalProcessing()) {
-            orderedTopics = getTopicsFromDigest();
+            orderedResources = getResourcesFromDigest();
+            orderedTopics = getOrderedTopics();
 
-            if (orderedTopics == null) {
-                return; // emptyStateMessage already set
+            if (orderedResources == null) {
+                return;
             }
 
-            // Show the personalised badge and the topics context label in the banner
             personalisedBadge.setVisible(true);
             personalisedBadge.setManaged(true);
 
@@ -117,39 +107,33 @@ public class ReadingsSummaryController extends BaseController {
 
         } else {
             orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
-            // Badge and context label stay hidden (managed=false, visible=false from FXML)
-        }
-
-        // Fetch resources for each topic in frequency order, deduplicating by resource ID
-        Set<Integer> seenIds = new LinkedHashSet<>();
-        for (String topic : orderedTopics) {
-            try {
-                List<Resource> topicResources = resourceQueries.getResourcesForTopic(topic);
-                for (Resource r : topicResources) {
-                    if (seenIds.add(r.getResourceID())) {
-                        resources.add(r);
+            for (String topic : orderedTopics) {
+                try {
+                    for (Resource resource : resourceQueries.getResourcesForTopic(topic)) {
+                        orderedResources.add(resource);
                     }
+                } catch (Exception e) {
+                    System.out.println("Error fetching resources for topic '" + topic + "': " + e.getMessage());
                 }
-            } catch (Exception e) {
-                System.out.println("Error fetching resources for topic '" + topic + "': " + e.getMessage());
             }
         }
 
+
+        // adds to the local list our full list of ordered resources, filtered and ranked by relevance
+        resources.addAll(orderedResources);
+
+        // Makes sure only the top 5 of these are shown
+        resources = resources.subList(0, Math.min(5, orderedResources.size()));
+
         if (resources.isEmpty() && emptyStateMessage == null) {
-            emptyStateMessage = "No resources found for your topics. Try writing more journal entries.";
+            emptyStateMessage = "No relevant resources found for your topics. Try writing more journal entries.";
         }
     }
 
-    /**
-     * Uses DigestGenerator to process the user's journal entries from the last month
-     * and returns topic names sorted by descending frequency.
-     * Returns null and sets emptyStateMessage if no topics could be extracted.
-     */
 
 
-
-    // I need to loop over the digestMap and create a new list of tuple s.t (Resource, sentiment, frequency, topicTitle)
-    private List<String> getTopicsFromDigest() {
+    // Returns a List of Ordered Resources
+    private List<Resource> getResourcesFromDigest() {
         User currentUser = app.getCurrentUser();
         try {
             DigestGenerator digestGenerator = new DigestGenerator(app);
@@ -157,23 +141,22 @@ public class ReadingsSummaryController extends BaseController {
 
             if (digestMap == null || digestMap.isEmpty()) {
                 emptyStateMessage = "No topics found from your recent journal entries. "
-                        + "Start journaling to get personalised reading suggestions.";
+                        + "Try journaling more to get personalised reading suggestions.";
                 return null;
             }
 
-
             List<resourceData> resourceDataList = new ArrayList<>();
 
-            TopicQueries topicQueries = new TopicQueries(database);
             ResourceQueries resourceQueries = new ResourceQueries(database);
 
+            // Main logic for taking the digestMap and filtering out irrelevant resources
             for (Map.Entry<String, TopicAnalysis> entry : digestMap.entrySet()) {
                 List<Resource> tempresourcelist = resourceQueries.getResourcesForTopic(entry.getKey());
                 double tempSentiment = entry.getValue().getAverageSentiment();
                 int tempFrequency = entry.getValue().getFrequency();
-                System.out.println(entry.getValue().toString());
-                System.out.println("sentiment" + tempSentiment);
-                System.out.println(entry.getKey());
+//                System.out.println(entry.getValue().toString());
+//                System.out.println("sentiment" + tempSentiment);
+//                System.out.println(entry.getKey());
                 for (Resource r :tempresourcelist ) {
                     if ((r.getRecommendedSex().equals("ALL"))
                             || (r.getRecommendedSex().equals("MALE") && currentUser.getSex().equals("Male"))
@@ -193,14 +176,48 @@ public class ReadingsSummaryController extends BaseController {
                 }
             }
 
-            System.out.println(currentUser.getSex());
-            System.out.println(resourceDataList);
+//            System.out.println(currentUser.getSex());
+//            System.out.println(resourceDataList);
+
+            Map<Resource, Double> resourceScores = new HashMap<>();
+
+            // Iterates through our list of resourceData and calculates a score for each record, adding it to a new Map called resourceScores
             for (resourceData r : resourceDataList) {
                 System.out.println(r.resource().getresourceTitle());
                 System.out.println(computeResourceScore(r));
+                resourceScores.put(r.resource, computeResourceScore(r));
             }
 
-            // Sort topics by frequency (highest first)
+            // Sorts the resources and produces a list of them based on their scores from the resourceScores Map
+            List<Resource> sortedResources = resourceScores.entrySet().stream()
+                    .sorted(Map.Entry.<Resource, Double>comparingByValue().reversed())
+                    .map(Map.Entry::getKey)
+                    .distinct()
+                    .collect(Collectors.toList());
+
+
+            if (sortedResources.isEmpty()) {
+                emptyStateMessage = "We couldnt find any relevant resources for your journal entries "
+                        + "Try adding more detail to your entries.";
+                return null;
+            }
+
+            return sortedResources;
+
+        } catch (Exception e) {
+            System.out.println("Error generating digest: " + e.getMessage());
+            emptyStateMessage = "Something went wrong while analysing your journals. Please try again later.";
+            return null;
+        }
+    }
+
+    // Produces a list of topics ordered by frequency
+    private List<String> getOrderedTopics() {
+
+        DigestGenerator digestGenerator = new DigestGenerator(app);
+        Map<String, TopicAnalysis> digestMap = digestGenerator.generateDigest().getMonthlyAnalysis();
+
+         // Sort topics by frequency (highest first)
             List<String> sortedTopics = digestMap.entrySet().stream()
                     .sorted(Comparator.comparingInt(
                             (Map.Entry<String, TopicAnalysis> e) -> e.getValue().getFrequency()
@@ -208,19 +225,7 @@ public class ReadingsSummaryController extends BaseController {
                     .map(Map.Entry::getKey)
                     .toList();
 
-            if (sortedTopics.isEmpty()) {
-                emptyStateMessage = "Your recent journals could not be matched to any topics. "
-                        + "Try adding more detail to your entries.";
-                return null;
-            }
-
             return sortedTopics;
-
-        } catch (Exception e) {
-            System.out.println("Error generating digest: " + e.getMessage());
-            emptyStateMessage = "Something went wrong while analysing your journals. Please try again later.";
-            return null;
-        }
     }
 
     // ── Carousel Navigation ──
@@ -243,6 +248,7 @@ public class ReadingsSummaryController extends BaseController {
      * Updates all carousel UI elements to reflect the current resource.
      * If no resources are available, displays the appropriate empty state message.
      */
+
     private void updateCarousel() {
         if (resources.isEmpty()) {
             readingTitleLabel.setText("No Readings Available");
@@ -266,7 +272,7 @@ public class ReadingsSummaryController extends BaseController {
         nextButton.setDisable(false);
     }
 
-
+    // Function that takes a resourceData record and evaluates its relevance to the user giving a double score
     private double computeResourceScore(resourceData resourceData) {
        String res_sentiment = resourceData.resource.getresourceSentiment();
        int res_importance = TOPIC_IMPORTANCE.get(resourceData.topicTitle);
@@ -281,9 +287,9 @@ public class ReadingsSummaryController extends BaseController {
        }
 
        frequency_score += topic_freq;
-
        priority_score += res_importance;
 
+       // Tweak these to change what is recommended first.
        return (
                2 * sentiment_score +
                0.5 * frequency_score +
