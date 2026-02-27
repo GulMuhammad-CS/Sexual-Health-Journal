@@ -73,7 +73,8 @@ public class Database {
                 "Image TEXT NOT NULL," +
                 "ScenarioInfo TEXT NOT NULL," +
                 "url TEXT NOT NULL," +
-                "recommendedSex TEXT NOT NULL);";
+                "recommendedSex TEXT NOT NULL," +
+                "resourceSentiment TEXT NOT NULL);";
 
         String createTopicsTable = "CREATE TABLE IF NOT EXISTS Topics(" +
                 "TopicID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -268,7 +269,7 @@ public class Database {
 
     // Fetches all resources based on a Topic name
     public List<Resource> getResourcesForTopic(String topicName) throws SQLException {
-        String query = "SELECT r.ResourceID, r.Title, r.Summary, r.adviceInfo, r.Image, r.ScenarioInfo, r.url, r.recommendedSex " +
+        String query = "SELECT r.ResourceID, r.Title, r.Summary, r.adviceInfo, r.Image, r.ScenarioInfo, r.url, r.recommendedSex, r.resourceSentiment " +
                 "FROM Resources r " +
                 "JOIN Bridge b ON b.ResourceID = r.ResourceID " +
                 "JOIN Topics t ON t.TopicID = b.TopicID " +
@@ -288,7 +289,8 @@ public class Database {
                             resultSet.getString("Image"),
                             resultSet.getString("ScenarioInfo"),
                             resultSet.getString("url"),
-                            resultSet.getString("recommendedSex")
+                            resultSet.getString("recommendedSex"),
+                            resultSet.getString("resourceSentiment")
                     ));
                 }
                 return resources;
@@ -298,10 +300,10 @@ public class Database {
 
     // adds a resource to the database and links to a given list of topics given in the first parameter, creating the bridge entries as necessary. TOPICS HAVE TO EXIST FIRST
     public void addResource(List<String> topicNames, String title, String summary,
-                            String adviceInfo, String image, String scenarioInfo, String url, String recommendedSex) throws SQLException {
+                            String adviceInfo, String image, String scenarioInfo, String url, String recommendedSex, String resourceSentiment) throws SQLException {
 
-        String insertResource = "INSERT INTO Resources (Title, Summary, adviceInfo, Image, ScenarioInfo, url, recommendedSex) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String insertResource = "INSERT INTO Resources (Title, Summary, adviceInfo, Image, ScenarioInfo, url, recommendedSex, resourceSentiment) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         String getTopicID = "SELECT TopicID FROM Topics WHERE Title = ?";
         String insertBridge = "INSERT INTO Bridge (ResourceID, TopicID) VALUES (?, ?)";
 
@@ -318,6 +320,7 @@ public class Database {
                     stmt.setString(5, scenarioInfo);
                     stmt.setString(6, url);
                     stmt.setString(7, recommendedSex);
+                    stmt.setString(8, resourceSentiment);
                     stmt.executeUpdate();
                     ResultSet keys = stmt.getGeneratedKeys();
                     keys.next();

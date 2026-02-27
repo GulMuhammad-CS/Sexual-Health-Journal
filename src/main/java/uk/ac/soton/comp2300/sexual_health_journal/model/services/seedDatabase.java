@@ -61,7 +61,8 @@ public class seedDatabase {
                 "sti-symptoms.png",
                 "You've noticed something unusual and are worried it could be an STI...",
                 "https://example.com/sti-symptoms",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
 
 
@@ -76,7 +77,8 @@ public class seedDatabase {
                 "condom.png",
                 "You're about to have sex for the first time...",
                 "https://example.com/condoms",
-                "MALE"
+                "MALE",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Contraception"),
@@ -86,7 +88,8 @@ public class seedDatabase {
                 "pill.png",
                 "You've just started taking the pill...",
                 "https://example.com/pill",
-                "FEMALE"
+                "FEMALE",
+                "NEUTRAL"
         );
 
         resourceQueries.addResource(  // NEGATIVE, ALL
@@ -97,7 +100,8 @@ public class seedDatabase {
                 "emergency.png",
                 "You've had unprotected sex and are worried about pregnancy...",
                 "https://example.com/emergency-contraception",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         // ── Pregnancy & Fertility ──
@@ -110,7 +114,8 @@ public class seedDatabase {
                 "fertility.png",
                 "You want to learn more about how your cycle works...",
                 "https://example.com/fertility",
-                "FEMALE"
+                "FEMALE",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
@@ -120,7 +125,8 @@ public class seedDatabase {
                 "pregnancy-test.png",
                 "Your period is late and you're wondering whether to take a test...",
                 "https://example.com/pregnancy-test",
-                "FEMALE"
+                "FEMALE",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEGATIVE, FEMALE
                 List.of("Pregnancy & Fertility"),
@@ -130,7 +136,8 @@ public class seedDatabase {
                 "unplanned.png",
                 "You've found out you're pregnant and aren't sure what to do...",
                 "https://example.com/unplanned-pregnancy",
-                "FEMALE"
+                "FEMALE",
+                "NEGATIVE"
         );
 
         resourceQueries.addResource( // NEUTRAL, MALE
@@ -141,7 +148,8 @@ public class seedDatabase {
                 "unplanned.png",
                 "You've found out you're pregnant and aren't sure what to do...",
                 "https://example.com/unplanned-pregnancy",
-                "FEMALE"
+                "FEMALE",
+                "NEUTRAL"
         );
 
 
@@ -156,7 +164,8 @@ public class seedDatabase {
                 "issues-sex.png",
                 "You've been experiencing discomfort during intercourse...",
                 "https://example.com/pain-during-sex",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         // ── Emotional Wellbeing ──
@@ -169,7 +178,8 @@ public class seedDatabase {
                 "anxiety.png",
                 "",
                 "https://example.com/neutral-emotional-wellbeing",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),
@@ -179,7 +189,8 @@ public class seedDatabase {
                 "support.png",
                 "You've been struggling with your mental health and don't know where to turn...",
                 "https://example.com/mental-health-support",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),
@@ -189,7 +200,8 @@ public class seedDatabase {
                 "regret.png",
                 "You're feeling guilty or regretful about a recent experience...",
                 "https://example.com/processing-regret",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         // ── Relationship Dynamics ──
@@ -202,7 +214,8 @@ public class seedDatabase {
                 "relationships.png",
                 "You're feeling unsure about your relationship...",
                 "https://example.com/relationships",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Relationship Dynamics"),
@@ -212,7 +225,8 @@ public class seedDatabase {
                 "communication.png",
                 "You're finding it hard to talk to your partner about something important...",
                 "https://example.com/communication",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Relationship Dynamics"),
@@ -222,7 +236,8 @@ public class seedDatabase {
                 "unhealthy.png",
                 "You're wondering whether your relationship is normal...",
                 "https://example.com/unhealthy-relationships",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         resourceQueries.addResource( // NEGATIVE, ALL
@@ -233,7 +248,8 @@ public class seedDatabase {
                 "unhealthy.png",
                 "You're wondering whether your relationship is normal...",
                 "https://example.com/unhealthy-relationships",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         // ── Dating & New Partners ──
@@ -246,7 +262,8 @@ public class seedDatabase {
                 "consent.png",
                 "blabla",
                 "https://example.com/consent",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Dating & New Partners"),
@@ -256,7 +273,8 @@ public class seedDatabase {
                 "new-partner.png",
                 "You've recently started seeing someone new...",
                 "https://example.com/new-partner-checkup",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
 
         // ── Body Image ──
@@ -269,7 +287,8 @@ public class seedDatabase {
                 "body-image.png",
                 "You're feeling self-conscious about being intimate with someone...",
                 "https://example.com/body-image",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
         // ── Sexual Identity ──
 
@@ -281,7 +300,8 @@ public class seedDatabase {
                 "sexuality.png",
                 "You've been questioning who you're attracted to...",
                 "https://example.com/exploring-sexuality",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Sexual Identity"),
@@ -291,7 +311,8 @@ public class seedDatabase {
                 "gender.png",
                 "You've been thinking about your gender identity...",
                 "https://example.com/gender-identity",
-                "ALL"
+                "ALL",
+                "NEGATIVE"
         );
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Sexual Identity"),
@@ -301,7 +322,8 @@ public class seedDatabase {
                 "coming-out.png",
                 "You're thinking about telling someone important about your identity...",
                 "https://example.com/coming-out",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
 
         // ── Medical Maintenance ──
@@ -314,7 +336,8 @@ public class seedDatabase {
                 "checkup.png",
                 "You're thinking about getting a sexual health checkup...",
                 "https://example.com/checkup",
-                "ALL"
+                "ALL",
+                "NEUTRAL"
         );
     }
 
