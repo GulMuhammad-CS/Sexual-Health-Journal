@@ -282,7 +282,7 @@ public class JournalProcessor {
                     "I just want to hide in bed.";
 
             System.out.println("About to process:");
-            //System.out.println(processor.processContentDetailed(complexEntry));
+            System.out.println(processor.processContentDetailed(complexEntry));
 
             String testEntry = "We decided to have sex last night. It really hurt. I don't know why.";
             String entry = "My period is late and I am panicking. My boss is being really annoying today.";
