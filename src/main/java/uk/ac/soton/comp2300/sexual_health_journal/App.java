@@ -85,7 +85,6 @@ public class App extends Application {
     private void clearBaseLayout() {
         baseLayout = null;
     }
-
     public void switchToLogin() {
         clearBaseLayout();
         LoginView loginView = new LoginView(this);
