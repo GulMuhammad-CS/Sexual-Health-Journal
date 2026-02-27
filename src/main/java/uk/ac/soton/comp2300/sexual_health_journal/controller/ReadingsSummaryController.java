@@ -8,9 +8,11 @@ import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Resource;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.ResourceQueries;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.TopicQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
+import java.sql.Array;
 import java.util.*;
 
 public class ReadingsSummaryController extends BaseController {
@@ -29,6 +31,7 @@ public class ReadingsSummaryController extends BaseController {
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
 
+    record resourceData(Resource resource, double sentiment, int frequency, String topicTitle) {}
 
     // Tracks why no resources were found, so the UI can display an informative message
     private String emptyStateMessage = null;
@@ -41,6 +44,24 @@ public class ReadingsSummaryController extends BaseController {
             "Relationship Dynamics",
             "Medical Maintenance"
     );
+
+    private static final Map<String, Integer> TOPIC_IMPORTANCE;
+        static {
+            Map<String, Integer> map = new HashMap<>();
+            map.put("Pregnancy & Fertility", 10);
+            map.put("Medical Maintenance", 9);
+            map.put("Physical Health", 8);
+            map.put("Contraception", 7);
+            map.put("Emotional Wellbeing", 2);
+            map.put("Relationship Dynamics", 2);
+            map.put("Sexual Function", 2);
+            map.put("Dating & New Partners", 2);
+            map.put("Body Image", 2);
+            map.put("Sexual Identity", 2);
+
+            TOPIC_IMPORTANCE = Collections.unmodifiableMap(map);
+        }
+
 
     @Override
     public void attachEvents() {
@@ -72,20 +93,6 @@ public class ReadingsSummaryController extends BaseController {
     private void loadResources() {
         User currentUser = app.getCurrentUser();
         ResourceQueries resourceQueries = new ResourceQueries(database);
-
-        // priority for topics
-        Map<String, Integer> map = new HashMap<>();
-        map.put("Pregnancy & Fertility", 10);
-        map.put("Medical Maintenance", 9);
-        map.put("Physical Health", 8);
-        map.put("Contraception", 7);
-        map.put("Emotional Wellbeing", 2);
-        map.put("Relationship Dynamics", 2);
-        map.put("Sexual Function", 2);
-        map.put("Dating & New Partners", 2);
-        map.put("Body Image", 2);
-        map.put("Sexual Identity", 2);
-
 
         // Ordered list of topic names to fetch resources for
         List<String> orderedTopics;
@@ -138,6 +145,10 @@ public class ReadingsSummaryController extends BaseController {
      * and returns topic names sorted by descending frequency.
      * Returns null and sets emptyStateMessage if no topics could be extracted.
      */
+
+
+
+    // I need to loop over the digestMap and create a new list of tuple s.t (Resource, sentiment, frequency, topicTitle)
     private List<String> getTopicsFromDigest() {
         try {
             DigestGenerator digestGenerator = new DigestGenerator(app);
@@ -147,6 +158,22 @@ public class ReadingsSummaryController extends BaseController {
                 emptyStateMessage = "No topics found from your recent journal entries. "
                         + "Start journaling to get personalised reading suggestions.";
                 return null;
+            }
+
+
+            List<resourceData> resourceDataList = new ArrayList<>();
+
+            TopicQueries topicQueries = new TopicQueries(database);
+            ResourceQueries resourceQueries = new ResourceQueries(database);
+
+            for (Map.Entry<String, TopicAnalysis> entry : digestMap.entrySet()) {
+
+
+                List<Resource> tempresourcelist = resourceQueries.getResourcesForTopic(entry.getKey());
+                for (Resource r :tempresourcelist ) {
+                    
+                }
+
             }
 
             // Sort topics by frequency (highest first)
@@ -214,6 +241,15 @@ public class ReadingsSummaryController extends BaseController {
         prevButton.setDisable(false);
         nextButton.setDisable(false);
     }
+
+
+//    private double computeResourceScore(Resource resource, int frequency, String topicTitle) {
+//       // String res_sentiment = resource.getSentiment();
+//       int res_importance = TOPIC_IMPORTANCE.get(topicTitle);
+//    }
+
+
+
 
     /**
      * Navigates to the detailed reading view for the currently displayed resource.

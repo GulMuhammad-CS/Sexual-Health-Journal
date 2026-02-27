@@ -220,7 +220,7 @@ public class seedDatabase {
                 "https://example.com/consent"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Dating & New Partners", "Medical Maintenance"),
+                List.of("Dating & New Partners"),
                 "New Partner Checkup",
                 "Why getting tested before or after a new partner matters",
                 "Both partners should consider getting tested as a sign of mutual respect",
