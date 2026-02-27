@@ -1,5 +1,7 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class TopicAnalysis {
     private int frequency = 0;
 
@@ -32,8 +34,36 @@ public class TopicAnalysis {
         return frequency;
     }
 
+    public void setFrequency(int frequency) {
+        this.frequency = frequency;
+    }
+
+    public int getSentimentCount() {
+        return sentimentCount;
+    }
+
+    public void setSentimentCount(int sentimentCount) {
+        this.sentimentCount = sentimentCount;
+    }
+
+    public double getTotalSentiment() {
+        return totalSentiment;
+    }
+
+    public void setTotalSentiment(double totalSentiment) {
+        this.totalSentiment = totalSentiment;
+    }
+
+    public double getMinSentiment() {
+        return minSentiment;
+    }
+
+    public void setMinSentiment(double minSentiment) {
+        this.minSentiment = minSentiment;
+    }
+
     // keeping the calculated getter for the UI
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     public double getAverageSentiment() {
         if (sentimentCount == 0) return 0.0;
 
@@ -47,7 +77,7 @@ public class TopicAnalysis {
         return stdAverage;
     }
 
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     public double getPeakSeverity() {
         return minSentiment;
     }

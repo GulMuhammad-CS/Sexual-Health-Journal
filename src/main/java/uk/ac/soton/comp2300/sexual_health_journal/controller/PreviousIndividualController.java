@@ -64,6 +64,7 @@ public class PreviousIndividualController extends BaseController {
             titleLabel.setText(this.journalEntry.getDate());
             moodSlider.setValue(this.journalEntry.getMood());
             Map<String, TopicAnalysis> analysisMap=this.journalEntry.getAnalysisMap(app.getSecretKey());
+            System.out.println(analysisMap);
             String mainTopic = analysisMap.entrySet().stream()
                     .filter(entry -> !entry.getKey().equals("General"))
                     .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
