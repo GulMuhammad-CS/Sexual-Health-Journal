@@ -148,7 +148,7 @@ public class seedDatabase {
                 "unplanned.png",
                 "You've found out you're pregnant and aren't sure what to do...",
                 "https://example.com/unplanned-pregnancy",
-                "FEMALE",
+                "MALE",
                 "NEUTRAL"
         );
 

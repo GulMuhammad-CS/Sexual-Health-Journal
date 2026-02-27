@@ -150,6 +150,7 @@ public class ReadingsSummaryController extends BaseController {
 
     // I need to loop over the digestMap and create a new list of tuple s.t (Resource, sentiment, frequency, topicTitle)
     private List<String> getTopicsFromDigest() {
+        User currentUser = app.getCurrentUser();
         try {
             DigestGenerator digestGenerator = new DigestGenerator(app);
             Map<String, TopicAnalysis> digestMap = digestGenerator.generateDigest().getMonthlyAnalysis();
@@ -168,11 +169,34 @@ public class ReadingsSummaryController extends BaseController {
 
             for (Map.Entry<String, TopicAnalysis> entry : digestMap.entrySet()) {
                 List<Resource> tempresourcelist = resourceQueries.getResourcesForTopic(entry.getKey());
+                double tempSentiment = entry.getValue().getAverageSentiment();
+                int tempFrequency = entry.getValue().getFrequency();
+                System.out.println(entry.getValue().toString());
+                System.out.println("sentiment" + tempSentiment);
+                System.out.println(entry.getKey());
                 for (Resource r :tempresourcelist ) {
-                    System.out.println(r.getresourceTitle());
-                    
+                    if ((r.getRecommendedSex().equals("ALL"))
+                            || (r.getRecommendedSex().equals("MALE") && currentUser.getSex().equals("Male"))
+                            || ((r.getRecommendedSex().equals("FEMALE")) && currentUser.getSex().equals("Female"))
+                            || (((!currentUser.getSex().equals("Male")) && (!currentUser.getSex().equals("Female")))))
+                    {
+                        if (r.getresourceSentiment().equals("NEGATIVE") && tempSentiment <= -0.4) {
+                            resourceDataList.add(new resourceData(r, tempSentiment, tempFrequency, entry.getKey()));
+                        }
+                        if (r.getresourceSentiment().equals("NEUTRAL")) {
+                            resourceDataList.add(new resourceData(r, tempSentiment, tempFrequency, entry.getKey()));
+                    }
+                        if (r.getresourceSentiment().equals("POSITIVE") && tempSentiment >= 0.4) {
+                            resourceDataList.add(new resourceData(r, tempSentiment, tempFrequency, entry.getKey()));
+                        }
+                    }
                 }
+            }
 
+            System.out.println(currentUser.getSex());
+            System.out.println(resourceDataList);
+            for (resourceData r : resourceDataList) {
+                System.out.println(r.resource().getresourceTitle());
             }
 
             // Sort topics by frequency (highest first)
