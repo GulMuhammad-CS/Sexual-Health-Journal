@@ -197,6 +197,7 @@ public class ReadingsSummaryController extends BaseController {
             System.out.println(resourceDataList);
             for (resourceData r : resourceDataList) {
                 System.out.println(r.resource().getresourceTitle());
+                System.out.println(computeResourceScore(r));
             }
 
             // Sort topics by frequency (highest first)
@@ -266,10 +267,41 @@ public class ReadingsSummaryController extends BaseController {
     }
 
 
-//    private double computeResourceScore(Resource resource, int frequency, String topicTitle) {
-//       // String res_sentiment = resource.getSentiment();
-//       int res_importance = TOPIC_IMPORTANCE.get(topicTitle);
-//    }
+    private double computeResourceScore(resourceData resourceData) {
+       String res_sentiment = resourceData.resource.getresourceSentiment();
+       int res_importance = TOPIC_IMPORTANCE.get(resourceData.topicTitle);
+       int topic_freq = resourceData.frequency;
+
+       double sentiment_score = 0;
+       double frequency_score = 0;
+       double priority_score = 0;
+
+       if ((res_sentiment.equals("NEGATIVE") && (resourceData.sentiment <= -0.4)) || (res_sentiment.equals("POSITIVE") && (resourceData.sentiment >= 0.4)) || (res_sentiment.equals("NEUTRAL") && (resourceData.sentiment < 0.4 && resourceData.sentiment > -0.4))) {
+            sentiment_score += 1;
+       }
+
+       frequency_score += topic_freq;
+
+       priority_score += res_importance;
+
+       return (
+               2 * sentiment_score +
+               0.5 * frequency_score +
+               0.5 * priority_score
+               );
+
+
+
+
+
+
+
+
+
+
+
+
+    }
 
 
 
