@@ -167,10 +167,9 @@ public class ReadingsSummaryController extends BaseController {
             ResourceQueries resourceQueries = new ResourceQueries(database);
 
             for (Map.Entry<String, TopicAnalysis> entry : digestMap.entrySet()) {
-
-
                 List<Resource> tempresourcelist = resourceQueries.getResourcesForTopic(entry.getKey());
                 for (Resource r :tempresourcelist ) {
+                    System.out.println(r.getresourceTitle());
                     
                 }
 

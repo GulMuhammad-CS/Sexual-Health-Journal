@@ -19,8 +19,8 @@ public class ResourceQueries {
 
     // You can add a resource and specify the topics it is associated with
     public void addResource(List<String> topicNames, String title, String summary,
-                            String adviceInfo, String image, String scenarioInfo, String url) throws SQLException {
-        database.addResource(topicNames, title, summary, adviceInfo, image, scenarioInfo, url);
+                            String adviceInfo, String image, String scenarioInfo, String url, String recommendedSex) throws SQLException {
+        database.addResource(topicNames, title, summary, adviceInfo, image, scenarioInfo, url, recommendedSex);
     }
 }
 
