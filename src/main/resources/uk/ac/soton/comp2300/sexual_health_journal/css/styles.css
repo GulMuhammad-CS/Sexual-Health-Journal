@@ -41,6 +41,21 @@
     -fx-text-fill: -fx-color-accent;
 }
 
+.h3 {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+.h4 {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+
 .title-banner {
     -fx-background-color: -fx-color-bg-panel;
     -fx-border-color: -fx-color-med;
@@ -111,6 +126,56 @@
 .text-field:focused, .text-area:focused {
     -fx-background-color: #FFFFFF;
     -fx-background-insets: 0;
+}
+
+/* Choice Box Style*/
+/* Styling for the ChoiceBox to match the registration form */
+.choice-box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #a5d6a7;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 5px;
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+/* Styling the hover state */
+.choice-box:hover {
+    -fx-border-color: #81c784;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 0);
+}
+
+/* Styling the text inside the ChoiceBox */
+.choice-box > .label {
+    -fx-text-fill: #2e7d32;
+}
+
+/* Styling the dropdown arrow */
+.choice-box > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.choice-box > .arrow-button > .arrow {
+    -fx-background-color: #2e7d32;
+    -fx-padding: 4px;
+}
+
+/* Styling the popup list */
+.choice-box .context-menu {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #a5d6a7;
+    -fx-border-radius: 5px;
+}
+
+.choice-box .menu-item:focused {
+    -fx-background-color: #e8f5e9;
+}
+
+.choice-box .menu-item > .label {
+    -fx-text-fill: #2e7d32;
 }
 
 /* Sidebar Styles */

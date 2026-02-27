@@ -4,6 +4,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
@@ -26,6 +27,7 @@ public class JournalInputController extends BaseController {
     @FXML private TextArea contentArea;
     @FXML private Button submitButton;
     @FXML private Button cancelButton;
+    @FXML private Slider moodSlider;
 
     // Constants to validate journal length requirements
     private static final int CONTENT_MIN_LENGTH = 10;
@@ -33,9 +35,23 @@ public class JournalInputController extends BaseController {
 
     private final SimpleBooleanProperty journalWritten = new SimpleBooleanProperty(false);
 
+    private int mood;
+
     public void attachEvents() {
         initialiseFormatting();
         bindResponseLabelVisibility();
+
+        // disabling the content area initially
+        contentArea.setDisable(true);
+
+        // check if mood slider has been used
+        moodSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
+            // setting value for mood var
+            mood = newValue.intValue();
+            // enable journal writing
+            contentArea.setDisable(false);
+        });
+
         // Button handling
         submitButton.setOnAction(e -> onSubmit());
         submitButton.disableProperty().bind(contentArea.textProperty().isEmpty());
@@ -95,7 +111,8 @@ public class JournalInputController extends BaseController {
             // TODO: Process journal entry with ML.
             List<String> topics = new ArrayList<>();
             // Executes Journal Save Query
-            JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey());
+            JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey(), mood);
+
             if (app.getCurrentUser().getPreferences().isJournalProcessing()){
                 app.getJournalProcessor().processJournalEntry(journal, app.getSecretKey());
             }
