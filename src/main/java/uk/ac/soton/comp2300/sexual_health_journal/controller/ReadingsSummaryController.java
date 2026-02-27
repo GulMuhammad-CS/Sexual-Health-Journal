@@ -105,7 +105,7 @@ public class ReadingsSummaryController extends BaseController {
             topicsContextLabel.setVisible(true);
             topicsContextLabel.setManaged(true);
 
-        } else {
+        } else { // for the opt-out users
             orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
             for (String topic : orderedTopics) {
                 try {
@@ -119,11 +119,14 @@ public class ReadingsSummaryController extends BaseController {
         }
 
 
-        // adds to the local list our full list of ordered resources, filtered and ranked by relevance
+        // adds to the local list, the resources we want to display
         resources.addAll(orderedResources);
 
-        // Makes sure only the top 5 of these are shown
-        resources = resources.subList(0, Math.min(5, orderedResources.size()));
+        // Makes sure only the top 5 of these are shown for the opted-in user
+        if (currentUser.getPreferences().isJournalProcessing()) {
+            resources = resources.subList(0, Math.min(5, orderedResources.size()));
+        }
+
 
         if (resources.isEmpty() && emptyStateMessage == null) {
             emptyStateMessage = "No relevant resources found for your topics. Try writing more journal entries.";
