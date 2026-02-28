@@ -38,21 +38,21 @@ public class DatabaseTest {
         db = new Database(TEST_DB_PATH);
         db.createDatabase();
 
-        // Create test user 1
+        // Create test user 1 (Sex field now required)
         String testSalt = Encryption.generateSalt();
         testKey = Encryption.generateKey(TEST_PASSWORD, testSalt);
         String testHash = Encryption.hashPassword(TEST_PASSWORD, testSalt);
-        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
-                "testUser", testHash, testSalt);
+        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
+                "testUser", testHash, testSalt, "Male");
         User testUser = db.getUser("testUser");
         testUserID = testUser.getUserID();
 
-        // Create test user 2
+        // Create test user 2 (Sex field now required)
         String user2Salt = Encryption.generateSalt();
         user2Key = Encryption.generateKey("user2Password", user2Salt);
         String user2Hash = Encryption.hashPassword("user2Password", user2Salt);
-        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
-                "testUser2", user2Hash, user2Salt);
+        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
+                "testUser2", user2Hash, user2Salt, "Female");
         User user2 = db.getUser("testUser2");
         user2ID = user2.getUserID();
 
@@ -332,6 +332,19 @@ public class DatabaseTest {
         assertNotEquals(user1.getUserID(), user2.getUserID());
         assertEquals("testUser", user1.getUserName());
         assertEquals("testUser2", user2.getUserName());
+    }
+
+    @Test
+    @Order(19)
+    @DisplayName("getUser returns correct Sex field")
+    void testGetUserReturnsSex() throws SQLException {
+        User user1 = db.getUser("testUser");
+        User user2 = db.getUser("testUser2");
+
+        assertNotNull(user1);
+        assertNotNull(user2);
+        assertEquals("Male", user1.getSex());
+        assertEquals("Female", user2.getSex());
     }
 
     // ========================================================================
@@ -1087,7 +1100,9 @@ public class DatabaseTest {
                 "Advice info here",
                 "sti_image.png",
                 "Scenario info here",
-                "https://example.com/stis"
+                "https://example.com/stis",
+                "All",
+                "Positive"
         );
 
         List<Resource> resources = db.getResourcesForTopic("STIs");
@@ -1098,6 +1113,8 @@ public class DatabaseTest {
         assertEquals("sti_image.png", resources.get(0).getimage());
         assertEquals("Scenario info here", resources.get(0).getscenarioInfo());
         assertEquals("https://example.com/stis", resources.get(0).geturl());
+        assertEquals("All", resources.get(0).getRecommendedSex());
+        assertEquals("Positive", resources.get(0).getresourceSentiment());
     }
 
     @Test
@@ -1114,7 +1131,9 @@ public class DatabaseTest {
                 "Advice",
                 "image.png",
                 "Scenario",
-                "https://example.com/guide"
+                "https://example.com/guide",
+                "All",
+                "Neutral"
         );
 
         List<Resource> healthResources = db.getResourcesForTopic("Health");
@@ -1133,7 +1152,8 @@ public class DatabaseTest {
         assertThrows(SQLException.class, () ->
                 db.addResource(
                         List.of("NonExistentTopic"),
-                        "Title", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                        "Title", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                        "All", "Neutral"
                 ));
     }
 
@@ -1146,7 +1166,8 @@ public class DatabaseTest {
         try {
             db.addResource(
                     List.of("ValidTopic", "InvalidTopic"),
-                    "Rollback Test", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                    "Rollback Test", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                    "All", "Neutral"
             );
             fail("Should have thrown SQLException");
         } catch (SQLException e) {
@@ -1166,7 +1187,8 @@ public class DatabaseTest {
 
         db.addResource(
                 List.of("Testing"),
-                "Test Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                "Test Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "All", "Neutral"
         );
 
         List<Resource> resources = db.getResourcesForTopic("Testing");
@@ -1187,7 +1209,9 @@ public class DatabaseTest {
                 "Advice; -- SQL attempt",
                 "image (1).png",
                 "Scenario with\nnewlines",
-                "https://example.com/path?q=test&x=1"
+                "https://example.com/path?q=test&x=1",
+                "All",
+                "Neutral"
         );
 
         List<Resource> resources = db.getResourcesForTopic("Special");
@@ -1205,12 +1229,45 @@ public class DatabaseTest {
             db.addResource(
                     List.of("Shared"),
                     "Resource " + i, "Summary " + i, "Advice " + i,
-                    "img" + i + ".png", "Scenario " + i, "https://example.com/" + i
+                    "img" + i + ".png", "Scenario " + i, "https://example.com/" + i,
+                    "All", "Neutral"
             );
         }
 
         List<Resource> resources = db.getResourcesForTopic("Shared");
         assertEquals(3, resources.size());
+    }
+
+    @Test
+    @Order(80)
+    @DisplayName("addResource stores recommendedSex and resourceSentiment correctly for varied values")
+    void testAddResourceSentimentAndSexVariants() throws SQLException {
+        db.addTopic("SentimentTest");
+
+        String[] sexValues = {"Male", "Female", "All"};
+        String[] sentimentValues = {"Positive", "Negative", "Neutral"};
+
+        for (int i = 0; i < sexValues.length; i++) {
+            db.addResource(
+                    List.of("SentimentTest"),
+                    "Resource " + i, "Summary", "Advice", "img.png", "Scenario",
+                    "https://example.com/" + i,
+                    sexValues[i], sentimentValues[i]
+            );
+        }
+
+        List<Resource> resources = db.getResourcesForTopic("SentimentTest");
+        assertEquals(3, resources.size());
+
+        // Sort by title to match insertion order
+        resources.sort((a, b) -> a.getresourceTitle().compareTo(b.getresourceTitle()));
+
+        for (int i = 0; i < sexValues.length; i++) {
+            assertEquals(sexValues[i], resources.get(i).getRecommendedSex(),
+                    "recommendedSex should match for resource " + i);
+            assertEquals(sentimentValues[i], resources.get(i).getresourceSentiment(),
+                    "resourceSentiment should match for resource " + i);
+        }
     }
 
     // ========================================================================
@@ -1244,7 +1301,8 @@ public class DatabaseTest {
         db.addTopic("CaseTopic");
         db.addResource(
                 List.of("CaseTopic"),
-                "Case Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                "Case Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "All", "Neutral"
         );
 
         List<Resource> resources = db.getResourcesForTopic("CASETOPIC");
@@ -1258,7 +1316,9 @@ public class DatabaseTest {
         db.addTopic("FieldTest");
         db.addResource(
                 List.of("FieldTest"),
-                "My Title", "My Summary", "My Advice", "my_image.jpg", "My Scenario", "https://example.com/full"
+                "My Title", "My Summary", "My Advice", "my_image.jpg", "My Scenario",
+                "https://example.com/full",
+                "Female", "Positive"
         );
 
         List<Resource> resources = db.getResourcesForTopic("FieldTest");
@@ -1272,6 +1332,8 @@ public class DatabaseTest {
         assertEquals("my_image.jpg", r.getimage());
         assertEquals("My Scenario", r.getscenarioInfo());
         assertEquals("https://example.com/full", r.geturl());
+        assertEquals("Female", r.getRecommendedSex());
+        assertEquals("Positive", r.getresourceSentiment());
     }
 
     @Test
@@ -1281,7 +1343,8 @@ public class DatabaseTest {
         db.addTopic("SafeResource");
         db.addResource(
                 List.of("SafeResource"),
-                "Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                "Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "All", "Neutral"
         );
 
         List<Resource> resources = db.getResourcesForTopic("' OR '1'='1");
@@ -1295,8 +1358,10 @@ public class DatabaseTest {
         db.addTopic("TopicX");
         db.addTopic("TopicY");
 
-        db.addResource(List.of("TopicX"), "Resource X", "Sum", "Adv", "img.png", "Scen", "https://x.com");
-        db.addResource(List.of("TopicY"), "Resource Y", "Sum", "Adv", "img.png", "Scen", "https://y.com");
+        db.addResource(List.of("TopicX"), "Resource X", "Sum", "Adv", "img.png", "Scen", "https://x.com",
+                "Male", "Negative");
+        db.addResource(List.of("TopicY"), "Resource Y", "Sum", "Adv", "img.png", "Scen", "https://y.com",
+                "Female", "Positive");
 
         List<Resource> xResources = db.getResourcesForTopic("TopicX");
         List<Resource> yResources = db.getResourcesForTopic("TopicY");
@@ -1319,7 +1384,8 @@ public class DatabaseTest {
         db.addTopic("ClearTopic2");
         db.addResource(
                 List.of("ClearTopic1", "ClearTopic2"),
-                "ClearResource", "Summary", "Advice", "img.png", "Scenario", "https://example.com"
+                "ClearResource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "All", "Neutral"
         );
 
         // Verify data exists
@@ -1354,7 +1420,8 @@ public class DatabaseTest {
 
         // Add some resources/topics
         db.addTopic("TempTopic");
-        db.addResource(List.of("TempTopic"), "Temp", "Sum", "Adv", "img.png", "Scen", "https://temp.com");
+        db.addResource(List.of("TempTopic"), "Temp", "Sum", "Adv", "img.png", "Scen", "https://temp.com",
+                "All", "Neutral");
 
         db.clearDatabase();
 
@@ -1375,13 +1442,15 @@ public class DatabaseTest {
     @DisplayName("clearDatabase allows re-insertion of topics and resources")
     void testClearDatabaseThenReinsert() throws SQLException {
         db.addTopic("OldTopic");
-        db.addResource(List.of("OldTopic"), "Old", "Sum", "Adv", "img.png", "Scen", "https://old.com");
+        db.addResource(List.of("OldTopic"), "Old", "Sum", "Adv", "img.png", "Scen", "https://old.com",
+                "All", "Neutral");
 
         db.clearDatabase();
 
         // Re-insert
         db.addTopic("NewTopic");
-        db.addResource(List.of("NewTopic"), "New", "Sum", "Adv", "img.png", "Scen", "https://new.com");
+        db.addResource(List.of("NewTopic"), "New", "Sum", "Adv", "img.png", "Scen", "https://new.com",
+                "All", "Positive");
 
         List<Topic> topics = db.getAllTopics();
         assertEquals(1, topics.size());
@@ -1510,7 +1579,9 @@ public class DatabaseTest {
         // Add resource linked to both topics
         db.addResource(
                 List.of("Lifecycle1", "Lifecycle2"),
-                "Lifecycle Resource", "Summary", "Advice", "img.png", "Scenario", "https://lifecycle.com"
+                "Lifecycle Resource", "Summary", "Advice", "img.png", "Scenario",
+                "https://lifecycle.com",
+                "All", "Positive"
         );
 
         // Retrieve via both topics

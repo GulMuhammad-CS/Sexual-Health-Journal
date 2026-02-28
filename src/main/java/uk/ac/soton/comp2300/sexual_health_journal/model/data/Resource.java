@@ -8,10 +8,12 @@ public class Resource {
     private String image;
     private String scenarioInfo;
     private String url;
+    // New
+    private String recommendedSex;
+    private String resourceSentiment;
 
 
-
-    public Resource (int resourceID, String resourceTitle, String summary, String adviceInfo, String image, String scenarioInfo, String url) {
+    public Resource (int resourceID, String resourceTitle, String summary, String adviceInfo, String image, String scenarioInfo, String url, String recommendedSex, String resourceSentiment) {
         this.resourceID = resourceID; // set to any value when creating Resource
         this.resourceTitle = resourceTitle;
         this.summary = summary;
@@ -19,6 +21,8 @@ public class Resource {
         this.image = image;
         this.scenarioInfo = scenarioInfo;
         this.url = url;
+        this.recommendedSex = recommendedSex;
+        this.resourceSentiment = resourceSentiment;
     }
 
     public int getResourceID() {
@@ -43,6 +47,14 @@ public class Resource {
         return url;
     }
 
+    public String getRecommendedSex() {
+        return recommendedSex;
+    }
+
+    public String getresourceSentiment() {
+        return resourceSentiment;
+    }
+
     // Essentially Useless
     public void setresourceID(int resourceID) {
         this.resourceID = resourceID;
@@ -54,5 +66,9 @@ public class Resource {
     public void setimage(String image) {this.image = image;}
     public void setscenarioInfo(String scenarioInfo) {this.scenarioInfo = scenarioInfo;}
     public void seturl(String url) {this.url = url;}
+    public void setRecommendedSex(String recommendedSex) {this.recommendedSex = recommendedSex;}
+    public void setresourceSentiment(String resourceSentiment) {
+        this.resourceSentiment = resourceSentiment;
+    }
 
 }

@@ -379,3 +379,29 @@
     -fx-font-size: 12px;
     -fx-font-style: italic;
 }
+
+
+.personalised-badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+    -fx-background-color: derive(-fx-color-accent, 88%);
+    -fx-background-radius: 20px;
+    -fx-border-color: derive(-fx-color-accent, 50%);
+    -fx-border-radius: 20px;
+    -fx-border-width: 1px;
+    -fx-padding: 2px 10px 2px 8px;
+}
+
+.badge-icon {
+    -fx-text-fill: -fx-color-accent;
+    -fx-font-size: 20px;
+}
+
+/* ── Topic Context Label (shown in banner for opted-in users) ── */
+.topics-context-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -fx-color-accent;
+    -fx-font-style: italic;
+    -fx-padding: 4px 0 0 0;
+}
