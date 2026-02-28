@@ -106,6 +106,7 @@ public class seedDatabase {
 
         // ── Pregnancy & Fertility ──
 
+        //TODO: Add positive Pregnancy resource
         resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
                 "Fertility Awareness",
@@ -170,7 +171,7 @@ public class seedDatabase {
 
         // ── Emotional Wellbeing ──
 
-        resourceQueries.addResource( // NEGATIVE, ALL
+        resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Emotional Wellbeing"),
                 "Neutral Emotional Wellbeing Resource",
                 "bla bla bla",
@@ -179,7 +180,7 @@ public class seedDatabase {
                 "",
                 "https://example.com/neutral-emotional-wellbeing",
                 "ALL",
-                "NEGATIVE"
+                "NEUTRAL"
         );
         resourceQueries.addResource( // NEGATIVE, ALL
                 List.of("Emotional Wellbeing"),

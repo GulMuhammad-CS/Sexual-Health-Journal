@@ -31,6 +31,7 @@ public class ReadingsSummaryController extends BaseController {
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
 
+    // A utility record to process resources alongside Topic Analysis data
     record resourceData(Resource resource, double sentiment, int frequency, String topicTitle) {}
 
     // Tracks why no resources were found, so the UI can display an informative message
@@ -87,8 +88,11 @@ public class ReadingsSummaryController extends BaseController {
         List<String> orderedTopics = new ArrayList<>();
         List<Resource> orderedResources = new ArrayList<>();
 
+        // If user opt-in to journal processing
         if (currentUser.getPreferences().isJournalProcessing()) {
+            // Gets resources from Digest, ordered in terms of relevancy to the user
             orderedResources = getResourcesFromDigest();
+            // Gets Topics from Digest, ordered in terms of relevancy to the user
             orderedTopics = getOrderedTopics();
 
             if (orderedResources == null) {
@@ -106,6 +110,7 @@ public class ReadingsSummaryController extends BaseController {
             topicsContextLabel.setManaged(true);
 
         } else { // for the opt-out users
+
             orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
             for (String topic : orderedTopics) {
                 try {
@@ -119,7 +124,7 @@ public class ReadingsSummaryController extends BaseController {
         }
 
 
-        // adds to the local list, the resources we want to display
+        // adds to the local list the resources we want to display
         resources.addAll(orderedResources);
 
         // Makes sure only the top 5 of these are shown for the opted-in user
@@ -135,7 +140,7 @@ public class ReadingsSummaryController extends BaseController {
 
 
 
-    // Returns a List of Ordered Resources
+    // Returns a List of Ordered Resources in terms of relevancy to the user
     private List<Resource> getResourcesFromDigest() {
         User currentUser = app.getCurrentUser();
         try {
@@ -186,8 +191,8 @@ public class ReadingsSummaryController extends BaseController {
 
             // Iterates through our list of resourceData and calculates a score for each record, adding it to a new Map called resourceScores
             for (resourceData r : resourceDataList) {
-                System.out.println(r.resource().getresourceTitle());
-                System.out.println(computeResourceScore(r));
+//                System.out.println(r.resource().getresourceTitle());
+//                System.out.println(computeResourceScore(r));
                 resourceScores.put(r.resource, computeResourceScore(r));
             }
 
