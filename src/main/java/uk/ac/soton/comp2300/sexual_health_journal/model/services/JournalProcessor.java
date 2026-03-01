@@ -25,6 +25,7 @@ public class JournalProcessor {
     private SentimentAnalyser sentimentAnalyser;
     // Important threshold similarity
     private static final double THRESHOLD = 0.69;
+    private static final double MULTI_TOPIC_THRESHOLD = 0.8;
     private static final int CONTEXT_SIZE = 1;
     private static final double CONTEXT_BIAS = 0.05;
 
@@ -107,6 +108,30 @@ public class JournalProcessor {
         return new ClassifyResult(match.embedded().metadata().getString("topic"), match.score());
     }
 
+    // Fetches top three topics instead of just one - useful for sentences with multiple topics within them!
+    public List<ClassifyResult> classifyMultiple (String sentence) {
+        if (sentence == null || sentence.isEmpty()) return List.of(new ClassifyResult("General", 0.0));
+        Embedding sentenceVector = embeddingModel.embed(sentence).content();
+
+        EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
+                .queryEmbedding(sentenceVector)
+                .maxResults(3)
+                .minScore(THRESHOLD) // Filter out noise immediately
+                .build();
+
+        EmbeddingSearchResult<TextSegment> result = embeddingStore.search(request);
+        List<EmbeddingMatch<TextSegment>> matches = result.matches();
+
+        if (matches.isEmpty()) {
+            return List.of(new ClassifyResult("General", 0.0));
+        }
+
+        // Convert all valid matches to ClassifyResult objects
+        return matches.stream()
+                .map(match -> new ClassifyResult(match.embedded().metadata().getString("topic"), match.score()))
+                .collect(Collectors.toList());
+    }
+
     // Splits string content into sentences used for processing
     public List<String> makeSentences(String content) {
         List<String> sentences = new ArrayList<>();
@@ -145,6 +170,24 @@ public class JournalProcessor {
                 .collect(Collectors.toList());
     }
 
+    public List<String> makeClauses(String content) {
+        List<String> sentences = makeSentences(content);
+        List<String> clauses = new ArrayList<>();
+
+        for (String sentence : sentences) {
+            String[] parts = sentence.split("(?<=[a-z0-9])[,;]?\\s+(?i)(and|but|however|although)\\s+");
+
+            for (String part : parts) {
+                String clean = part.trim();
+                // Filter out tiny fragments that might result from over-splitting
+                if (clean.split("\\s+").length >= 2) {
+                    clauses.add(clean);
+                }
+            }
+        }
+        return clauses;
+    }
+
     // Processes content by creating a topic and analysis object mapping
     public Map<String, TopicAnalysis> processContent(String content) {
         List<String> sentences = makeSentences(content);
@@ -162,24 +205,73 @@ public class JournalProcessor {
     }
 
     public Map<String, TopicAnalysis> processContentDetailed(String content) {
-        List<String> sentences = makeSentences(content);
+        List<String> clauses = makeClauses(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
+        double multiTopicMargin = 0.05;
+        String previousTopic = "General";
 
-        for (int i = 0; i < sentences.size(); i++) {
-            String currSentence = sentences.get(i);
-            ClassifyResult sentenceResult = classifyDetailed(currSentence);
+        for (int i = 0; i < clauses.size(); i++) {
+            String currClause = clauses.get(i);
+            ClassifyResult initialResult = classifyDetailed(currClause);
+            List<ClassifyResult> soloResults = classifyMultiple(currClause);
 
-            String contextWindow = buildContextWindow(sentences, i);
+            String contextWindow = buildContextWindow(clauses, i);
             ClassifyResult contextResult = classifyDetailed(contextWindow);
 
-            String topic = determineBestTopic(sentenceResult, contextResult, currSentence);
+            String resolvedPrimaryTopic = determineBestTopic(initialResult, contextResult, currClause);
 
-            double sentimentScore = sentimentAnalyser.getSentimentScore(currSentence, topic);
-            analysisMap.putIfAbsent(topic, new TopicAnalysis());
-            analysisMap.get(topic).update(sentimentScore);
+            int wordCount = currClause.split("\\s+").length;
+            boolean topicSwitched = !resolvedPrimaryTopic.equals(previousTopic) && !previousTopic.equals("General");
 
-            System.out.printf("Processed: [%s] -> Topic: %s (Solo: %.2f, Context: %.2f)%n",
-                    currSentence, topic, sentenceResult.score(), contextResult.score());
+            if (wordCount < 5 && topicSwitched) {
+                // Check if the solo classification actually supports this new topic.
+                // If the solo score for the new topic is weak/non-existent, it's just 'Context Drift'.
+                String finalResolvedPrimaryTopic = resolvedPrimaryTopic;
+                boolean soloJustifiesSwitch = soloResults.stream()
+                        .anyMatch(r -> r.topic().equals(finalResolvedPrimaryTopic) && r.confident());
+
+                if (!soloJustifiesSwitch) {
+                    System.out.println("  [INERTIA] Reverting drift from " + resolvedPrimaryTopic + " back to " + previousTopic);
+                    resolvedPrimaryTopic = previousTopic;
+                }
+            }
+
+            double primaryScore = initialResult.topic().equals(resolvedPrimaryTopic) ? initialResult.score() : contextResult.score();
+            System.out.println("\n--- DEBUG: Processing Clause ---");
+            System.out.println("Clause: " + currClause);
+            System.out.printf("Primary Winner: %s (Score: %.4f)%n", resolvedPrimaryTopic, primaryScore);
+
+            Set<String> finalTopics = new HashSet<>();
+            // Always add the resolved primary topic
+            finalTopics.add(resolvedPrimaryTopic);
+
+            for (ClassifyResult secondary : soloResults) {
+                // Skip the winner
+                if (secondary.topic().equals(resolvedPrimaryTopic)) continue;
+
+                // Only add if it is "close enough" to the primary score.
+                double marginDiff = primaryScore - secondary.score();
+
+                // DEBUG: Print why we are accepting/rejecting
+                if (marginDiff < multiTopicMargin) {
+                    System.out.printf("  [ACCEPTED] Secondary: %s (Score: %.4f) | Within margin (Diff: %.4f)%n",
+                            secondary.topic(), secondary.score(), marginDiff);
+                    finalTopics.add(secondary.topic());
+                } else {
+                    System.out.printf("  [REJECTED] Secondary: %s (Score: %.4f) | Too weak (Diff: %.4f > Margin %.2f)%n",
+                            secondary.topic(), secondary.score(), marginDiff, multiTopicMargin);
+                }
+            }
+
+            for (String topic : finalTopics) {
+                double sentimentScore = sentimentAnalyser.getSentimentScore(currClause, topic);
+
+                analysisMap.putIfAbsent(topic, new TopicAnalysis());
+                analysisMap.get(topic).update(sentimentScore);
+
+                System.out.printf("  -> Finalized: %s (Sentiment: %.2f)%n", topic, sentimentScore);
+            }
+            previousTopic = resolvedPrimaryTopic;
         }
         return analysisMap;
     }
@@ -257,15 +349,7 @@ public class JournalProcessor {
 
         Map<String, TopicAnalysis> analysisMap = processContentDetailed(content);
 
-        // Unused main topic logic - feel free to use this in other areas if wanted!
-        String mainTopic = analysisMap.entrySet().stream()
-                .filter(entry -> !entry.getKey().equals("General"))
-                .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
-                .map(Map.Entry::getKey)
-                .orElse("General");
-
         // Modifies journal entry object based on journal processing
-        System.out.println("Entry classified as: " + mainTopic);
         journalEntry.setAnalysisMap(analysisMap, secretKey);
 
     }
@@ -286,9 +370,9 @@ public class JournalProcessor {
 
             String testEntry = "We decided to have sex last night. It really hurt. I don't know why.";
             String entry = "My period is late and I am panicking. My boss is being really annoying today.";
-
+            String entry1 = "My girlfriend really enjoys having sex with other men. I'm not sure how to feel about this.";
             System.out.println("Processing: " + complexEntry);
-            Map<String, TopicAnalysis> result = processor.processContentDetailed("My girlfriend really enjoys having sex with other men. I'm not sure how to feel about this.");
+            Map<String, TopicAnalysis> result = processor.processContentDetailed(testEntry);
             System.out.println("Result: " + result);
         } catch (Exception e) {
             e.printStackTrace();

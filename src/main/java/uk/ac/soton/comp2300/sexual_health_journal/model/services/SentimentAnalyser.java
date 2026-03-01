@@ -109,19 +109,32 @@ public class SentimentAnalyser implements AutoCloseable {
     }
 
     private double handlePregnancyContext(double currentScore, String lower) {
-        boolean isResult = containsAny(lower, "result", "test", "came back", "lines");
-        boolean isPositiveResult = lower.contains("positive") || lower.contains("two lines") || lower.contains("pregnant");
+        boolean hasResultKeywords = containsAny(lower, "result", "test", "came back", "lines");
+        boolean isShortResult = lower.length() < 25 && (lower.contains("negative") || lower.contains("positive"));
 
-        if (isResult && isPositiveResult) {
-            // Disambiguate based on other words in the sentence
-            if (containsAny(lower, "scared", "worried", "fuck", "shit", "panic", "unwanted")) {
-                return -0.8; // Unwanted pregnancy
+        boolean isResult = hasResultKeywords || isShortResult;
+
+        if (isResult) {
+            // "It was negative" -> Positive Sentiment (Relief)
+            if (lower.contains("negative") || lower.contains("one line") || lower.contains("not pregnant")) {
+                // If they were "trying", this is bad. But usually "negative" is good in a scare context.
+                // We default to relief unless we see "sad", "trying", "hoped".
+                if (containsAny(lower, "sad", "upset", "crying", "hoped", "trying")) {
+                    return -0.8;
+                }
+                return 0.9; // Relief
             }
-            if (containsAny(lower, "excited", "happy", "finally", "yay", "hope", "yippee")) {
-                return 0.9; // Wanted pregnancy
+
+            // "It was positive" -> Depends on context keywords
+            if (lower.contains("positive") || lower.contains("two lines") || lower.contains("pregnant")) {
+                if (containsAny(lower, "scared", "worried", "fuck", "shit", "panic", "unwanted", "cry")) {
+                    return -0.9; // Unwanted pregnancy
+                }
+                if (containsAny(lower, "excited", "happy", "finally", "yay", "hope", "yippee")) {
+                    return 0.9; // Wanted pregnancy
+                }
+                return -0.1;
             }
-            // If ambiguous, return the raw score (or slightly emphasized)
-            return currentScore * 1.2;
         }
 
         // Fear of pregnancy is negative

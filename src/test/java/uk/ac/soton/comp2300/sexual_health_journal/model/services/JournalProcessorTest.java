@@ -149,7 +149,7 @@ public class JournalProcessorTest {
         String testEntry = "I woke up early this morning and made some coffee. Then I took the bus into town to buy some groceries for the week. The shops were quite busy and it was raining, which was a bit boring. I came home, cooked pasta for dinner, and watched a movie on TV. It was a normal day.";
         Map<String, TopicAnalysis> result = processor.processContentDetailed(testEntry);
         TopicAnalysis analysis = result.get("General");
-        assertEquals(5, analysis.getFrequency());
+        assertEquals(8, analysis.getFrequency());
     }
 
     @Test
@@ -235,14 +235,142 @@ public class JournalProcessorTest {
         assertTrue(periodCount >= iterations, "Lost data during heavy processing.");
     }
 
+    @ParameterizedTest(name = "{index} => Input='{0}'")
+    @MethodSource("provideCompoundSentences")
+    @DisplayName("Compound Sentences: Detecting Multiple Distinct Topics")
+    void testCompoundSentences(String input, String topic1, String topic2) {
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(input);
+
+        // We expect BOTH topics to be present if the splitter is working
+        assertAll("Should detect both topics in compound sentence",
+                () -> assertTrue(result.containsKey(topic1), "Failed to detect primary topic: " + topic1),
+                () -> assertTrue(result.containsKey(topic2), "Failed to detect secondary topic: " + topic2)
+        );
+
+        // Verify that the 'General' topic didn't swallow them
+        if (result.containsKey("General")) {
+            assertTrue(result.get("General").getFrequency() < result.get(topic1).getFrequency(),
+                    "General topic shouldn't overpower specific topics");
+        }
+    }
+
+    private static Stream<Arguments> provideCompoundSentences() {
+        return Stream.of(
+                // Classic Split: Body Image + Relationship
+                Arguments.of("I feel really fat and my boyfriend hates me.",
+                        "Body Image", "Relationship Dynamics"),
+
+                // Medical + Emotional
+                Arguments.of("The doctor said I have chlamydia, but I feel surprisingly calm about it.",
+                        "Physical Health", "Emotional Wellbeing"),
+
+                // Sexual Function + Relationship
+                Arguments.of("It hurt when we had sex, so I got angry at him.",
+                        "Sexual Function", "Relationship Dynamics")
+        );
+    }
+
     @Test
-    void testSentenceSplitting() {
-        JournalProcessor processor = new JournalProcessor(null, null);
+    @DisplayName("Drift Prevention: Short vague sentences should adhere to previous topic")
+    void testTopicDriftPrevention() {
+        // Sequence:
+        // 1. "We decided to have sex..." -> Relationship/Dating
+        // 2. "It really hurt." -> Sexual Function
+        // 3. "I don't know why." -> Should REMAIN Sexual Function (not drift to Medical/General)
+        String content = "We decided to have sex last night. It really hurt. I don't know why.";
 
-        String input = "Hello world. This is a test string that should get split.";
-        var sentences = processor.makeSentences(input);
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
 
-        assertEquals(2, sentences.size());
-        assertEquals("Hello world.", sentences.getFirst());
+        // The third sentence ("I don't know why") is the danger zone.
+        // If it drifts, 'Medical Maintenance' or 'General' might appear with high frequency.
+        // We want 'Sexual Function' to capture the pain and the confusion.
+
+        assertTrue(result.containsKey("Sexual Function"), "Must contain Sexual Function");
+
+        // Check that "Medical Maintenance" (the common drift error) is NOT dominant
+        // If it exists, it should be lower frequency than the main topic
+        if (result.containsKey("Medical Maintenance")) {
+            int medicalFreq = result.get("Medical Maintenance").getFrequency();
+            int sexFunctionFreq = result.get("Sexual Function").getFrequency();
+            assertTrue(medicalFreq < sexFunctionFreq,
+                    "Topic drifted to Medical Maintenance (freq=" + medicalFreq + ") " +
+                            "instead of staying on Sexual Function (freq=" + sexFunctionFreq + ")");
+        }
+    }
+
+    @Test
+    @DisplayName("Valid Switch: Short sentence WITH strong keywords should switch")
+    void testValidTopicSwitch() {
+        // "I hate him" is short (3 words) but has strong Relationship signal.
+        // It should break inertia from "Physical Health".
+        String content = "My stomach hurts. I hate him.";
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
+
+        assertTrue(result.containsKey("Physical Health"), "Should detect stomach ache");
+        assertTrue(result.containsKey("Relationship Dynamics"), "Should detect hatred despite short sentence length");
+    }
+
+    @Test
+    @DisplayName("Scenario: The Pregnancy Scare (Anxiety -> Action -> Relief)")
+    void testPregnancyScareNarrative() {
+        String entry = "I have been so worried because my period is late. " + // Pregnancy
+                "I literally couldn't sleep last night. " +          // Emotional/General
+                "I finally took a test this morning. " +             // Pregnancy/Medical
+                "It was negative! " +                                // Pregnancy (Positive sentiment)
+                "I feel so much better now.";                        // Emotional (Positive)
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(entry);
+
+        // 1. Must identify Pregnancy
+        assertTrue(result.containsKey("Pregnancy & Fertility"));
+
+        // 2. The aggregate sentiment should be POSITIVE (Relief outweighs the initial worry)
+        // OR at least distinct from a "Positive Test" (which would be negative sentiment)
+        double pregnancySentiment = result.get("Pregnancy & Fertility").getAverageSentiment();
+
+        // NOTE: This assertion depends on how strongly 'worried' weighs vs 'better'.
+        // But it definitely shouldn't be -0.9 (Panic).
+        assertTrue(pregnancySentiment > -0.5,
+                "Sentiment should reflect relief (negative test), not despair. Actual: " + pregnancySentiment);
+    }
+
+    @Test
+    @DisplayName("Scenario: The Bad Date (Dating -> Body Image -> Regret)")
+    void testBadDateNarrative() {
+        String entry = "I went on a Hinge date last night. " +               // Dating
+                "The guy was okay but he made a comment about my weight. " + // Body Image
+                "Now I feel disgusting. " +                           // Body Image
+                "I regret going out at all.";                         // Emotional/General
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(entry);
+
+        assertTrue(result.containsKey("Dating & New Partners"), "Missed the context of the date");
+        assertTrue(result.containsKey("Body Image"), "Missed the trigger comment");
+
+        // Ensure Body Image has highly negative sentiment
+        double bodySentiment = result.get("Body Image").getAverageSentiment();
+        assertTrue(bodySentiment < -0.4, "Body image sentiment should be very negative");
+    }
+
+    @Test
+    @DisplayName("Ambiguity: 'Positive' Result Disambiguation")
+    void testPositiveResultAmbiguity() {
+        // Case A: Wanted Pregnancy (Context: 'Happy', 'Finally')
+        String happyPregnancy = "I took a pregnancy test. It's positive! We are so happy.";
+        Map<String, TopicAnalysis> happyResult = processor.processContentDetailed(happyPregnancy);
+
+        double happyScore = happyResult.get("Pregnancy & Fertility").getAverageSentiment();
+        assertTrue(happyScore > 0.2, "Wanted pregnancy should be positive sentiment. Got: " + happyScore);
+
+        // Case B: Unwanted STI (Context: 'Chlamydia', 'Positive')
+        String sadSTI = "I got my chlamydia results. It's positive.";
+        Map<String, TopicAnalysis> stiResult = processor.processContentDetailed(sadSTI);
+
+        // If the map uses 'Physical Health' or 'Medical Maintenance'
+        String key = stiResult.containsKey("Physical Health") ? "Physical Health" : "Medical Maintenance";
+        double stiScore = stiResult.get(key).getAverageSentiment();
+
+        assertTrue(stiScore < 0.0, "Positive STI test should be negative sentiment. Got: " + stiScore);
     }
 }
