@@ -8,6 +8,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.Topic;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.*;
@@ -40,32 +41,30 @@ public class DigestGenerator {
         return returnList;
     }
 
-
-    private TopicAnalysis mergeAnalysis(TopicAnalysis existing, TopicAnalysis incoming) {
-        TopicAnalysis merged = new TopicAnalysis();
-        for (int i = 0; i < existing.getFrequency(); i++) {
-            merged.update(existing.getAverageSentiment());
-        }
-        for (int i = 0; i < incoming.getFrequency(); i++) {
-            merged.update(incoming.getAverageSentiment());
-        }
-        return merged;
-    }
     private Map<String, TopicAnalysis> generateDigestForMonth() {
-
         List<Map<String, TopicAnalysis>> pastMonthList = this.getFromDB();
         Map<String, TopicAnalysis> monthlyMap = new HashMap<>();
         for (Map<String, TopicAnalysis> analysis : pastMonthList) {
             for (Map.Entry<String, TopicAnalysis> entry : analysis.entrySet()) {
-                monthlyMap.merge(entry.getKey(), entry.getValue(), (existing, incoming) -> mergeAnalysis(existing, incoming));
+                monthlyMap.merge(entry.getKey(), entry.getValue(), (existing, incoming) -> {
+                    List<TopicAnalysis> toMerge = List.of(existing, incoming);
+                    TopicAnalysis merged = new TopicAnalysis();
+                    for (TopicAnalysis ta : toMerge) {
+                        for (int i = 0; i < ta.getFrequency(); i++) {
+                            merged.update(ta.getAverageSentiment());
+                        }
+                    }
+                    return merged;
+                });
             }
         }
         return monthlyMap;
-    }public Digest generateDigest() {
+    }
+
+    public Digest generateDigest() {
         Map<String, TopicAnalysis> monthlyAnalysis = generateDigestForMonth();
         List<String> messages = generateMessages(monthlyAnalysis);
-        System.out.println(messages);
-        return new Digest(monthlyAnalysis, messages);
+        return new Digest(monthlyAnalysis, messages, app);
     }
 
     private List<String> generateMessages(Map<String, TopicAnalysis> monthlyPoll) {
