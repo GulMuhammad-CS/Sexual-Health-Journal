@@ -306,7 +306,7 @@ public class JournalProcessor {
         int significantLength = 5; // Length in words
 
         if (solo.score() > 0.8) {
-            return solo.topic();
+           return solo.topic();
         }
         int wordCount = sentence.split("\\s+").length;
 
