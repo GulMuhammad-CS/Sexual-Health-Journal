@@ -284,7 +284,7 @@ public class JournalProcessorTest {
         assertTrue(result.containsKey("Sexual Function"), "Must contain Sexual Function");
 
         // Check that "Medical Maintenance" (the common drift error) is not dominant
-        // If it exists, it should be lower frequency than the main topic
+        // If it exists, it should be a lower frequency than the main topic
         if (result.containsKey("Medical Maintenance")) {
             int medicalFreq = result.get("Medical Maintenance").getFrequency();
             int sexFunctionFreq = result.get("Sexual Function").getFrequency();
@@ -335,7 +335,7 @@ public class JournalProcessorTest {
 
         Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
 
-        // 1. Verify Topic Switch
+        // Verify Topic Switch
         assertTrue(result.containsKey("Pregnancy & Fertility"));
         assertTrue(result.containsKey("Emotional Wellbeing"));
 

@@ -62,18 +62,18 @@ public class JournalProcessor {
         embeddingStore.add(embedding, segment);
     }
 
+    // Record to store a classification result - used to check confidence
     public record ClassifyResult(String topic, double score) {
         public boolean confident() {
             return score >= THRESHOLD;
         }
     }
 
-    // Classifies a sentence to a topic
+    // Classifies a sentence to a topic - simplest version used for initial tests
     public String classify(String sentence) {
         if (sentence == null || sentence.isEmpty()) return "General";
 
         Embedding sentenceVector = embeddingModel.embed(sentence).content();
-        // Finds topic matches from sentence vector - currently max is one but could be more
         EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
                 .queryEmbedding(sentenceVector)
                 .maxResults(1)
@@ -89,7 +89,7 @@ public class JournalProcessor {
         return matches.getFirst().embedded().metadata().getString("topic");
     }
 
-    // New classify method to allow for context window
+    // Detailed classify method to allow for use of a context window
     public ClassifyResult classifyDetailed (String sentence) {
         if (sentence == null || sentence.isEmpty()) return new ClassifyResult("General", 0.0);
 
@@ -108,7 +108,7 @@ public class JournalProcessor {
         return new ClassifyResult(match.embedded().metadata().getString("topic"), match.score());
     }
 
-    // Fetches top three topics instead of just one - useful for sentences with multiple topics within them!
+    // Fetches top three topics instead of just one - useful for sentences with multiple topics within them
     public List<ClassifyResult> classifyMultiple (String sentence) {
         if (sentence == null || sentence.isEmpty()) return List.of(new ClassifyResult("General", 0.0));
         Embedding sentenceVector = embeddingModel.embed(sentence).content();
@@ -126,7 +126,7 @@ public class JournalProcessor {
             return List.of(new ClassifyResult("General", 0.0));
         }
 
-        // Convert all valid matches to ClassifyResult objects
+        // Convert all valid matches to classification records
         return matches.stream()
                 .map(match -> new ClassifyResult(match.embedded().metadata().getString("topic"), match.score()))
                 .collect(Collectors.toList());
@@ -158,18 +158,20 @@ public class JournalProcessor {
                 .collect(Collectors.toList());
     }
 
+    // Splits large sentences in most apt way possible (ML model can only accept strings up to a certain length)
     private List<String> splitIfLarge(String sentence) {
         if (sentence.length() <= MAX_CHARS_IN_SENTENCE) {
             return List.of(sentence);
         }
         var splitter = DocumentSplitters.recursive(MAX_CHARS_IN_SENTENCE,0);
 
-        return splitter.split(new DefaultDocument(sentence)) // Wrap string in Document
+        return splitter.split(new DefaultDocument(sentence))
                 .stream()
                 .map(TextSegment::text)
                 .collect(Collectors.toList());
     }
 
+    // Finds sentences first and then splits based on common conjunctions
     public List<String> makeClauses(String content) {
         List<String> sentences = makeSentences(content);
         List<String> clauses = new ArrayList<>();
@@ -188,7 +190,7 @@ public class JournalProcessor {
         return clauses;
     }
 
-    // Processes content by creating a topic and analysis object mapping
+    // (Deprecated) Processes content by creating a topic and analysis object mapping
     public Map<String, TopicAnalysis> processContent(String content) {
         List<String> sentences = makeSentences(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
@@ -204,6 +206,7 @@ public class JournalProcessor {
         return analysisMap;
     }
 
+    // Processes content (uses more sophisticated methods) by creating a topic and analysis object mapping
     public Map<String, TopicAnalysis> processContentDetailed(String content) {
         List<String> clauses = makeClauses(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
@@ -296,6 +299,7 @@ public class JournalProcessor {
         return analysisMap;
     }
 
+    // Helps determine best topic by comparing the sentence with or without extra context
     private String determineBestTopic(ClassifyResult solo, ClassifyResult context, String sentence) {
         double minSoloThreshold = 0.35;
         double disagreementThreshold = 0.5;
@@ -349,6 +353,7 @@ public class JournalProcessor {
         }
     }
 
+    // Creates the context window needed for contextual analysis
     private String buildContextWindow(List<String> sentences, int currIndex) {
         StringBuilder window = new StringBuilder();
         int start = Math.max(0, currIndex - CONTEXT_SIZE);
@@ -377,8 +382,7 @@ public class JournalProcessor {
 
     }
 
-    // Very basic initial test instance
-    // TODO: Better testing and improving accuracy
+    // Basic test output - see JournalProcessorTest.java for thorough testing.
     public static void main(String[] args) {
         try {
             JournalProcessor processor = new JournalProcessor();

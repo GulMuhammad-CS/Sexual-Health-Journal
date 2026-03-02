@@ -27,7 +27,7 @@ public class SentimentAnalyser implements AutoCloseable {
         }
     }
 
-    // TODO: improve sentiment range? - very negative sentiment could mean urgent
+    // Finds sentiment scoring on a scale between -1 and 1.
     public double getSentimentScore(String sentence, String topic) {
         try {
             Predictor<String, Classifications> predictor = predictorThreadLocal.get();
@@ -36,7 +36,7 @@ public class SentimentAnalyser implements AutoCloseable {
             double positiveProb = result.get("Positive").getProbability();
             double negativeProb = result.get("Negative").getProbability();
             double normalisedScore = positiveProb - negativeProb;
-            //System.out.println("Raw Sentiment Score: " + normalisedScore);
+
             // Apply context to sentiment score based on medical topics
             return applyContext(normalisedScore, sentence, topic);
 
@@ -46,7 +46,7 @@ public class SentimentAnalyser implements AutoCloseable {
         }
     }
 
-    // Sentiment fallbacks - will need tweaks
+    // Sentiment fallbacks based on context
     private double applyContext(double currentScore, String text, String topic) {
         String lower = text.toLowerCase().trim();
         switch (topic) {
@@ -76,6 +76,7 @@ public class SentimentAnalyser implements AutoCloseable {
 
     }
 
+    // Handles sentiment cases of medical contexts that NLP model fails at
     private double handleMedicalContext(double currentScore, String lower) {
         boolean isMedicalPositive = lower.contains("positive")
                 && !lower.contains("body positive")
@@ -107,6 +108,7 @@ public class SentimentAnalyser implements AutoCloseable {
         return currentScore;
     }
 
+    // Handles sentiment nuances of pregnancy
     private double handlePregnancyContext(double currentScore, String lower) {
         boolean hasResultKeywords = containsAny(lower, "result", "test", "came back", "lines");
         boolean isShortResult = lower.length() < 25 && (lower.contains("negative") || lower.contains("positive"));
@@ -140,6 +142,7 @@ public class SentimentAnalyser implements AutoCloseable {
         return currentScore;
     }
 
+    // Squishes general sentiment
     private double handleGeneralContext(double currentScore, String lower) {
         String[] mundaneNegatives = {
                 "boring", "dull", "slow", "nothing", "tired", "sleepy",

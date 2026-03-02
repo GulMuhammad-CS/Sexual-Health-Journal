@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 public enum JournalTopic {
-
+    // Journal topics and their phrases - used to create inital embeddings for NLP
     PHYSICAL_HEALTH("Physical Health", List.of(
             "I tested positive for Chlamydia, Gonorrhea, Syphilis, or HIV.",
             "My STI results confirm I have an infection.",
@@ -162,6 +162,7 @@ public enum JournalTopic {
         this.incompatibleTopics = new HashSet<>();
     }
 
+    // Adds incompatibility of topics to avoid clashes/ambiguity within the same clauses/sentences
     static {
         PHYSICAL_HEALTH.incompatibleTopics.add(PREGNANCY_FERTILITY);
         PREGNANCY_FERTILITY.incompatibleTopics.add(PHYSICAL_HEALTH);
@@ -182,6 +183,7 @@ public enum JournalTopic {
     public String getTopicName() { return topicName; }
     public List<String> getTopicPhrases() { return topicPhrases; }
 
+    // Checks compatibility
     public boolean isCompatibleWith(String otherTopicName) {
         return incompatibleTopics.stream()
                 .noneMatch(t -> t.getTopicName().equals(otherTopicName));
