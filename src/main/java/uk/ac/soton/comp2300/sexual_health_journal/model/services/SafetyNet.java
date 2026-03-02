@@ -12,11 +12,11 @@ public class SafetyNet {
 
     static {
         TRIGGER_CATEGORIES.put("SELF_HARM", new HashSet<>(Set.of(
-                "suicide", "end my life", "kill myself", "cut myself", "harm myself"
+                "suicide", "end my life", "kill myself", "cut myself", "harm myself", "I wish I didn't exist"
         )));
 
         TRIGGER_CATEGORIES.put("ABUSE", new HashSet<>(Set.of(
-                "abuse", "assault", "rape", "violated", "forced", "hit me", "beat me"
+                "abuse", "assault", "rape", "violated", "forced", "hit me", "beat me", "raped", "forced himself on me", "forced herself on me", "forced themselves on me"
         )));
         TRIGGER_CATEGORIES.put("MEDICAL", new  HashSet<>(Set.of(
                 "bleeding severely", "heavy bleeding", "broken bones", "bleeding a lot", "bruises"
