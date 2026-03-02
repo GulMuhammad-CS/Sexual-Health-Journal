@@ -80,23 +80,25 @@ public class DigestGenerator {
                 .collect(Collectors.toList());
         if (topTwo.size()==0){topTwo.add("We haven't been able to identify anything yet, please write more");}
         if (topTwo.size()==1){topTwo.add("");}
-        if (monthlyPoll.containsKey("Pregnancy & Fertility")) {
+        if (monthlyPoll.containsKey("Pregnancy & Fertility")) { //Always mention pregnancy
             returnDoctor.add("You have mentioned your pregnancy, you should speak to your doctor about the next appropriate steps");
-        } if (monthlyPoll.containsKey("Physical Health") && monthlyPoll.get("Physical Health").getAverageSentiment() < 0) {
+        } if (monthlyPoll.containsKey("Physical Health") && monthlyPoll.get("Physical Health").getAverageSentiment() < -0.3) {
             returnDoctor.add("You have discussed physical symptoms in the journal previously, you should speak to a doctor at your nearest convenience");
-        } if (monthlyPoll.containsKey("Contraception") && monthlyPoll.get("Contraception").getAverageSentiment() < 0) {
+        } if (monthlyPoll.containsKey("Contraception") && monthlyPoll.get("Contraception").getAverageSentiment() < -0.3) {
             returnDoctor.add("You have mentioned that you are having troubles with your current contraception, you may want to speak to a doctor about alternatives");
-        } if (monthlyPoll.containsKey("Sexual Function") && monthlyPoll.get("Sexual Function").getAverageSentiment() < 0) {
+        } if (monthlyPoll.containsKey("Sexual Function") && monthlyPoll.get("Sexual Function").getAverageSentiment() < -0.3) {
             returnDoctor.add("You have mentioned problems with your sexual experiences, if these persist you may want to consult a doctor");
-        }if (monthlyPoll.containsKey("Medical Maintenance") && monthlyPoll.get("Medical Maintenance").getAverageSentiment() < 0) {
+        }if (monthlyPoll.containsKey("Medical Maintenance") && monthlyPoll.get("Medical Maintenance").getAverageSentiment() < -0.4) {
             returnDoctor.add("You have mentioned negative experiences with your healthcare, maybe consider asking for alternatives");
-        }if (monthlyPoll.containsKey("Emotional Wellbeing") && monthlyPoll.get("Emotional Wellbeing").getAverageSentiment() < -0.5) {
+        }if (monthlyPoll.containsKey("Emotional Wellbeing") && monthlyPoll.get("Emotional Wellbeing").getAverageSentiment() < -0.4) {
             returnDoctor.add("While the doctor may not be able to help, you may want to talk to someone about your emotional wellbeing");
-        }if (monthlyPoll.containsKey("Relationships") && monthlyPoll.get("Relationships").getAverageSentiment() < -0.5) {
+        }if (monthlyPoll.containsKey("Relationships") && monthlyPoll.get("Relationships").getAverageSentiment() < -0.4) {
             returnDoctor.add("While the doctor may not be able to help, you may want to talk to someone about your relationship");
+        }if (monthlyPoll.containsKey("Body Image") && monthlyPoll.get("Body Image").getAverageSentiment() < -0.4) {
+            returnDoctor.add("While the doctor may not be able to help, you may want to talk to someone about how you see yourself");
         }
         if (returnDoctor.size()==0){
-            returnDoctor.add("Everything seems to be healthy, keep journalling to ensure you stay on top of everything");
+            returnDoctor.add("You haven't mentioned any topics about your health negatively, be sure to stay on top things that come up");
         }if(returnDoctor.size()==1){returnDoctor.add("");}
 
         returnThemes.addAll(topTwo);
