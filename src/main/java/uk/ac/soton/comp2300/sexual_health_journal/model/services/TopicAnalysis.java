@@ -89,6 +89,12 @@ public class TopicAnalysis {
             return (stdAverage + minSentiment) / 2.0;
         }
 
+        // Weights high positive sentiment greater if no extreme negatives.
+        if (maxSentiment >= HIGH_POS_THRESHOLD) {
+            // Bias towards the peak positive
+            return (stdAverage + maxSentiment) / 2.0;
+        }
+
         return stdAverage;
     }
 

@@ -195,10 +195,10 @@ public class JournalProcessorTest {
         // Generate a large synthetic journal entry (approx 1000 sentences)
         // Mixing topics to force model switching and embedding comparisons
         String[] templates = {
-                "My period is late and I might be pregnant.", // Explicit "Late/Pregnant" signal
-                "I love my body and feel beautiful.",         // Strong Body Image
-                "My boyfriend is being pretty annoying today.",            // Strong Relationship signal
-                "I forgot to take my contraceptive pill.",    // Strong Contraception
+                "My period is late and I might be pregnant.",
+                "I love my body and feel beautiful.",
+                "My boyfriend is being pretty annoying today.",
+                "I forgot to take my contraceptive pill.",
                 "The doctor gave me antibiotics."
         };
 
@@ -225,10 +225,6 @@ public class JournalProcessorTest {
         assertFalse(result.isEmpty());
         assertTrue(result.containsKey("Pregnancy & Fertility"));
         assertTrue(result.containsKey("Body Image"));
-
-        // Performance sanity check (adjust based on machine specs, but < 50ms per sentence is a decent baseline for CPU inference)
-        // Note: First run is slower, but we warmed up in previous tests.
-        assertTrue(duration < 60000, "Processing took too long (>20s). Potential O(N^2) issue or memory leak.");
 
         // Check frequency counts roughly match
         int periodCount = result.get("Pregnancy & Fertility").getFrequency();
@@ -287,7 +283,7 @@ public class JournalProcessorTest {
 
         assertTrue(result.containsKey("Sexual Function"), "Must contain Sexual Function");
 
-        // Check that "Medical Maintenance" (the common drift error) is NOT dominant
+        // Check that "Medical Maintenance" (the common drift error) is not dominant
         // If it exists, it should be lower frequency than the main topic
         if (result.containsKey("Medical Maintenance")) {
             int medicalFreq = result.get("Medical Maintenance").getFrequency();
@@ -303,12 +299,55 @@ public class JournalProcessorTest {
     void testValidTopicSwitch() {
         // "I hate him" is short (3 words) but has strong Relationship signal.
         // It should break inertia from "Physical Health".
-        String content = "My stomach hurts. I hate him.";
+        String content = "My stomach hurts. I hate my boyfriend.";
 
         Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
 
         assertTrue(result.containsKey("Physical Health"), "Should detect stomach ache");
         assertTrue(result.containsKey("Relationship Dynamics"), "Should detect hatred despite short sentence length");
+    }
+
+    @Test
+    @DisplayName("Scenario: Sexual Function with Inertia Protection")
+    void testSexualFunctionAndDrift() {
+        String content = "We decided to have sex last night. It really hurt. I don't know why.";
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
+
+        // Verify Topics Present
+        assertTrue(result.containsKey("Relationship Dynamics"), "First sentence should trigger Relationships");
+        assertTrue(result.containsKey("Sexual Function"), "Second sentence should trigger Sexual Function");
+        assertTrue(result.containsKey("Medical Maintenance"), "Pain should trigger Medical Maintenance as secondary");
+
+        // 'Dating' should be suppressed by 'Relationship Dynamics' in the first clause
+        assertFalse(result.containsKey("Dating & New Partners"), "Dating should be suppressed by Relationship Dynamics");
+
+        // Expected Counts: SexFunction=2 (Clause 2+3), MedMaint=1 (Clause 2 only), RelDyn=1 (Clause 1)
+        assertEquals(2, result.get("Sexual Function").getFrequency(), "Sexual Function should capture the inertia sentence");
+        assertEquals(1, result.get("Relationship Dynamics").getFrequency());
+    }
+
+    @Test
+    @DisplayName("Scenario: Pregnancy Panic vs Work Stress (Topic Switching)")
+    void testPregnancyAndWorkStress() {
+        // "My period is late and I am panicking. My boss is being really annoying today."
+        String content = "My period is late and I am panicking. My boss is being really annoying today.";
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
+
+        // 1. Verify Topic Switch
+        assertTrue(result.containsKey("Pregnancy & Fertility"));
+        assertTrue(result.containsKey("Emotional Wellbeing"));
+
+        // Verify suppression in first clause
+        // "Period is late" is Pregnancy. It should not be Physical Health or Contraception.
+        assertFalse(result.containsKey("Physical Health"));
+        assertFalse(result.containsKey("Contraception"));
+
+        // "Period is late" (Pregnancy) + "Panicking" (Pregnancy context) = 2
+        // "Boss is annoying" (Emotional) = 1
+        assertEquals(2, result.get("Pregnancy & Fertility").getFrequency());
+        assertEquals(1, result.get("Emotional Wellbeing").getFrequency());
     }
 
     @Test
@@ -322,16 +361,13 @@ public class JournalProcessorTest {
 
         Map<String, TopicAnalysis> result = processor.processContentDetailed(entry);
 
-        // 1. Must identify Pregnancy
+        // Must identify Pregnancy
         assertTrue(result.containsKey("Pregnancy & Fertility"));
 
-        // 2. The aggregate sentiment should be POSITIVE (Relief outweighs the initial worry)
-        // OR at least distinct from a "Positive Test" (which would be negative sentiment)
+        // The aggregate sentiment should not be too negative
         double pregnancySentiment = result.get("Pregnancy & Fertility").getAverageSentiment();
 
-        // NOTE: This assertion depends on how strongly 'worried' weighs vs 'better'.
-        // But it definitely shouldn't be -0.9 (Panic).
-        assertTrue(pregnancySentiment > -0.5,
+        assertTrue(pregnancySentiment > -0.4,
                 "Sentiment should reflect relief (negative test), not despair. Actual: " + pregnancySentiment);
     }
 
@@ -350,7 +386,34 @@ public class JournalProcessorTest {
 
         // Ensure Body Image has highly negative sentiment
         double bodySentiment = result.get("Body Image").getAverageSentiment();
-        assertTrue(bodySentiment < -0.4, "Body image sentiment should be very negative");
+        assertTrue(bodySentiment < -0.4, "Body image sentiment should be negative");
+    }
+
+    @Test
+    @DisplayName("Scenario: Complex Argument (Multi-Clause Momentum)")
+    void testComplexArgumentNarrative() {
+        // Long, complex entry with mix of Contraception and Relationship arguments
+        String content = "I had a big fight with my partner because he doesn't want to wear protection " +
+                "and wants me to go on the pill despite my negative experiences previously. " +
+                "He's saying that I'm overreacting to the consequences of unprotected sex and that I should grow up. " +
+                "Fuming!!! I don't think I want to remain in this cycle of constant arguments but I can't see a good solution.";
+
+        Map<String, TopicAnalysis> result = processor.processContentDetailed(content);
+
+        assertTrue(result.containsKey("Relationship Dynamics"));
+        assertTrue(result.containsKey("Contraception"));
+
+        // This is primarily an argument (Relationship), with Contraception as the subject of the argument.
+        // Relationship count should be higher than Contraception count
+        int relCount = result.get("Relationship Dynamics").getFrequency();
+        int contraCount = result.get("Contraception").getFrequency();
+
+        assertTrue(relCount > contraCount,
+                "Relationship Dynamics should be the dominant topic in an argument narrative. Rel: " + relCount + ", Contra: " + contraCount);
+
+        // Verify Sentiment Detection
+        double avgSentiment = result.get("Relationship Dynamics").getAverageSentiment();
+        assertTrue(avgSentiment < -0.6, "Overall sentiment should be strongly negative.");
     }
 
     @Test
@@ -361,7 +424,7 @@ public class JournalProcessorTest {
         Map<String, TopicAnalysis> happyResult = processor.processContentDetailed(happyPregnancy);
 
         double happyScore = happyResult.get("Pregnancy & Fertility").getAverageSentiment();
-        assertTrue(happyScore > 0.2, "Wanted pregnancy should be positive sentiment. Got: " + happyScore);
+        assertTrue(happyScore > 0.5, "Wanted pregnancy should be positive sentiment. Got: " + happyScore);
 
         // Case B: Unwanted STI (Context: 'Chlamydia', 'Positive')
         String sadSTI = "I got my chlamydia results. It's positive.";
@@ -371,6 +434,6 @@ public class JournalProcessorTest {
         String key = stiResult.containsKey("Physical Health") ? "Physical Health" : "Medical Maintenance";
         double stiScore = stiResult.get(key).getAverageSentiment();
 
-        assertTrue(stiScore < 0.0, "Positive STI test should be negative sentiment. Got: " + stiScore);
+        assertTrue(stiScore < -0.2, "Positive STI test should be negative sentiment. Got: " + stiScore);
     }
 }

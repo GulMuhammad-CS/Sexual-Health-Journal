@@ -35,7 +35,6 @@ public class SentimentAnalyser implements AutoCloseable {
             
             double positiveProb = result.get("Positive").getProbability();
             double negativeProb = result.get("Negative").getProbability();
-
             double normalisedScore = positiveProb - negativeProb;
             //System.out.println("Raw Sentiment Score: " + normalisedScore);
             // Apply context to sentiment score based on medical topics
@@ -60,7 +59,7 @@ public class SentimentAnalyser implements AutoCloseable {
 
             case "Contraception":
                 if (containsAny(lower, "forgot", "missed", "broke", "slip", "late", "fail")) {
-                    // Force negative regardless of tone ("I missed my pill" is bad even if said calmly)
+                    // Force negative
                     return Math.min(currentScore, -0.6);
                 }
 
@@ -115,17 +114,13 @@ public class SentimentAnalyser implements AutoCloseable {
         boolean isResult = hasResultKeywords || isShortResult;
 
         if (isResult) {
-            // "It was negative" -> Positive Sentiment (Relief)
             if (lower.contains("negative") || lower.contains("one line") || lower.contains("not pregnant")) {
-                // If they were "trying", this is bad. But usually "negative" is good in a scare context.
-                // We default to relief unless we see "sad", "trying", "hoped".
                 if (containsAny(lower, "sad", "upset", "crying", "hoped", "trying")) {
                     return -0.8;
                 }
                 return 0.9; // Relief
             }
 
-            // "It was positive" -> Depends on context keywords
             if (lower.contains("positive") || lower.contains("two lines") || lower.contains("pregnant")) {
                 if (containsAny(lower, "scared", "worried", "fuck", "shit", "panic", "unwanted", "cry")) {
                     return -0.9; // Unwanted pregnancy

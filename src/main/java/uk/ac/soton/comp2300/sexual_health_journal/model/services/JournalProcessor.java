@@ -207,7 +207,7 @@ public class JournalProcessor {
     public Map<String, TopicAnalysis> processContentDetailed(String content) {
         List<String> clauses = makeClauses(content);
         Map<String, TopicAnalysis> analysisMap = new HashMap<>();
-        double multiTopicMargin = 0.05;
+        double multiTopicMargin = 0.08;
         String previousTopic = "General";
 
         for (int i = 0; i < clauses.size(); i++) {
@@ -244,10 +244,21 @@ public class JournalProcessor {
             Set<String> finalTopics = new HashSet<>();
             // Always add the resolved primary topic
             finalTopics.add(resolvedPrimaryTopic);
+            JournalTopic primaryEnum = JournalTopic.fromString(resolvedPrimaryTopic);
 
             for (ClassifyResult secondary : soloResults) {
                 // Skip the winner
                 if (secondary.topic().equals(resolvedPrimaryTopic)) continue;
+                if (primaryEnum != null) {
+                    boolean isCompatible = primaryEnum.isCompatibleWith(secondary.topic());
+
+                    // Exception: If the model is very confident (> 0.85), we allow the clash.
+                    if (!isCompatible && secondary.score() < 0.85) {
+                        System.out.printf("  [SUPPRESSED] %s (Incompatible with %s)%n",
+                                secondary.topic(), resolvedPrimaryTopic);
+                        continue;
+                    }
+                }
 
                 // Only add if it is "close enough" to the primary score.
                 double marginDiff = primaryScore - secondary.score();
@@ -263,9 +274,18 @@ public class JournalProcessor {
                 }
             }
 
+            if (resolvedPrimaryTopic.equals("Emotional Wellbeing")
+                    && !previousTopic.equals("General")
+                    && !previousTopic.equals("Emotional Wellbeing")) {
+
+                if (wordCount <= 4) {
+                    System.out.println("  [LINKING] Attributing emotional reaction to previous context: " + previousTopic);
+                    finalTopics.add(previousTopic);
+                }
+            }
+
             for (String topic : finalTopics) {
                 double sentimentScore = sentimentAnalyser.getSentimentScore(currClause, topic);
-
                 analysisMap.putIfAbsent(topic, new TopicAnalysis());
                 analysisMap.get(topic).update(sentimentScore);
 
@@ -281,6 +301,9 @@ public class JournalProcessor {
         double disagreementThreshold = 0.5;
         int significantLength = 5; // Length in words
 
+        if (solo.score() > 0.8) {
+            return solo.topic();
+        }
         int wordCount = sentence.split("\\s+").length;
 
         // Use context for very short sentences
@@ -365,15 +388,8 @@ public class JournalProcessor {
                     "On top of that, I feel really ugly and bloated today. " +
                     "I just want to hide in bed.";
 
-            System.out.println("About to process:");
-            System.out.println(processor.processContentDetailed(complexEntry));
-
-            String testEntry = "We decided to have sex last night. It really hurt. I don't know why.";
-            String entry = "My period is late and I am panicking. My boss is being really annoying today.";
-            String entry1 = "My girlfriend really enjoys having sex with other men. I'm not sure how to feel about this.";
-            System.out.println("Processing: " + complexEntry);
-            Map<String, TopicAnalysis> result = processor.processContentDetailed(testEntry);
-            System.out.println("Result: " + result);
+            //System.out.println("About to process:");
+            //System.out.println(processor.processContentDetailed("It hurt when we had sex, so I got angry at him."));
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during testing");
