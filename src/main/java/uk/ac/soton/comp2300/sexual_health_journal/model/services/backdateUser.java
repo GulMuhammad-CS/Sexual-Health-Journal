@@ -25,8 +25,8 @@
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
 
             try {
-                String name="Adam";
-                String sex="";
+                String name="Adamina";
+                String sex="Female";
                 uq.registerUser(name, "Password1!", sex, this.preferences); //username will have to change as database is updated (due to no two users having the same name)
                 return this.database.getUser(name);
             } catch (Exception e) {

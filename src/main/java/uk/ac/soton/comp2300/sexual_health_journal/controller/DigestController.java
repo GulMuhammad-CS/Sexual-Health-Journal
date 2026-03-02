@@ -62,7 +62,7 @@ public class DigestController extends BaseController {
                 digestBox2.setText(digest2Text);
                 MostWrapped.setText("Your most talked about topic is: "+d.getMostFrequent());
                 SadWrapped.setText("You've spoken most negatively about: "+d.getMostNegative());
-                LongestWrapped.setText("Your most talked about topic is: "+d.getLongestTime(database.getJournalEntriesByUserID(app.getCurrentUser().getUserID()),app.getSecretKey()));
+                LongestWrapped.setText("It's been the longest since you've talked about: "+d.getLongestTime(database.getJournalEntriesByUserID(app.getCurrentUser().getUserID()),app.getSecretKey()));
 
             }
         } catch (Exception e) {
