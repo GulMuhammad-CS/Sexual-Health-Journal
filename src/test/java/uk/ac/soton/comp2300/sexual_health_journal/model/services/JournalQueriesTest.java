@@ -47,8 +47,8 @@ public class JournalQueriesTest {
         String testSalt = Encryption.generateSalt();
         testKey = Encryption.generateKey(TEST_PASSWORD, testSalt);
         String testHash = Encryption.hashPassword(TEST_PASSWORD, testSalt);
-        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
-                "testUser", testHash, testSalt);
+        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
+                "testUser", testHash, testSalt, "prefer not to say");
         User testUser = db.getUser("testUser");
         testUserID = testUser.getUserID();
 
@@ -56,8 +56,9 @@ public class JournalQueriesTest {
         String user2Salt = Encryption.generateSalt();
         user2Key = Encryption.generateKey("user2Password", user2Salt);
         String user2Hash = Encryption.hashPassword("user2Password", user2Salt);
-        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash) VALUES (?, ?, ?)",
-                "testUser2", user2Hash, user2Salt);
+        String sex="prefer not to say";
+        db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
+                "testUser2", user2Hash, user2Salt, sex);
         User user2 = db.getUser("testUser2");
         user2ID = user2.getUserID();
     }

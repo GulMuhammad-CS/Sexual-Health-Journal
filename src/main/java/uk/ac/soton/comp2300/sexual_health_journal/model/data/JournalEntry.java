@@ -27,6 +27,7 @@ public class JournalEntry {
     private byte[] encContents;
     private byte[] encTopics;
     private byte[] encAnalysis;
+    private int mood;
     //transient variable to ensure only the correct variable is directly saved
     private transient Map<String, TopicAnalysis> analysisMap;
     // TODO: Currently has unencrypted processing data - figure out how to store this!
@@ -47,6 +48,23 @@ public class JournalEntry {
         this.encTopics = topics;
         this.encAnalysis = analysis;
     }
+    public JournalEntry (int userID, String date, String contents, List<String> topics, SecretKey key, int mood) throws Exception {
+        this.userID = userID;
+        this.date = date;
+        updateContents(contents, key);
+        updateTopics(formatTopics(topics), key);
+        this.mood = mood;
+    }
+    public JournalEntry(int journalID, int userID, String date, byte[] contents, byte[] topics, byte[] analysis, int mood) throws Exception {
+        this.journalID = journalID;
+        this.userID = userID;
+        this.date = date;
+        this.encContents = contents;
+        this.encTopics = topics;
+        this.encAnalysis = analysis;
+        this.mood = mood;
+    }
+
 
     public int getJournalID() {return this.journalID;}
     public int getUserID() {return userID;}
@@ -77,7 +95,7 @@ public class JournalEntry {
         return this.analysisMap;
     }
     public byte[] getencAnalysis() {return encAnalysis;}
-
+    public int getMood() {return this.mood;}
     public void setJournalID(int jid) {this.journalID = journalID;}
     public void setUserID(int uid) {this.userID = userID;}
     public void setDate(String d) {this.date = d;}
@@ -91,7 +109,7 @@ public class JournalEntry {
     public void setEncAnalysis(byte[] encAnalysis){
         this.encAnalysis=encAnalysis;
     }
-
+    public void setMood(int mood) {this.mood = mood;}
     public void updateTopics(String topics, SecretKey key) throws Exception {
         this.encTopics = Encryption.encrypt(key,topics);
     }

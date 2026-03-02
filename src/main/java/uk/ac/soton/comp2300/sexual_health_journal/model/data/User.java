@@ -7,24 +7,27 @@ public class User {
     private String userName;
     private String hash;
     private String saltHash;
+    private String sex;
     private Preferences preferences;
 //    private boolean generalTerms;
 //    private boolean journalProcessing;
 //    private boolean journalDeletion;
 
-    public User(int userID, String userName, String hash, String saltHash, Preferences preferences) {
+    public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
         this.saltHash = saltHash;
         this.preferences = preferences;
+        this.sex=sex;
     }
 
-    public User(int userID, String userName, String hash, String saltHash) {
+    public User(int userID, String userName, String hash, String saltHash, String sex) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
         this.saltHash = saltHash;
+        this.sex=sex;
     }
 
     public int getUserID() {
@@ -46,6 +49,7 @@ public class User {
         return currentUserID;
     }
     public Preferences getPreferences() {return preferences;}
+    public String getSex() {return sex;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -59,6 +63,7 @@ public class User {
         User.currentUserID = currentUserID;
     }
     public void setPreferences(Preferences preferences) {this.preferences = preferences;}
+    public void setSex (String sex) {this.sex=sex;}
     @Override
     public String toString() {
         return "User{"+

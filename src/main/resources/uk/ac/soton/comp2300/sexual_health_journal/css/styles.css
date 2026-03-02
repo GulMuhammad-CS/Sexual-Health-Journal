@@ -41,6 +41,21 @@
     -fx-text-fill: -fx-color-accent;
 }
 
+.h3 {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+.h4 {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+
+}
+
+
 .title-banner {
     -fx-background-color: -fx-color-bg-panel;
     -fx-border-color: -fx-color-med;
@@ -111,6 +126,56 @@
 .text-field:focused, .text-area:focused {
     -fx-background-color: #FFFFFF;
     -fx-background-insets: 0;
+}
+
+/* Choice Box Style*/
+/* Styling for the ChoiceBox to match the registration form */
+.choice-box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #a5d6a7;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 5px;
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+/* Styling the hover state */
+.choice-box:hover {
+    -fx-border-color: #81c784;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 0);
+}
+
+/* Styling the text inside the ChoiceBox */
+.choice-box > .label {
+    -fx-text-fill: #2e7d32;
+}
+
+/* Styling the dropdown arrow */
+.choice-box > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.choice-box > .arrow-button > .arrow {
+    -fx-background-color: #2e7d32;
+    -fx-padding: 4px;
+}
+
+/* Styling the popup list */
+.choice-box .context-menu {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #a5d6a7;
+    -fx-border-radius: 5px;
+}
+
+.choice-box .menu-item:focused {
+    -fx-background-color: #e8f5e9;
+}
+
+.choice-box .menu-item > .label {
+    -fx-text-fill: #2e7d32;
 }
 
 /* Sidebar Styles */
@@ -313,4 +378,30 @@
     -fx-text-fill: -fx-text-secondary;
     -fx-font-size: 12px;
     -fx-font-style: italic;
+}
+
+
+.personalised-badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-accent;
+    -fx-background-color: derive(-fx-color-accent, 88%);
+    -fx-background-radius: 20px;
+    -fx-border-color: derive(-fx-color-accent, 50%);
+    -fx-border-radius: 20px;
+    -fx-border-width: 1px;
+    -fx-padding: 2px 10px 2px 8px;
+}
+
+.badge-icon {
+    -fx-text-fill: -fx-color-accent;
+    -fx-font-size: 20px;
+}
+
+/* ── Topic Context Label (shown in banner for opted-in users) ── */
+.topics-context-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -fx-color-accent;
+    -fx-font-style: italic;
+    -fx-padding: 4px 0 0 0;
 }

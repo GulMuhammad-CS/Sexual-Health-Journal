@@ -47,7 +47,8 @@ public class Database {
                 "UserID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "UserName TEXT NOT NULL," +
                 "Hash TEXT NOT NULL," +
-                "SaltHash TEXT NOT NULL" +
+                "SaltHash TEXT NOT NULL," +
+                "Sex TEXT NOT NULL" +
                 ");";
         String createPreferencesTable = "CREATE TABLE IF NOT EXISTS Preferences(" +
                 "UserID INTEGER PRIMARY KEY," +
@@ -61,7 +62,7 @@ public class Database {
                 "Date TEXT NOT NULL," +
                 "Content BLOB NOT NULL," +
                 "Topics BLOB NOT NULL," +
-                "Analysis BLOB"+
+                "Analysis BLOB,"+
                 "MoodMeter INTEGER," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID)) ;";
         String createResourcesTable = "CREATE TABLE IF NOT EXISTS Resources(" +
@@ -71,7 +72,10 @@ public class Database {
                 "adviceInfo TEXT NOT NULL," +
                 "Image TEXT NOT NULL," +
                 "ScenarioInfo TEXT NOT NULL," +
-                "url TEXT NOT NULL);";
+                "url TEXT NOT NULL," +
+                "recommendedSex TEXT NOT NULL," +
+                "resourceSentiment TEXT NOT NULL);";
+
         String createTopicsTable = "CREATE TABLE IF NOT EXISTS Topics(" +
                 "TopicID INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "Title TEXT NOT NULL UNIQUE);";
@@ -123,7 +127,7 @@ public class Database {
 
     // Connects to the database and constructs a User object based on their username
     public User getUser(String username) throws SQLException {
-        String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, " +
+        String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, u.Sex, " +
                 "p.GeneralTerms, p.JournalProcessing, p.JournalDeletion " +
                 "FROM Users u " +
                 "LEFT JOIN Preferences p ON u.UserID = p.UserID " +
@@ -137,11 +141,12 @@ public class Database {
                     String userName = resultSet.getString("UserName");
                     String hash = resultSet.getString("Hash");
                     String saltHash = resultSet.getString("SaltHash");
+                    String sex= resultSet.getString("Sex");
                     boolean generalTerms = resultSet.getBoolean("GeneralTerms");
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
                     Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion);
-                    return new User(userID, userName, hash, saltHash, preferences);
+                    return new User(userID, userName, hash, saltHash, sex, preferences);
                 } else{
                     return null;
                 }
@@ -185,7 +190,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     );
                 } else {
                     return null;
@@ -211,7 +217,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     );
                 } else {
                     return null;
@@ -238,7 +245,8 @@ public class Database {
                             resultSet.getString("Date"),
                             resultSet.getBytes("Content"),
                             resultSet.getBytes("Topics"),
-                            resultSet.getBytes("Analysis")
+                            resultSet.getBytes("Analysis"),
+                            resultSet.getInt("MoodMeter")
                     ));
                 }
             } catch (Exception e) {
@@ -261,7 +269,7 @@ public class Database {
 
     // Fetches all resources based on a Topic name
     public List<Resource> getResourcesForTopic(String topicName) throws SQLException {
-        String query = "SELECT r.ResourceID, r.Title, r.Summary, r.adviceInfo, r.Image, r.ScenarioInfo, r.url " +
+        String query = "SELECT r.ResourceID, r.Title, r.Summary, r.adviceInfo, r.Image, r.ScenarioInfo, r.url, r.recommendedSex, r.resourceSentiment " +
                 "FROM Resources r " +
                 "JOIN Bridge b ON b.ResourceID = r.ResourceID " +
                 "JOIN Topics t ON t.TopicID = b.TopicID " +
@@ -280,7 +288,9 @@ public class Database {
                             resultSet.getString("adviceInfo"),
                             resultSet.getString("Image"),
                             resultSet.getString("ScenarioInfo"),
-                            resultSet.getString("url")
+                            resultSet.getString("url"),
+                            resultSet.getString("recommendedSex"),
+                            resultSet.getString("resourceSentiment")
                     ));
                 }
                 return resources;
@@ -290,10 +300,10 @@ public class Database {
 
     // adds a resource to the database and links to a given list of topics given in the first parameter, creating the bridge entries as necessary. TOPICS HAVE TO EXIST FIRST
     public void addResource(List<String> topicNames, String title, String summary,
-                            String adviceInfo, String image, String scenarioInfo, String url) throws SQLException {
+                            String adviceInfo, String image, String scenarioInfo, String url, String recommendedSex, String resourceSentiment) throws SQLException {
 
-        String insertResource = "INSERT INTO Resources (Title, Summary, adviceInfo, Image, ScenarioInfo, url) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String insertResource = "INSERT INTO Resources (Title, Summary, adviceInfo, Image, ScenarioInfo, url, recommendedSex, resourceSentiment) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         String getTopicID = "SELECT TopicID FROM Topics WHERE Title = ?";
         String insertBridge = "INSERT INTO Bridge (ResourceID, TopicID) VALUES (?, ?)";
 
@@ -309,6 +319,8 @@ public class Database {
                     stmt.setString(4, image);
                     stmt.setString(5, scenarioInfo);
                     stmt.setString(6, url);
+                    stmt.setString(7, recommendedSex);
+                    stmt.setString(8, resourceSentiment);
                     stmt.executeUpdate();
                     ResultSet keys = stmt.getGeneratedKeys();
                     keys.next();

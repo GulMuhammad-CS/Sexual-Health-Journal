@@ -5,6 +5,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
@@ -17,11 +18,13 @@ public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmPasswordField;
+    @FXML private ChoiceBox<String> sexChoiceBox;
 
     @FXML private Button submitButton;
     @FXML private Button clearButton;
     @FXML private Button termsButton;
     @FXML private Button backButton;
+
 
     // Requirements for a strong password
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
@@ -31,10 +34,15 @@ public class RegistrationController extends BaseController {
 
     public RegistrationController() {
     }
+    @FXML
+    public void initialize() {
+        sexChoiceBox.getItems().addAll("Male", "Female", "Others", "Prefer Not to Say");
+    }
 
     @Override
     public void attachEvents() {
         bindResponseLabelVisibility();
+
         // Button handling
         submitButton.setOnAction(event -> onSubmit());
         submitButton.disableProperty().bind(acceptedTerms.not());
@@ -49,8 +57,9 @@ public class RegistrationController extends BaseController {
         String username = usernameField.getText();
         String password = passwordField.getText();
         String confirmedPassword = confirmPasswordField.getText();
+        String sex=sexChoiceBox.getValue();
 
-        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty()) {
+        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty() || sex==null) {
             displayError("Please fill in all fields");
         } else if (username.length() < 6 || username.length() > 20) {
             displayError("Username must be between 6 and 20 characters.");
@@ -61,7 +70,7 @@ public class RegistrationController extends BaseController {
         } else if (!validPassword(password)) {
             displayError("Password must be 8-20 characters, include a digit, uppercase, lowercase, and special char.");
         } else {
-            attemptRegistration(username, password);
+            attemptRegistration(username, password, sex);
         }
     }
 
@@ -73,6 +82,7 @@ public class RegistrationController extends BaseController {
         usernameField.clear();
         passwordField.clear();
         confirmPasswordField.clear();
+        sexChoiceBox.getSelectionModel().clearSelection();
     }
 
     // Creates and displays terms and conditions
@@ -96,11 +106,11 @@ public class RegistrationController extends BaseController {
     }
 
     // Attempts to register user in the database, displaying error if registration fails
-    private void attemptRegistration(String username, String password) {
+    private void attemptRegistration(String username, String password, String sex) {
         UserQueries userQueries = new UserQueries(this.database);
         try {
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
-            userQueries.registerUser(username, password, this.preferences);
+            userQueries.registerUser(username, password, sex, this.preferences);
             onClear();
             displaySuccess(String.format("Successfully registered user: %s", username));
             this.preferences = new Preferences(-1, false, false, false);
