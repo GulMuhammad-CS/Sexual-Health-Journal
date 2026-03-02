@@ -63,11 +63,11 @@ public class DigestGenerator {
 
     public Digest generateDigest() {
         Map<String, TopicAnalysis> monthlyAnalysis = generateDigestForMonth();
-        List<String> messages = generateMessages(monthlyAnalysis);
+        List<List<String>> messages = generateMessages(monthlyAnalysis);
         return new Digest(monthlyAnalysis, messages, app);
     }
 
-    private List<String> generateMessages(Map<String, TopicAnalysis> monthlyPoll) {
+    private List<List<String>> generateMessages(Map<String, TopicAnalysis> monthlyPoll) {
         // remove the internal call to generateDigestForMonth() — use the parameter directly
         List<String> returnThemes = new ArrayList<>();
         List<String> returnDoctor = new ArrayList<>();
@@ -88,14 +88,21 @@ public class DigestGenerator {
             returnDoctor.add("You have mentioned that you are having troubles with your current contraception, you may want to speak to a doctor about alternatives");
         } if (monthlyPoll.containsKey("Sexual Function") && monthlyPoll.get("Sexual Function").getAverageSentiment() < 0) {
             returnDoctor.add("You have mentioned problems with your sexual experiences, if these persist you may want to consult a doctor");
-        } if (returnDoctor.size()==0){
+        }if (monthlyPoll.containsKey("Medical Maintenance") && monthlyPoll.get("Medical Maintenance").getAverageSentiment() < 0) {
+            returnDoctor.add("You have mentioned negative experiences with your healthcare, maybe consider asking for alternatives");
+        }if (monthlyPoll.containsKey("Emotional Wellbeing") && monthlyPoll.get("Emotional Wellbeing").getAverageSentiment() < -0.5) {
+            returnDoctor.add("While the doctor may not be able to help, you may want to talk to someone about your emotional wellbeing");
+        }if (monthlyPoll.containsKey("Relationships") && monthlyPoll.get("Relationships").getAverageSentiment() < -0.5) {
+            returnDoctor.add("While the doctor may not be able to help, you may want to talk to someone about your relationship");
+        }
+        if (returnDoctor.size()==0){
             returnDoctor.add("Everything seems to be healthy, keep journalling to ensure you stay on top of everything");
         }if(returnDoctor.size()==1){returnDoctor.add("");}
 
         returnThemes.addAll(topTwo);
-        List<String> returnStr = new ArrayList<>();
-        returnStr.addAll(returnThemes.subList(0, Math.min(2, returnThemes.size())));
-        returnStr.addAll(returnDoctor.subList(0, Math.min(2, returnDoctor.size())));
+        List<List<String>> returnStr = new ArrayList<>();
+        returnStr.add(returnThemes.subList(0, Math.min(2, returnThemes.size())));
+        returnStr.add(returnDoctor);
         return returnStr;
     }
 }

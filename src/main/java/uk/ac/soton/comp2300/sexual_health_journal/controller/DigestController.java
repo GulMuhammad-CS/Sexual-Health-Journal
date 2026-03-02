@@ -49,13 +49,17 @@ public class DigestController extends BaseController {
             }else {
                 DigestGenerator dg = new DigestGenerator(app);
                 Digest d = dg.generateDigest();
-                List<String> messages = d.getMessages();
+                List<List<String>> messages = d.getMessages();
                 System.out.println(d.getMonthlyAnalysis());
                 StatsSection.setVisible(true);
-
-                digestBox1.setText((messages.get(0) + "\n" + messages.get(1)));
-                digestBox2.setText((messages.get(2) + "\n" + messages.get(3)));
-
+                String digest1Text = "", digest2Text="";
+                for (String item : messages.get(0)) {
+                    digest1Text+=item+"\n";
+                }for (String item : messages.get(1)) {
+                    digest2Text+=item+"\n";
+                }
+                digestBox1.setText(digest1Text);
+                digestBox2.setText(digest2Text);
                 MostWrapped.setText("Your most talked about topic is: "+d.getMostFrequent());
                 SadWrapped.setText("You've spoken most negatively about: "+d.getMostNegative());
                 LongestWrapped.setText("Your most talked about topic is: "+d.getLongestTime(database.getJournalEntriesByUserID(app.getCurrentUser().getUserID()),app.getSecretKey()));
@@ -75,12 +79,12 @@ public class DigestController extends BaseController {
 
         if (!doctorPoints.isEmpty()) {
             if (sb.length() > 0) sb.append("\n\n");
-            sb.append("What to say to your doctor:\n");
-            sb.append("'\n");
+            sb.append("What to say to your doctor:\n\n");
+            sb.append("''\n");
             sb.append("I have been using a journal processor to analyse roughly where I stand and thought that I should mention what it found.\n");
             sb.append("Over the past month of journalling, it has identified me talking about: \n");
             sb.append(themes);
-            sb.append("\n'\n");
+            sb.append("\n''\n\n");
             sb.append("Beyond this, you may want to mention these health concerns we've found out about:\n");
             sb.append(doctorPoints);
         }

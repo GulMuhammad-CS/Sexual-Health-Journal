@@ -14,9 +14,9 @@ import java.util.Map;
 
 public class Digest {
     private final Map<String, TopicAnalysis> monthlyAnalysis;
-    private final List<String> messages;
+    private final List<List<String>> messages;
     private App app;
-    public Digest(Map<String, TopicAnalysis> monthlyAnalysis, List<String> messages, App app) {
+    public Digest(Map<String, TopicAnalysis> monthlyAnalysis, List<List<String>> messages, App app) {
         this.monthlyAnalysis = monthlyAnalysis;
         this.messages = messages;
         this.app = app;
@@ -25,7 +25,7 @@ public class Digest {
         System.out.println(this.monthlyAnalysis);
         return this.monthlyAnalysis;
     }
-    public List<String> getMessages() { return messages; }
+    public List<List<String>> getMessages() { return messages; }
     public String getMostFrequent() {
         Map.Entry<String, TopicAnalysis> most = null;
         for (Map.Entry<String, TopicAnalysis> entry : monthlyAnalysis.entrySet()) {
