@@ -14,18 +14,18 @@
     import java.time.LocalDate;
     import java.time.format.DateTimeFormatter;
 
-
+//Important class to run after "seedDatabase"
     public class backdateUser {
         protected Database database;
         private JournalProcessor jp;
-        private Preferences preferences = new Preferences(-1, false, false, false);
+        private Preferences preferences = new Preferences(-1, true, true, false);
         private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
         public User createNewUser() {
             UserQueries uq = new UserQueries(this.database);
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
 
             try {
-                String name="Jeremy";
+                String name="Adam";
                 uq.registerUser(name, "Password1!", this.preferences); //username will have to change as database is updated (due to no two users having the same name)
                 return this.database.getUser(name);
             } catch (Exception e) {
@@ -37,15 +37,15 @@
                 System.out.println("Writing Journals");
                 //Journals are written to fill in from 11 days ago, to 1 day ago (can change by increasing the number in minus days)
                 //Journals are followed by their content, change the string to change what is saved
-                JournalEntry journal1= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(10).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 1",null,key);
-                JournalEntry journal2= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(9).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 2",null,key);
-                JournalEntry journal3= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(8).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 3",null,key);
-                JournalEntry journal4= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(7).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 4",null,key);
-                JournalEntry journal5= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(6).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 5",null,key);
-                JournalEntry journal6= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(5).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 6",null,key);
-                JournalEntry journal7= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(4).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 7",null,key);
-                JournalEntry journal8= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(3).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 8",null,key);
-                JournalEntry journal9= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(2).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am writing my journal entry 9",null,key);
+                JournalEntry journal1= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(10).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am having sex and getting pregnant",null,key);
+                JournalEntry journal2= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(9).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am having morning sickness",null,key);
+                JournalEntry journal3= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(8).format(DateTimeFormatter.ISO_LOCAL_DATE),"I'm getting a baby fucking inseminated in me rn",null,key);
+                JournalEntry journal4= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(7).format(DateTimeFormatter.ISO_LOCAL_DATE),"Holy pregnancy batman, I'm growing a little baby boy",null,key);
+                JournalEntry journal5= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(6).format(DateTimeFormatter.ISO_LOCAL_DATE),"Could I beee anymore pregnant",null,key);
+                JournalEntry journal6= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(5).format(DateTimeFormatter.ISO_LOCAL_DATE),"Got fat feet and fat belly from pregnancy AND NOse",null,key);
+                JournalEntry journal7= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(4).format(DateTimeFormatter.ISO_LOCAL_DATE),"Pregnanncyyyy time",null,key);
+                JournalEntry journal8= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(3).format(DateTimeFormatter.ISO_LOCAL_DATE),"It's pregnating time",null,key);
+                JournalEntry journal9= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(2).format(DateTimeFormatter.ISO_LOCAL_DATE),"Holy shit I am about to burst with this baby, feeling knocked the fuck up",null,key);
                 JournalEntry journal10= new JournalEntry(user.getUserID(), LocalDate.now().minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE),"I am so pregnant rn",null,key);
                 System.out.println("Processing journal 1");
                 jp.processJournalEntry(journal1, key);
