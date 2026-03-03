@@ -64,10 +64,24 @@ public class PreviousIndividualController extends BaseController {
             titleLabel.setText(this.journalEntry.getDate());
             moodSlider.setValue(this.journalEntry.getMood());
             Map<String, TopicAnalysis> analysisMap=this.journalEntry.getAnalysisMap(app.getSecretKey());
-            System.out.println(analysisMap);
             String mainTopic = analysisMap.entrySet().stream()
                     .filter(entry -> !entry.getKey().equals("General"))
-                    .max(Comparator.comparingInt(entry -> entry.getValue().getFrequency()))
+                    .max((entry1, entry2) -> {
+                        int freq1 = entry1.getValue().getFrequency();
+                        int freq2 = entry2.getValue().getFrequency();
+
+                        // compare by frequency
+                        if (freq1 != freq2) {
+                            return Integer.compare(freq1, freq2);
+                        }
+
+                        // comparing by Average Sentiment
+                        // the comparison must be reversed to allow the more negative sentiment topic can be the one displayed
+                        double sentiment1 = entry1.getValue().getAverageSentiment();
+                        double sentiment2 = entry2.getValue().getAverageSentiment();
+
+                        return Double.compare(sentiment2, sentiment1);
+                    })
                     .map(Map.Entry::getKey)
                     .orElse("General");
             if(app.getCurrentUser().getPreferences().isJournalProcessing()){
