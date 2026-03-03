@@ -122,10 +122,13 @@ public class JournalInputController extends BaseController {
                     "CONFIDENTIAL SUPPORT (24/7):\n" +
                     "• Samaritans: Call 116 123 (Free, anytime)\n" +
                     "• Shout: Text 'SHOUT' to 85258 (Free text support)\n" +
-                    "• NHS 111: Dial 111 for urgent health advice";
+                    "• NHS 111: Dial 111 for urgent health advice\n"+
+                    "Please note this application is not a substitute for speaking to a trained medical professional, and we high encourage you to do so";
+            Text selfHarmMessage = new Text(text);
+            selfHarmMessage.setWrappingWidth(400);
             message.setText(text);
             message.setWrappingWidth(400);
-            vBox.getChildren().addAll(message);
+            vBox.getChildren().addAll(selfHarmMessage);
             alert.getDialogPane().setContent(vBox);
             alert.showAndWait();
             return;
@@ -146,13 +149,13 @@ public class JournalInputController extends BaseController {
 
             Text abuseMessage = new Text(abuseMessageBody);
             abuseMessage.setWrappingWidth(420);
-            vBox.getChildren().addAll(message);
+            vBox.getChildren().addAll(abuseMessage);
             alert.getDialogPane().setContent(vBox);
             alert.showAndWait();
             return;
         }
         if ("MEDICAL".equals(riskType)) {
-            String abuseMessageBody =
+            String medicalMessageBody =
                     "It sounds like you may have experienced something deeply distressing. " +
                             "For medical emergencies, please immediately reach out to public services .\n\n" +
                             "EMERGENCY:\n" +
@@ -164,9 +167,9 @@ public class JournalInputController extends BaseController {
                             "If you believe this message to be incorrect, please consider rephrasing your entry\n"+
                             "Please note this application is not a substitute for speaking to a trained medical professional";
 
-            Text abuseMessage = new Text(abuseMessageBody);
-            abuseMessage.setWrappingWidth(420);
-            vBox.getChildren().addAll(message);
+            Text medicalMessage = new Text(medicalMessageBody);
+            medicalMessage.setWrappingWidth(420);
+            vBox.getChildren().addAll(medicalMessage);
             alert.getDialogPane().setContent(vBox);
             alert.showAndWait();
             return;
