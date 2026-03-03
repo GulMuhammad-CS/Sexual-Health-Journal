@@ -264,11 +264,11 @@ public class DigestTest {
     @DisplayName("getLongestTime returns the topic that first appeared earliest")
     void testGetLongestTimeReturnsEarliestTopic() throws Exception {
         List<JournalEntry> entries = new ArrayList<>();
+        entries.add(processedEntry("I am very pregnant right now", 11));
         for (int i = 3; i <= 10; i++) {
             entries.add(processedEntry("Just had my 12-week scan, the baby is healthy and I could not be happier", i));
         }
-        entries.add(processedEntry("I am very pregnant right now", 2));
-        entries.add(processedEntry("I am in the closet and considering", 1));
+        entries.add(processedEntry("I am in the closet and considering comning out as gay", 1));
 
         Digest d = digestFrom(entries);
         assertEquals("Pregnancy & Fertility", d.getLongestTime(entries, testKey));
