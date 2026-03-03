@@ -110,9 +110,9 @@ public class DigestTest {
     void testGetMostFrequentReturnsDominantTopic() throws Exception {
         List<JournalEntry> entries = new ArrayList<>();
         for (int i = 1; i <= 8; i++) {
-            entries.add(processedEntry("Just had my 12-week scan, the baby is healthy and I could not be happier", i));
+            entries.add(processedEntry("I am very very pregnant", i));
         }
-        entries.add(processedEntry("The pill has been making me feel really off lately, not sure it suits me", 9));
+        entries.add(processedEntry("I am gay and in the closet", 9));
 
         Digest d = digestFrom(entries);
         assertEquals("Pregnancy & Fertility", d.getMostFrequent());
@@ -267,8 +267,8 @@ public class DigestTest {
         for (int i = 3; i <= 10; i++) {
             entries.add(processedEntry("Just had my 12-week scan, the baby is healthy and I could not be happier", i));
         }
-        entries.add(processedEntry("The pill has been making me feel really off lately, not sure it suits me", 2));
-        entries.add(processedEntry("The pill has been making me feel really off lately, not sure it suits me", 1));
+        entries.add(processedEntry("I am very pregnant right now", 2));
+        entries.add(processedEntry("I am in the closet and considering", 1));
 
         Digest d = digestFrom(entries);
         assertEquals("Pregnancy & Fertility", d.getLongestTime(entries, testKey));
