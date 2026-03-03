@@ -54,16 +54,20 @@ public class DigestController extends BaseController {
                 StatsSection.setVisible(true);
                 String digest1Text = "", digest2Text="";
                 for (String item : messages.get(0)) {
-                    digest1Text+="•"+item+"\n";
-                }for (String item : messages.get(1)) {
-                    digest2Text+="•"+item+"\n";
+                    if (item != null && !item.isBlank()) {
+                        digest1Text += "•" + item + "\n";
+                    }
+                }
+                for (String item : messages.get(1)) {
+                    if (item != null && !item.isBlank()) {
+                        digest2Text += "•" + item + "\n";
+                    }
                 }
                 digestBox1.setText(digest1Text);
                 digestBox2.setText(digest2Text);
                 MostWrapped.setText("• Your most talked about topic is: "+d.getMostFrequent());
                 SadWrapped.setText("• You've spoken most negatively about: "+d.getMostNegative());
                 LongestWrapped.setText("• It's been the longest since you've talked about: "+d.getLongestTime(database.getJournalEntriesByUserID(app.getCurrentUser().getUserID()),app.getSecretKey()));
-
             }
         } catch (Exception e) {
             displayError("Failed to load digest. Please try again.");
