@@ -112,6 +112,15 @@
                     </children>
                 </HBox>
 
+                <!-- AI Disclaimer — shown only for opted-in users with loaded resources -->
+                <Label fx:id="aiDisclaimerLabel"
+                       text="⚠ Journal Processing uses AI and can make mistakes."
+                       styleClass="subtitle-label"
+                       wrapText="true"
+                       alignment="CENTER"
+                       maxWidth="Infinity"
+                       managed="false" visible="false" />
+
             </children>
         </VBox>
     </children>
