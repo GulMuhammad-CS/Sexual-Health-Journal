@@ -77,7 +77,7 @@ public class JournalInputController extends BaseController {
                 .map(word -> word.charAt(0) + word.substring(1).toLowerCase())
                 .collect(Collectors.joining(" "));
     }
-    public void initialiseFormatting() {
+    public void initialiseFormatting() { //Done to make the text go over multiple lines
         String day = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         headerLabel.setText("Write " + day + "'s journal entry...");
         journalPrompt.setText("My Sexual Health Reflection for " + day);
