@@ -53,6 +53,16 @@
          <padding>
             <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
          </padding>
+
+      <VBox fx:id="StatsSection" alignment="TOP_LEFT" maxWidth="800.0" prefHeight="172.0" prefWidth="696.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+         </padding>
+         <Label styleClass="h1" text="A summary of what we've noticed:" />
+         <Label fx:id="MostWrapped"  styleClass="h4" text="Your most talked about topic:" />
+         <Label fx:id="SadWrapped"  styleClass="h4"  text="Your most negatively talked about topic:" />
+         <Label fx:id="LongestWrapped"  styleClass="h4"  text="It's been a while since you talked about:" />
+      </VBox>
       </VBox>
    </content>
 </ScrollPane>

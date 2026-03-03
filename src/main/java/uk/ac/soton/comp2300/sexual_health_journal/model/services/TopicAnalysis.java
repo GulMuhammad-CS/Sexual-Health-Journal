@@ -9,9 +9,10 @@ public class TopicAnalysis {
     private double totalSentiment = 0.0;
 
     private double minSentiment = 1.0;
+    private double maxSentiment = -1.0;
     private static final double NOISE_THRESHOLD = 0.05;
     private static final double HIGH_NEG_THRESHOLD = -0.75;
-
+    private static final double HIGH_POS_THRESHOLD = 0.8;
 
     //constructor for JSON deserialization
     public TopicAnalysis() {}
@@ -23,6 +24,9 @@ public class TopicAnalysis {
             this.minSentiment = sentimentScore;
         }
 
+        if (sentimentScore > maxSentiment) {
+            this.maxSentiment = sentimentScore;
+        }
         // Only update sentiment if it's more significant than noise threshold
         if (Math.abs(sentimentScore) > NOISE_THRESHOLD) {
             this.totalSentiment += sentimentScore;
@@ -62,6 +66,14 @@ public class TopicAnalysis {
         this.minSentiment = minSentiment;
     }
 
+    public double getMaxSentiment() {
+        return maxSentiment;
+    }
+
+    public void setMaxSentiment(double maxSentiment) {
+        this.maxSentiment = maxSentiment;
+    }
+
     // keeping the calculated getter for the UI
     @JsonIgnore
     public double getAverageSentiment() {
@@ -71,7 +83,16 @@ public class TopicAnalysis {
 
         // Weights high negative sentiment greater in average
         if (minSentiment <= HIGH_NEG_THRESHOLD) {
+            if (maxSentiment >= HIGH_POS_THRESHOLD) {
+                return stdAverage;
+            }
             return (stdAverage + minSentiment) / 2.0;
+        }
+
+        // Weights high positive sentiment greater if no extreme negatives.
+        if (maxSentiment >= HIGH_POS_THRESHOLD) {
+            // Bias towards the peak positive
+            return (stdAverage + maxSentiment) / 2.0;
         }
 
         return stdAverage;

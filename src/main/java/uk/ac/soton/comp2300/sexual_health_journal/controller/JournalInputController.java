@@ -67,7 +67,7 @@ public class JournalInputController extends BaseController {
     private String getCustomPrompt(){
         DigestGenerator dg=new DigestGenerator(app);
         Digest d=dg.generateDigest();
-        if(Math.random()<0.4){
+        if(Math.random()<0.4&&d.getLeastFrequent()!=null){
             return ("It appears you've not talked about "+d.getLeastFrequent()+" in a while, why not expand on it?");
         }
         return "Capture your thoughts, feelings, and experiences.";
@@ -84,7 +84,7 @@ public class JournalInputController extends BaseController {
                 journalWritten.set(true);
                 headerLabel.setText("You have already journaled today!");
                 subheaderLabel.setText("Well done! Feel free to check out your previous journal entries.");
-            }else{
+            }else if(app.getCurrentUser().getPreferences().isJournalProcessing()){
                 subheaderLabel.setText(getCustomPrompt());
             }
         } catch (Exception e) {
