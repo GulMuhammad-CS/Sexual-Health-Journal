@@ -18,14 +18,14 @@
     public class backdateUser {
         protected Database database;
         private JournalProcessor jp;
-        private Preferences preferences = new Preferences(-1, true, false, false);
+        private Preferences preferences = new Preferences(-1, true, true, false);
         private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
         public User createNewUser() {
             UserQueries uq = new UserQueries(this.database);
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
 
             try {
-                String name="Jeremy";
+                String name="gulmuhammad2";
                 String sex="Female";
                 uq.registerUser(name, "Password1!", sex, this.preferences); //username will have to change as database is updated (due to no two users having the same name)
                 return this.database.getUser(name);
