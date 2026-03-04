@@ -146,7 +146,7 @@ public class JournalProcessorTest {
     @Test
     @DisplayName("General entry is general")
     void testGeneralEntry() {
-        String testEntry = "I woke up early this morning and made some coffee. Then I took the bus into town to buy some groceries for the week. The shops were quite busy and it was raining, which was a bit boring. I came home, cooked pasta for dinner, and watched a movie on TV. It was a normal day.";
+        String testEntry = "I woke up early this morning and made some coffee. Then I took the bus into town to buy some groceries for the week. The shops were quite busy and it was raining, which was a bit boring. I came home, Stretched for a bit, and watched a movie on TV. It was a normal day.";
         Map<String, TopicAnalysis> result = processor.processContentDetailed(testEntry);
         TopicAnalysis analysis = result.get("General");
         assertEquals(8, analysis.getFrequency());
