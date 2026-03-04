@@ -35,7 +35,7 @@
       </VBox>
       <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
          <children>
-            <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Enter a suitable password:" textAlignment="CENTER" wrapText="true" />
+            <Label fx:id="passwordLabel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Enter a suitable password:" textAlignment="CENTER" wrapText="true" />
             <PasswordField fx:id="passwordField" promptText="Password" />
          </children>
       </VBox>
@@ -82,7 +82,7 @@
       </HBox>
       <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
          <children>
-            <Label minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Select Your Assigned  Sex at Birth:" textAlignment="CENTER" />
+            <Label fx:id="sexLabel" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Select your assigned sex at birth:" textAlignment="CENTER" />
             <ChoiceBox fx:id="sexChoiceBox" maxWidth="1.7976931348623157E308" />
          </children>
       </VBox>
