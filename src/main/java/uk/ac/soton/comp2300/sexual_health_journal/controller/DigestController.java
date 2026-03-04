@@ -104,15 +104,15 @@ public class DigestController extends BaseController {
 
         if (!doctorPoints.isEmpty()) {
             if (sb.length() > 0) sb.append("\n\n");
-            sb.append("To whom it may concern,\n");
+            sb.append("To whom it may concern,\n\n");
             sb.append("I have been using a journal processor to analyse roughly where I stand and thought that I should mention what it found.\n");
             sb.append("Over the past month of journalling, it has identified me talking about: \n");
             sb.append(themes);
-            sb.append("\n\n");
+            sb.append("\n");
             if(doctorPoints!="") {
                 sb.append("Beyond this, I thought it important to mention that it has identified I feel very negative about the following topics, potentially indicating a health concern:\n");
                 sb.append(doctorPoints);
-            }
+            }sb.append("I look forward to our next appointment,\n"+app.getCurrentUser().getUserName());
         }
 
         if (sb.length() > 0) {
