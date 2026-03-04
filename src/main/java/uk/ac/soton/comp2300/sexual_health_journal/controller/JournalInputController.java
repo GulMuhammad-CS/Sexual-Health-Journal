@@ -10,12 +10,15 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.SafetyNet;
 
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +26,10 @@ import java.util.Optional;
 
 public class JournalInputController extends BaseController {
     @FXML private Label headerLabel;
-    @FXML private Label subheaderLabel;
     @FXML private VBox journalBox;
     @FXML private Label journalPrompt;
     @FXML private TextArea contentArea;
+    @FXML private Label subheaderLabel;
     @FXML private Button submitButton;
     @FXML private Button cancelButton;
     @FXML private Slider moodSlider;
@@ -68,10 +71,13 @@ public class JournalInputController extends BaseController {
             return ("It appears you've not talked about "+d.getLeastFrequent()+" in a while, why not expand on it?");
         }
         return "Capture your thoughts, feelings, and experiences.";
+    }private String getRandomTopic() {
+        JournalTopic topic = JournalTopic.values()[new Random().nextInt(JournalTopic.values().length)];
+        return Arrays.stream(topic.name().split("_"))
+                .map(word -> word.charAt(0) + word.substring(1).toLowerCase())
+                .collect(Collectors.joining(" "));
     }
-    // Formats the window for the current date
-    // If journal exists for current day, user cannot create another entry.
-    public void initialiseFormatting() {
+    public void initialiseFormatting() { //Done to make the text go over multiple lines
         String day = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         headerLabel.setText("Write " + day + "'s journal entry...");
         journalPrompt.setText("My Sexual Health Reflection for " + day);
@@ -80,9 +86,11 @@ public class JournalInputController extends BaseController {
             if (new JournalQueries(database).journalEntryForDate(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE))) {
                 journalWritten.set(true);
                 headerLabel.setText("You have already journaled today!");
-                subheaderLabel.setText("Well done! Feel free to check out your previous journal entries.");
+                journalPrompt.setText("Well done! Feel free to check out your previous journal entries.");
             }else if(app.getCurrentUser().getPreferences().isJournalProcessing()){
-                subheaderLabel.setText(getCustomPrompt());
+                journalPrompt.setText(getCustomPrompt());
+            }else if(Math.random()<0.2){
+                journalPrompt.setText("One important topic regarding sexual health is "+getRandomTopic()+" consider talking about it");
             }
         } catch (Exception e) {
             displayError("Internal error. Try reloading this page.");

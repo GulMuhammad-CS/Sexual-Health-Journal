@@ -27,6 +27,7 @@ public class ReadingsSummaryController extends BaseController {
     @FXML private Label readingTitleLabel;
     @FXML private Label readingDescriptionLabel;
     @FXML private Label pageIndicatorLabel;
+    @FXML private Label aiDisclaimerLabel;
 
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
@@ -258,6 +259,11 @@ public class ReadingsSummaryController extends BaseController {
      */
 
     private void updateCarousel() {
+        User currentUser = app.getCurrentUser();
+        boolean showDisclaimer = currentUser.getPreferences().isJournalProcessing() && !resources.isEmpty();
+        aiDisclaimerLabel.setVisible(showDisclaimer);
+        aiDisclaimerLabel.setManaged(showDisclaimer);
+
         if (resources.isEmpty()) {
             readingTitleLabel.setText("No Readings Available");
             readingDescriptionLabel.setText(
@@ -298,6 +304,7 @@ public class ReadingsSummaryController extends BaseController {
        priority_score += res_importance;
 
        // Tweak these to change what is recommended first.
+
        return (
                2 * sentiment_score +
                0.5 * frequency_score +

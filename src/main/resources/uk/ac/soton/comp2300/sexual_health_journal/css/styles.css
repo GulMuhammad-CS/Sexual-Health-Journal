@@ -321,13 +321,13 @@
     -fx-effect: dropshadow(three-pass-box, rgba(76, 140, 94, 0.6), 8, 0, 0, 0);
 }
 
-/* ── Subtitle Label ── */
+/* Subtitle Label */
 .subtitle-label {
     -fx-font-size: 13px;
     -fx-text-fill: -fx-text-secondary;
 }
 
-/* ── Carousel Arrow Buttons ── */
+/* Carousel Arrow Buttons */
 .carousel-arrow {
     -fx-background-color: -fx-color-bg-panel;
     -fx-text-fill: -fx-color-dark;
@@ -360,7 +360,7 @@
     -fx-opacity: 0.6;
 }
 
-/* ── Reading Card Inner Styles ── */
+/* Reading Card Inner Styles */
 .card-separator {
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -fx-color-med transparent;
@@ -398,10 +398,23 @@
     -fx-font-size: 20px;
 }
 
-/* ── Topic Context Label (shown in banner for opted-in users) ── */
+/* Topic Context Label (shown in banner for opted-in users) */
 .topics-context-label {
     -fx-font-size: 13px;
     -fx-text-fill: -fx-color-accent;
     -fx-font-style: italic;
     -fx-padding: 4px 0 0 0;
+}
+
+/* Tooltip Style */
+.tooltip {
+    -fx-background-color: -fx-color-dark;
+    -fx-text-fill: -fx-text-light;
+    -fx-font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 6, 0, 0, 3);
+    -fx-opacity: 0.95;
 }

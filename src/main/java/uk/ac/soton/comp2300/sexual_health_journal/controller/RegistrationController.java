@@ -4,20 +4,21 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.Duration;
+import javafx.scene.shape.SVGPath;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
 public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
+    @FXML private Label passwordLabel;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmPasswordField;
+    @FXML private Label sexLabel;
     @FXML private ChoiceBox<String> sexChoiceBox;
 
     @FXML private Button submitButton;
@@ -28,20 +29,21 @@ public class RegistrationController extends BaseController {
 
     // Requirements for a strong password
     private static final String PASSWORD_REQ = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#&()–[{}]:;',?/*~$^+=<>]).{8,20}$";
+    private static final String PASSWORD_STRENGTH_TEXT = "Password must be 8-20 characters, include a digit, uppercase, lowercase, and special character";
+    private static final String SEX_HELP_TEXT = "We use this to ensure relevant suggestions from your personalised journal insights.";
+
     // Terms and preference defaults
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
     private Preferences preferences = new Preferences(-1, false, false, false);
 
     public RegistrationController() {
     }
-    @FXML
-    public void initialize() {
-        sexChoiceBox.getItems().addAll("Male", "Female", "Others", "Prefer Not to Say");
-    }
 
     @Override
     public void attachEvents() {
         bindResponseLabelVisibility();
+        setupTooltips();
+        sexChoiceBox.getItems().addAll("Male", "Female", "Others", "Prefer Not to Say");
 
         // Button handling
         submitButton.setOnAction(event -> onSubmit());
@@ -50,6 +52,35 @@ public class RegistrationController extends BaseController {
         clearButton.setOnAction(event -> onClear());
         termsButton.setOnAction(event -> showTerms());
         backButton.setOnAction(event -> app.switchToLogin());
+    }
+
+    // Sets up tooltips to provide extra info to users during registration
+    private void setupTooltips() {
+        Tooltip passwordTooltip = new Tooltip(PASSWORD_STRENGTH_TEXT);
+        passwordTooltip.setShowDelay(Duration.millis(200));
+        passwordLabel.setTooltip(passwordTooltip);
+        passwordLabel.setGraphic(createInfoIcon());
+        passwordLabel.setContentDisplay(ContentDisplay.RIGHT);
+        passwordLabel.setGraphicTextGap(8.0);
+
+        Tooltip sexTooltip = new Tooltip(SEX_HELP_TEXT);
+        sexTooltip.setShowDelay(Duration.millis(200));
+        sexLabel.setTooltip(sexTooltip);
+        sexLabel.setGraphic(createInfoIcon());
+        sexLabel.setContentDisplay(ContentDisplay.RIGHT);
+        sexLabel.setGraphicTextGap(8.0);
+    }
+
+    // Creates the info icon used for tooltips
+    private SVGPath createInfoIcon() {
+        SVGPath icon = new SVGPath();
+        // Info icon vector path
+        icon.setContent("M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z");
+        icon.setStyle("-fx-fill: -fx-color-accent;");
+        icon.setScaleX(0.75);
+        icon.setScaleY(0.75);
+
+        return icon;
     }
 
     // Validates input before attempting registration
@@ -68,7 +99,7 @@ public class RegistrationController extends BaseController {
         } else if (!password.equals(confirmedPassword)) {
             displayError("Confirmed password does not match");
         } else if (!validPassword(password)) {
-            displayError("Password must be 8-20 characters, include a digit, uppercase, lowercase, and special char.");
+            displayError(PASSWORD_STRENGTH_TEXT);
         } else {
             attemptRegistration(username, password, sex);
         }
