@@ -163,9 +163,6 @@ public class ReadingsSummaryController extends BaseController {
                 List<Resource> tempresourcelist = resourceQueries.getResourcesForTopic(entry.getKey());
                 double tempSentiment = entry.getValue().getAverageSentiment();
                 int tempFrequency = entry.getValue().getFrequency();
-//                System.out.println(entry.getValue().toString());
-//                System.out.println("sentiment" + tempSentiment);
-//                System.out.println(entry.getKey());
                 for (Resource r :tempresourcelist ) {
                     if ((r.getRecommendedSex().equals("ALL"))
                             || (r.getRecommendedSex().equals("MALE") && currentUser.getSex().equals("Male"))
@@ -185,15 +182,10 @@ public class ReadingsSummaryController extends BaseController {
                 }
             }
 
-//            System.out.println(currentUser.getSex());
-//            System.out.println(resourceDataList);
-
             Map<Resource, Double> resourceScores = new HashMap<>();
 
             // Iterates through our list of resourceData and calculates a score for each record, adding it to a new Map called resourceScores
             for (resourceData r : resourceDataList) {
-//                System.out.println(r.resource().getresourceTitle());
-//                System.out.println(computeResourceScore(r));
                 resourceScores.put(r.resource, computeResourceScore(r));
             }
 
@@ -310,22 +302,7 @@ public class ReadingsSummaryController extends BaseController {
                0.5 * frequency_score +
                0.5 * priority_score
                );
-
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
 
     /**
      * Navigates to the detailed reading view for the currently displayed resource.
