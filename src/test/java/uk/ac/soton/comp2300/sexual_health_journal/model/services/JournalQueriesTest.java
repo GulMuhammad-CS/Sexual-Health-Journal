@@ -3,6 +3,8 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
 
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
@@ -1001,5 +1003,24 @@ public class JournalQueriesTest {
                     .anyMatch(e -> e.getDate().equals(expectedDate));
             assertTrue(found, "Date format should be preserved: " + expectedDate);
         }
+    }
+
+    @ParameterizedTest
+    @Order(46)
+    @DisplayName("Partition Testing: Journal Content Length")
+    @ValueSource(ints = {5, 250, 5005})
+    void testContentLengthPartitions(int length) throws Exception {
+        String testContent = "a".repeat(length);
+        byte[] encryptedContent = Encryption.encrypt(testKey, testContent);
+        byte[] encryptedTopics = Encryption.encrypt(testKey, "partition-test");
+        JournalEntry entry = new JournalEntry(0, testUserID, "2024-12-10",
+                encryptedContent, encryptedTopics, generateDummyAnalysis(testKey));
+
+        assertDoesNotThrow(() -> journalQueries.saveEntry(entry),
+                "Database should handle partition of size " + length);
+
+        List<JournalEntry> retrieved = journalQueries.getAllEntries(testUserID);
+        assertEquals(testContent, retrieved.get(0).getContent(testKey),
+                "Retrieved content length should match partition input: " + length);
     }
 }
