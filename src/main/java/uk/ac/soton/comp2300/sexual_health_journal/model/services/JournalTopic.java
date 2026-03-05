@@ -27,7 +27,13 @@ public enum JournalTopic {
 
             "My penis feels weird, funny feeling down there, strange sensation.",
             "Tingling in my penis, numbness, discomfort in testicles.",
-            "Something feels wrong with my genitals."
+            "Something feels wrong with my genitals.",
+
+            //extreme medical emergency situations
+            "I was bleeding heavily, severe bleeding",
+            "I broke a bone, broke a few bones, had a fracture",
+            "I got bruised everywhere, massive bruises",
+            "I was stabbed, shot, punched, beaten up"
 
     )),
 
@@ -75,6 +81,7 @@ public enum JournalTopic {
             "Trauma, coerced, flashbacks, panic attack, feeling unsafe, dissociated.",
             "Felt forced, didn't want to do it, coerced, bad memories, flashbacks.",
             "Post-sex blues, feeling sad after orgasm, crying after sex.",
+            "I want to kill myself, wish I didn't exist, wish it all would end",
 
             // General - useful for catching in context of sexual health
             "I am so stressed at work, hate my job, my boss is annoying.",
