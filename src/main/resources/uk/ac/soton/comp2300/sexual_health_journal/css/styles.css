@@ -265,6 +265,24 @@
     -fx-background-insets: 0;
 }
 
+.table-view .filler,
+.table-view .column-header-background .filler,
+.table-view .show-hide-columns-button,
+.table-view .corner {
+    -fx-background-color: -fx-color-dark;
+    /* Strip native legacy borders and layout padding */
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-background-radius: 0 4px 0 0;
+}
+
+/* Hide the native table menu icon that sometimes renders in this corner */
+.table-view .show-hide-column-image {
+    -fx-opacity: 0;
+}
+
 /* The individual column headers */
 .table-view .column-header {
     -fx-background-color: transparent;
@@ -306,6 +324,39 @@
 /* Remove default focus border on the table itself */
 .table-view:focused {
     -fx-background-color: transparent;
+}
+
+.table-view .scroll-bar:vertical,
+.table-view .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.table-view .scroll-bar .track,
+.table-view .scroll-bar .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.table-view .scroll-bar .increment-button,
+.table-view .scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+.table-view .scroll-bar .thumb {
+    -fx-background-color: -fx-color-med;
+    -fx-background-radius: 10px;
+}
+
+/* Thumb Hover State in TableView */
+.table-view .scroll-bar .thumb:hover {
+    -fx-background-color: -fx-color-accent;
+}
+
+/* Thumb Dragging State within TableView */
+.table-view .scroll-bar .thumb:pressed {
+    -fx-background-color: -fx-color-dark;
 }
 
 /* Focuses for accessibility */
@@ -417,4 +468,123 @@
     -fx-border-radius: 6px;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 6, 0, 0, 3);
     -fx-opacity: 0.95;
+}
+
+/* Base ListView Container */
+.modern-list-view {
+    -fx-background-color: -fx-color-bg-main;
+    -fx-border-color: -fx-color-med;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-padding: 2px;
+}
+
+/* Individual Cell Styling */
+.modern-list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fx-text-primary;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4px;
+}
+
+/* Hover state for data-populated cells */
+.modern-list-view .list-cell:filled:hover {
+    -fx-background-color: -fx-color-bg-panel;
+    -fx-cursor: hand;
+}
+
+/* Selected state for data-populated cells */
+.modern-list-view .list-cell:filled:selected {
+    -fx-background-color: -fx-color-accent;
+    -fx-text-fill: -fx-text-light;
+}
+
+/* Excluded topic List */
+.excluded-list {
+    /* Uses a dynamically derived darker shade of the main background */
+    -fx-background-color: derive(-fx-color-bg-main, -3%);
+}
+
+.excluded-list .list-cell {
+    -fx-text-fill: -fx-text-secondary;
+}
+
+.excluded-list .list-cell:filled:selected {
+    -fx-background-color: -fx-color-dark;
+    -fx-text-fill: -fx-text-light;
+}
+
+/* Reordering Icon Buttons (Up/Down Arrows) */
+.icon-button {
+    -fx-background-color: -fx-color-bg-panel;
+    -fx-text-fill: -fx-color-accent;
+    -fx-font-size: 14px;
+    -fx-padding: 0;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-alignment: center;
+
+    -fx-background-radius: 5px;
+    -fx-border-color: -fx-color-med;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.icon-button:hover {
+    -fx-background-color: -fx-color-soft;
+    -fx-text-fill: -fx-color-dark;
+    -fx-border-color: -fx-color-accent;
+}
+
+.icon-button:armed {
+    -fx-background-color: -fx-color-med;
+}
+
+/* -- Checkbox Styling -- */
+.check-box {
+    -fx-font-size: 14px;
+    -fx-text-fill: -fx-text-primary;
+    -fx-cursor: hand;
+}
+
+/* Checkbox outline */
+.check-box .box {
+    -fx-background-color: -fx-color-bg-main;
+    -fx-border-color: -fx-color-med;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-border-width: 2px;
+    -fx-padding: 3px;
+}
+
+/* Checkbox Hover: Highlights the border to indicate interactivity */
+.check-box:hover .box {
+    -fx-border-color: -fx-color-accent;
+}
+
+/* Checkbox selected state */
+.check-box:selected .box {
+    -fx-background-color: -fx-color-accent;
+    -fx-border-color: -fx-color-accent;
+}
+
+/* The SVG checkmark vector */
+.check-box .mark {
+    -fx-background-color: transparent;
+}
+
+/* Colors the SVG vector white when the box is checked */
+.check-box:selected .mark {
+    -fx-background-color: -fx-text-light;
+}
+
+/* Focus integration for accessibility */
+.check-box:focused .box {
+    -fx-border-color: -fx-color-accent;
+    -fx-effect: dropshadow(three-pass-box, rgba(76, 140, 94, 0.4), 6, 0, 0, 0);
 }
