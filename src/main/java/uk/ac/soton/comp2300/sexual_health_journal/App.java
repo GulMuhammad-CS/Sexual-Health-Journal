@@ -1,9 +1,12 @@
 package uk.ac.soton.comp2300.sexual_health_journal;
 
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import uk.ac.soton.comp2300.sexual_health_journal.controller.DetailedReadingController;
 import uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousIndividualController;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
@@ -12,6 +15,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -97,11 +101,19 @@ public class App extends Application {
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
     }
 
-    public void switchToDetailedReading() {
-        loadBaseLayout();
-        DetailedReadingView view = new DetailedReadingView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+    public DetailedReadingController switchToDetailedReading() {
+        try {
+            DetailedReadingView view = new DetailedReadingView(this);
+            ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+            DetailedReadingController controller = (DetailedReadingController) view.getController();
+            // NO attachEvents() here
+            return controller;
+        } catch (Exception e) {
+            System.out.println("Failed to load detailed reading view: " + e.getMessage());
+            return null;
+        }
     }
+
 
     public void switchDigest() {
         loadBaseLayout();

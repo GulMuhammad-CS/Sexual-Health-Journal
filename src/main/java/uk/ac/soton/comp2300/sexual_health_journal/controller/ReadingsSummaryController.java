@@ -309,8 +309,18 @@ public class ReadingsSummaryController extends BaseController {
      */
     private void viewCurrentReading() {
         if (!resources.isEmpty()) {
-            // TODO: Pass the current resource to the detailed reading view
-            app.switchToDetailedReading();
+            Resource current = resources.get(currentIndex);
+
+            String topic = null;
+            if (app.getCurrentUser().getPreferences().isJournalProcessing()) {
+                List<String> topics = getOrderedTopics();
+                if (!topics.isEmpty()) topic = topics.get(0);
+            }
+
+            DetailedReadingController ctrl = app.switchToDetailedReading();
+            ctrl.setResource(current, topic); // resource set BEFORE attachEvents
+            ctrl.attachEvents();              // now populate() sees it
         }
     }
+
 }

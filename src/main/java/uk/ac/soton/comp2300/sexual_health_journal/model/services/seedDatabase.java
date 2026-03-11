@@ -234,7 +234,7 @@ public class seedDatabase {
                 "Recognising Unhealthy Relationships",
                 "Warning signs that a relationship may be harmful",
                 "If you feel controlled or afraid, reach out for support",
-                "unhealthy.png",
+                "img.png",
                 "You're wondering whether your relationship is normal...",
                 "https://example.com/unhealthy-relationships",
                 "ALL",
