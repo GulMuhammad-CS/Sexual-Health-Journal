@@ -31,7 +31,7 @@
 
       <StackPane HBox.hgrow="ALWAYS">
          <VBox fx:id="tutorialCard" alignment="TOP_LEFT" spacing="10.0"
-               styleClass="content-card" maxHeight="Infinity">
+               styleClass="content-card" maxHeight="450.0" maxWidth="600.0">
 
             <padding>
                <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
@@ -53,9 +53,11 @@
 
             <Region VBox.vgrow="ALWAYS" />
 
-            <HBox alignment="CENTER_LEFT">
+            <HBox alignment="CENTER_RIGHT" spacing="15.0">
                <Label fx:id="stepIndicatorLabel" text="1 / 5"
                       styleClass="page-indicator" />
+               <Button fx:id="finishButton" mnemonicParsing="false" text="Get Started"
+                       styleClass="button-primary" visible="false" managed="false"/>
             </HBox>
          </VBox>
       </StackPane>
@@ -65,8 +67,4 @@
 
    </HBox>
 
-   <HBox alignment="CENTER_RIGHT" spacing="0.0">
-      <Button fx:id="finishButton" mnemonicParsing="false" text="Get Started"
-              styleClass="button-primary" visible="false" managed="false"/>
-   </HBox>
 </VBox>
