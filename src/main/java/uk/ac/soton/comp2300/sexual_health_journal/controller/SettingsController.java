@@ -5,6 +5,8 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
 
+import static uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption.encrypt;
+
 public class SettingsController extends BaseController {
 
     @FXML private CheckBox highContrastCheck;
@@ -61,6 +63,15 @@ public class SettingsController extends BaseController {
         // TODO: based on certain settings, check to confirm saving selection
 
         // TODO: take items selected in UI
+        String status = relationshipStatusBox.getValue();
+        try{
+            byte[] encStatus=encrypt(app.getSecretKey(), status);
+            String statusQuery="UPDATE Users SET RelationshipStatus = ? WHERE UserID = ?";
+            database.executeUpdate(statusQuery, encStatus,app.getCurrentUser().getUserID());
+        } catch (Exception e) {
+            displayError("Failed to save relationship status: " + e.getMessage());
+        }
+
 
         // TODO: creation of topic ranking object that gets converted to JSON using jackson
         displaySuccess("Settings saved successfully.");

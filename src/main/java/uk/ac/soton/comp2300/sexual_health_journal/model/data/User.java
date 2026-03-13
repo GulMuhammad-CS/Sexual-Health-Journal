@@ -9,10 +9,26 @@ public class User {
     private String saltHash;
     private String sex;
     private Preferences preferences;
-//    private boolean generalTerms;
-//    private boolean journalProcessing;
-//    private boolean journalDeletion;
+    private String relationshipStatus;
 
+    public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences, String relationshipStatus) {
+        this.userID = userID;
+        this.userName = userName;
+        this.hash = hash;
+        this.saltHash = saltHash;
+        this.preferences = preferences;
+        this.sex=sex;
+        this.relationshipStatus=relationshipStatus;
+    }
+
+    public User(int userID, String userName, String hash, String saltHash, String sex, String relationshipStatus) {
+        this.userID = userID;
+        this.userName = userName;
+        this.hash = hash;
+        this.saltHash = saltHash;
+        this.sex=sex;
+        this.relationshipStatus=relationshipStatus;
+    }
     public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences) {
         this.userID = userID;
         this.userName = userName;
@@ -50,6 +66,7 @@ public class User {
     }
     public Preferences getPreferences() {return preferences;}
     public String getSex() {return sex;}
+    public String getRelationshipStatus() {return relationshipStatus;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -64,6 +81,7 @@ public class User {
     }
     public void setPreferences(Preferences preferences) {this.preferences = preferences;}
     public void setSex (String sex) {this.sex=sex;}
+    public void setRelationshipStatus(String relationshipStatus) {this.relationshipStatus=relationshipStatus;}
     @Override
     public String toString() {
         return "User{"+

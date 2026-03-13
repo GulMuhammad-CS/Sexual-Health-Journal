@@ -34,7 +34,7 @@ public class RegistrationController extends BaseController {
 
     // Terms and preference defaults
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
-    private Preferences preferences = new Preferences(-1, false, false, false);
+    private Preferences preferences = new Preferences(-1, false, false, false, false);
 
     public RegistrationController() {
     }
@@ -144,7 +144,7 @@ public class RegistrationController extends BaseController {
             userQueries.registerUser(username, password, sex, this.preferences);
             onClear();
             displaySuccess(String.format("Successfully registered user: %s", username));
-            this.preferences = new Preferences(-1, false, false, false);
+            this.preferences = new Preferences(-1, false, false, false, false);
             this.acceptedTerms.set(false);
         } catch (Exception e) {
 

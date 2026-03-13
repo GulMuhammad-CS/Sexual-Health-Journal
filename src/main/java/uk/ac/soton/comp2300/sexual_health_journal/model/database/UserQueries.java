@@ -52,12 +52,13 @@ public class UserQueries {
             if (newUserID == -1) throw new SQLException("Failed to create user ID.");
 
 
-            String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)";
+            String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)";
             try (PreparedStatement prefStmt = connection.prepareStatement(insertPrefSql)) {
                 prefStmt.setInt(1, newUserID);
                 prefStmt.setBoolean(2, prefs.isGeneralTerms());
                 prefStmt.setBoolean(3, prefs.isJournalProcessing());
                 prefStmt.setBoolean(4, prefs.isJournalDeletion());
+                prefStmt.setBoolean(5, false);
                 prefStmt.executeUpdate();
             }
             connection.commit();
