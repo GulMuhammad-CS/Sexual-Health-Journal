@@ -29,6 +29,7 @@ public abstract class BaseController {
     protected void bindResponseLabelVisibility() {
         if (responseLabel != null) {
             responseLabel.visibleProperty().bind(responseLabel.textProperty().isNotEmpty());
+            responseLabel.managedProperty().bind(responseLabel.visibleProperty());
         }
     }
 

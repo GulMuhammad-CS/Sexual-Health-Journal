@@ -16,6 +16,7 @@ public class SettingsController extends BaseController {
 
     @FXML private CheckBox highContrastCheck;
     @FXML private ChoiceBox<String> relationshipStatusBox;
+    @FXML private ChoiceBox<String> genderChoiceBox; // Changed from sexChoiceBox
     @FXML private CheckBox processingCheck;
     @FXML private CheckBox deleteCheck;
     @FXML private VBox manualTopicSection;
@@ -37,6 +38,7 @@ public class SettingsController extends BaseController {
         // Populate lists within UI - likely to occur within setupCurrentSettings once setup
         populateTopics();
         populateRelationshipStatus();
+        populateGender(); // Changed method name
 
         // Bind visibility of manual topic selection to AI processing opt-out
         manualTopicSection.visibleProperty().bind(processingCheck.selectedProperty().not());
@@ -65,8 +67,6 @@ public class SettingsController extends BaseController {
     }
     
     private void onSave() {
-        // TODO: check certain settings to double check user intent - e.g. opting out deletes all journal processing
-        // confirmUserIntent();
         try {
             String jsonString = null;
             
@@ -130,6 +130,16 @@ public class SettingsController extends BaseController {
         relationshipStatusBox.getItems().addAll(
                 "Single",
                 "In a Relationship",
+                "Prefer Not to Say"
+        );
+    }
+    
+    private void populateGender() {
+        genderChoiceBox.getItems().clear();
+        genderChoiceBox.getItems().addAll(
+                "Cisgender",
+                "Transgender",
+                "Non-binary",
                 "Prefer Not to Say"
         );
     }

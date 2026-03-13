@@ -5,86 +5,102 @@
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<GridPane alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="500.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.RegistrationController">
-  <columnConstraints>
-    <ColumnConstraints hgrow="ALWAYS" maxWidth="192.0" minWidth="10.0" prefWidth="120.79998016357422" />
-    <ColumnConstraints hgrow="ALWAYS" maxWidth="368.7999954223633" minWidth="10.0" prefWidth="279.2000198364258" />
-      <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
-  </columnConstraints>
-  <rowConstraints>
-    <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="ALWAYS" />
-    <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="ALWAYS" />
-      <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="ALWAYS" />
-    <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="ALWAYS" />
-      <RowConstraints maxHeight="73.8000244140625" minHeight="10.0" prefHeight="39.20000305175782" vgrow="ALWAYS" />
-      <RowConstraints maxHeight="147.1999969482422" minHeight="10.0" prefHeight="147.1999969482422" vgrow="ALWAYS" />
-  </rowConstraints>
-   <children>
-      <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-         <children>
-            <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Enter a suitable username:" textAlignment="CENTER" wrapText="true" />
-            <TextField fx:id="usernameField" promptText="Username" />
-         </children>
-      </VBox>
-      <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
-         <children>
-            <Label fx:id="passwordLabel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Enter a suitable password:" textAlignment="CENTER" wrapText="true" />
-            <PasswordField fx:id="passwordField" promptText="Password" />
-         </children>
-      </VBox>
-      <VBox prefHeight="200.0" prefWidth="314.0" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
-         <children>
-            <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Please confirm your password:" textAlignment="CENTER" wrapText="true" />
-            <PasswordField fx:id="confirmPasswordField" promptText="Confirm Password" />
-         </children>
-      </VBox>
-      <VBox alignment="CENTER" prefHeight="200.0" prefWidth="245.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
-         <children>
-            <Label fx:id="responseLabel" minHeight="-Infinity" styleClass="response-label" textAlignment="CENTER" wrapText="true">
-               <padding>
-                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-               </padding>
-               <VBox.margin>
-                  <Insets bottom="10.0" />
-               </VBox.margin>
-            </Label>
-            <Button fx:id="termsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-underline: true;" text="Read Our Terms Before Registering" VBox.vgrow="ALWAYS" />
-            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
-               <children>
-                  <Button fx:id="submitButton" defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="button-primary" text="Submit" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="clearButton" cancelButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Clear" textAlignment="CENTER" HBox.hgrow="ALWAYS" />
-               </children>
-            </HBox>
-         </children>
-      </VBox>
-      <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" styleClass="title-banner" GridPane.columnIndex="1">
-         <children>
-            <Label alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="h1" text="Register New User" textAlignment="CENTER" wrapText="true" />
-         </children>
-         <GridPane.margin>
-            <Insets bottom="20.0" top="20.0" />
-         </GridPane.margin>
-      </VBox>
-      <HBox prefHeight="100.0" prefWidth="200.0">
-         <children>
-            <Button fx:id="backButton" alignment="TOP_LEFT" cancelButton="true" mnemonicParsing="false" text="Back" />
-         </children>
-         <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-         </padding>
-      </HBox>
-      <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-         <children>
-            <Label fx:id="sexLabel" minHeight="-Infinity" minWidth="-Infinity" styleClass="h2" text="Select your assigned sex at birth:" textAlignment="CENTER" />
-            <ChoiceBox fx:id="sexChoiceBox" maxWidth="1.7976931348623157E308" />
-         </children>
-      </VBox>
-   </children>
-</GridPane>
+<!-- Use a VBox as root to hold the fixed header and the scrolling content separately -->
+<VBox alignment="TOP_CENTER" spacing="0" styleClass="root"
+      xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.RegistrationController">
+
+    <!-- Fixed Header Area -->
+    <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="title-banner">
+        <padding>
+            <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+        </padding>
+
+        <Button fx:id="backButton" cancelButton="true" mnemonicParsing="false" text="Back" styleClass="button-secondary" />
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <Label styleClass="h1" text="Register New User" />
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <!-- Invisible spacer to balance the Back button for perfect centering of the title -->
+        <Button text="Back" visible="false" />
+    </HBox>
+
+    <!-- Scrollable Content Area -->
+    <ScrollPane fitToWidth="true" styleClass="modern-scroll-pane" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox alignment="TOP_CENTER" spacing="20.0" styleClass="root">
+                <padding>
+                    <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+                </padding>
+
+                <!-- Form Fields Container -->
+                <VBox maxWidth="450.0" spacing="15.0" alignment="TOP_LEFT">
+
+                    <!-- Username -->
+                    <VBox spacing="5.0">
+                        <Label text="Enter a suitable username:" styleClass="h2" />
+                        <TextField fx:id="usernameField" promptText="Username" />
+                    </VBox>
+
+                    <!-- Sex Selection -->
+                    <VBox spacing="5.0">
+                        <Label fx:id="sexLabel" text="Select your assigned sex at birth:" styleClass="h2" />
+                        <ChoiceBox fx:id="sexChoiceBox" maxWidth="Infinity" />
+                    </VBox>
+
+                    <!-- Gender Selection -->
+                    <VBox spacing="5.0">
+                        <Label text="Select your gender identity:" styleClass="h2" />
+                        <ChoiceBox fx:id="genderChoiceBox" maxWidth="Infinity" />
+                    </VBox>
+
+                    <!-- Relationship Status -->
+                    <VBox spacing="5.0">
+                        <Label text="Select your relationship status:" styleClass="h2" />
+                        <ChoiceBox fx:id="relationshipStatusBox" maxWidth="Infinity" />
+                    </VBox>
+
+                    <!-- Password -->
+                    <VBox spacing="5.0">
+                        <Label fx:id="passwordLabel" text="Enter a suitable password:" styleClass="h2" />
+                        <PasswordField fx:id="passwordField" promptText="Password" />
+                    </VBox>
+
+                    <!-- Confirm Password -->
+                    <VBox spacing="5.0">
+                        <Label text="Please confirm your password:" styleClass="h2" />
+                        <PasswordField fx:id="confirmPasswordField" promptText="Confirm Password" />
+                    </VBox>
+
+                </VBox>
+
+                <!-- Buttons & Response -->
+                <VBox alignment="CENTER" spacing="15.0" maxWidth="450.0">
+                    <Label fx:id="responseLabel" styleClass="response-label" wrapText="true" maxWidth="Infinity" alignment="CENTER" visible="false" managed="false"/>
+
+                    <!-- Added helper text label -->
+                    <Label fx:id="termsHelperLabel" text="You must read and accept our Terms &amp; Conditions before registering." styleClass="subtitle-label" wrapText="true" textAlignment="CENTER" />
+
+                    <Button fx:id="termsButton" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-text-fill: -fx-color-accent; -fx-underline: true; -fx-cursor: hand;" text="Read Our Terms Before Registering" />
+
+                    <HBox alignment="CENTER" spacing="15.0">
+                        <Button fx:id="clearButton" mnemonicParsing="false" text="Clear" styleClass="button-secondary" prefWidth="120.0" />
+                        <Button fx:id="submitButton" defaultButton="true" mnemonicParsing="false" text="Submit" styleClass="button-primary" prefWidth="120.0" />
+                    </HBox>
+                </VBox>
+
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>
