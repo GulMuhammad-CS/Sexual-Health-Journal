@@ -20,6 +20,8 @@ public class RegistrationController extends BaseController {
     @FXML private PasswordField confirmPasswordField;
     @FXML private Label sexLabel;
     @FXML private ChoiceBox<String> sexChoiceBox;
+    @FXML private ChoiceBox<String> relationshipStatusBox;
+    @FXML private ChoiceBox<String> genderChoiceBox;
 
     @FXML private Button submitButton;
     @FXML private Button clearButton;
@@ -43,7 +45,11 @@ public class RegistrationController extends BaseController {
     public void attachEvents() {
         bindResponseLabelVisibility();
         setupTooltips();
-        sexChoiceBox.getItems().addAll("Male", "Female", "Others", "Prefer Not to Say");
+        
+        // Populate dropdowns
+        sexChoiceBox.getItems().addAll("Male", "Female", "Intersex", "Prefer Not to Say");
+        genderChoiceBox.getItems().addAll("Cisgender", "Transgender", "Non-binary", "Prefer Not to Say");
+        relationshipStatusBox.getItems().addAll("Single", "In a Relationship", "Prefer Not to Say");
 
         // Button handling
         submitButton.setOnAction(event -> onSubmit());
@@ -88,9 +94,11 @@ public class RegistrationController extends BaseController {
         String username = usernameField.getText();
         String password = passwordField.getText();
         String confirmedPassword = confirmPasswordField.getText();
-        String sex=sexChoiceBox.getValue();
+        String sex = sexChoiceBox.getValue();
+        String gender = genderChoiceBox.getValue();
+        String relationshipStatus = relationshipStatusBox.getValue();
 
-        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty() || sex==null) {
+        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty() || sex == null || relationshipStatus == null || gender == null) {
             displayError("Please fill in all fields");
         } else if (username.length() < 6 || username.length() > 20) {
             displayError("Username must be between 6 and 20 characters.");
@@ -101,6 +109,7 @@ public class RegistrationController extends BaseController {
         } else if (!validPassword(password)) {
             displayError(PASSWORD_STRENGTH_TEXT);
         } else {
+            // Note: DB schema might need updating to store relationship status if not already present
             attemptRegistration(username, password, sex);
         }
     }
@@ -114,6 +123,8 @@ public class RegistrationController extends BaseController {
         passwordField.clear();
         confirmPasswordField.clear();
         sexChoiceBox.getSelectionModel().clearSelection();
+        genderChoiceBox.getSelectionModel().clearSelection();
+        relationshipStatusBox.getSelectionModel().clearSelection();
     }
 
     // Creates and displays terms and conditions
