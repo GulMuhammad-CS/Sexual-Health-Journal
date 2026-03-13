@@ -1,9 +1,16 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.TopicRanking;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class SettingsController extends BaseController {
 
@@ -58,16 +65,56 @@ public class SettingsController extends BaseController {
     }
     
     private void onSave() {
-        // TODO: based on certain settings, check to confirm saving selection
+        // TODO: check certain settings to double check user intent - e.g. opting out deletes all journal processing
+        // confirmUserIntent();
+        try {
+            String jsonString = null;
+            
+            // Only serialize manual topic rankings if the user has opted out of AI processing
+            if (!processingCheck.isSelected()) {
+                // Convert UI strings back to ENUM names for storage
+                List<String> rankedEnums = rankedTopicsList.getItems().stream()
+                        .map(this::toEnumName)
+                        .collect(Collectors.toList());
+                        
+                List<String> excludedEnums = excludedTopicsList.getItems().stream()
+                        .map(this::toEnumName)
+                        .collect(Collectors.toList());
+                        
+                TopicRanking topicRanking = new TopicRanking(rankedEnums, excludedEnums);
 
-        // TODO: take items selected in UI
+                // Serialize to JSON
+                ObjectMapper objectMapper = new ObjectMapper();
+                jsonString = objectMapper.writeValueAsString(topicRanking);
+                
+                System.out.println("Serialized Topic Ranking (Enum Names): " + jsonString);
+            } else {
+                System.out.println("AI Processing enabled - skipping manual topic ranking serialization.");
+            }
 
-        // TODO: creation of topic ranking object that gets converted to JSON using jackson
-        displaySuccess("Settings saved successfully.");
+            // TODO: Save all settings (including jsonString) to DB preferences
+            // TODO: create/reuse a method in USER.java that refreshes their preferences from the DB or just update manually here
+            
+            displaySuccess("Settings saved successfully");
+
+        } catch (JsonProcessingException e) {
+            displayError("Failed to save settings: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    // Helper to convert UI String back to Enum name
+    private String toEnumName(String displayName) {
+        for (JournalTopic topic : JournalTopic.values()) {
+            if (topic.getTopicName().equals(displayName)) {
+                return topic.name();
+            }
+        }
+        return displayName;
     }
 
     public void setupCurrentSettings() {
-        // Calls to DB etc.
+        // TODO:Populate current settings layout based on *current* user object
     }
 
     private void populateTopics() {
