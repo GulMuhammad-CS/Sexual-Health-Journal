@@ -5,6 +5,10 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.PieChart?>
 <ScrollPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.DigestController"
             hbarPolicy="NEVER" fitToWidth="true">
@@ -44,7 +48,7 @@
          </VBox>
 
          <VBox alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card"
-               VBox.vgrow="ALWAYS" fillWidth="true">
+               VBox.vgrow="ALWAYS" fillWidth="true" fx:id="doctorSection">
             <padding>
                <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
             </padding>
@@ -56,8 +60,7 @@
                       styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS" maxWidth="Infinity" />
          </VBox>
 
-         <VBox fx:id="StatsSection" alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card"
-               VBox.vgrow="ALWAYS" fillWidth="true" spacing="8.0">
+         <VBox fx:id="StatsSection" alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card" VBox.vgrow="ALWAYS" fillWidth="true" spacing="8.0">
             <padding>
                <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
             </padding>
@@ -65,8 +68,20 @@
             <Label fx:id="MostWrapped" styleClass="h4" text="Your most talked about topic:" wrapText="true" />
             <Label fx:id="SadWrapped" styleClass="h4" text="Your most negatively talked about topic:" wrapText="true" />
             <Label fx:id="LongestWrapped" styleClass="h4" text="It's been a while since you talked about:" wrapText="true" />
+            </VBox>
+         <VBox fx:id="Graph1" alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card" VBox.vgrow="ALWAYS" fillWidth="true" spacing="8.0">
+            <LineChart fx:id="lineChart" title="Mood tracker">
+               <xAxis>
+                  <CategoryAxis label="Date"/>
+               </xAxis>
+               <yAxis>
+                  <NumberAxis label="Mood" autoRanging="false" lowerBound="0" upperBound="10" tickUnit="1"/>
+               </yAxis>
+            </LineChart>
          </VBox>
-
+         <VBox fx:id="Graph2" alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card" VBox.vgrow="ALWAYS" fillWidth="true" spacing="8.0">
+            <PieChart fx:id="pieChart" title="Most Frequent Topics" />
+         </VBox>
       </VBox>
    </content>
 </ScrollPane>

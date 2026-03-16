@@ -1,5 +1,8 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 
+import javafx.collections.ObservableList;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
@@ -15,11 +18,15 @@ import java.util.Map;
 public class Digest {
     private final Map<String, TopicAnalysis> monthlyAnalysis;
     private final List<List<String>> messages;
+    private XYChart.Series<String,Number> moodPairs;
+    private ObservableList<PieChart.Data> pieData;
     private App app;
-    public Digest(Map<String, TopicAnalysis> monthlyAnalysis, List<List<String>> messages, App app) {
+    public Digest(Map<String, TopicAnalysis> monthlyAnalysis, List<List<String>> messages, XYChart.Series<String,Number> mp, ObservableList<PieChart.Data> pieData, App app) {
         this.monthlyAnalysis = monthlyAnalysis;
         this.messages = messages;
         this.app = app;
+        this.moodPairs = mp;
+        this.pieData=pieData;
     }
     public Map<String, TopicAnalysis> getMonthlyAnalysis() {
         System.out.println(this.monthlyAnalysis);
@@ -75,5 +82,10 @@ public class Digest {
             }
         }
         return least != null ? least.getKey() : null;
+    } public XYChart.Series<String,Number> getMoodPairs(){
+        return this.moodPairs;
+    }public ObservableList<PieChart.Data> getPieData(){
+        return this.pieData;
     }
+
 }
