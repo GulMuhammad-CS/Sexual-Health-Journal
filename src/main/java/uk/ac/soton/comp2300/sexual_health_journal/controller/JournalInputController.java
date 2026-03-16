@@ -171,7 +171,6 @@ public class JournalInputController extends BaseController {
     // Attempts to save a journal entry in the database
     private void saveJournalEntry(String content) {
         try {
-            // TODO: Process journal entry with ML.
             List<String> topics = new ArrayList<>();
             // Executes Journal Save Query
             JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey(), mood);

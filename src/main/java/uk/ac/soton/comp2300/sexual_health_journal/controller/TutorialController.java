@@ -136,12 +136,7 @@ public class TutorialController extends BaseController {
                     featureImageView.setImage(null);
                 } else {
                     featureImageView.setImage(image);
-                    // TODO: fix slight bugginess in image scaling
-                    // Bind the ImageView's fit properties to its parent container (VBox)
-                    // We need to look up the parent, but since we wrapped it in a VBox in FXML, 
-                    // we can bind to tutorialCard width/height, but scaled down so it fits.
-                    
-                    // A better way is to bind the fit width/height to the parent VBox width/height minus padding
+
                     if (featureImageView.getParent() instanceof VBox) {
                        VBox parent = (VBox) featureImageView.getParent();
                        // Use bindings to dynamically scale the image to fill the available space in its container
