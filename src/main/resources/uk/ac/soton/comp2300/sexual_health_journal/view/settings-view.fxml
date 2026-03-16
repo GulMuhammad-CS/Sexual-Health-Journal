@@ -46,8 +46,11 @@
                     <Label text="Relationship Status:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
                     <ChoiceBox fx:id="relationshipStatusBox" prefWidth="200.0" GridPane.rowIndex="1" GridPane.columnIndex="1" />
 
-                    <Label text="Privacy &amp; Data:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                    <VBox spacing="8.0" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                    <Label text="Gender Identity:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                    <ChoiceBox fx:id="genderChoiceBox" prefWidth="200.0" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                    <Label text="Privacy &amp; Data:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                    <VBox spacing="8.0" GridPane.rowIndex="3" GridPane.columnIndex="1">
                         <CheckBox fx:id="processingCheck" text="Opt-in to AI Journal Processing" />
                         <CheckBox fx:id="deleteCheck" text="Auto-delete journals after 90 days" />
                     </VBox>

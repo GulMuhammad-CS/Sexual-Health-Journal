@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 public class JournalQueries {
 
@@ -47,5 +48,9 @@ public class JournalQueries {
     // Uses helper function in Database to remove a journal entry based on userid and date
     public void removeJournalEntry(int userid, String date) throws Exception {
         database.removeJournalEntry(userid, date);
+    }
+    public Map<String, Integer> getMoodPairs(int userid) throws SQLException {
+        String sql = "SELECT Date, MoodMeter FROM JournalEntries WHERE UserID = ? ORDER BY Date DESC LIMIT 10;";
+        return database.getMoodPairs(userid, sql);
     }
 }

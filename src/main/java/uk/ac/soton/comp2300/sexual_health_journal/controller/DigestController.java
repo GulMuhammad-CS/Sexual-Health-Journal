@@ -1,6 +1,8 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.PieChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -32,6 +34,15 @@ public class DigestController extends BaseController {
     private Label LongestWrapped;
     @FXML
     private VBox StatsSection;
+    @FXML
+    private LineChart<String, Number> lineChart;
+    @FXML
+    private VBox Graph1;
+    @FXML
+    private VBox Graph2;
+    @FXML
+    private VBox doctorSection;
+    @FXML private PieChart pieChart;
 
     @Override
     public void attachEvents() {
@@ -46,22 +57,31 @@ public class DigestController extends BaseController {
             if (user.getPreferences().isJournalProcessing() == false) {
                 titleLabel.setText("You have opted out of processing");
                 digestBox1.setText("Unfortunately due to your account settings, we are unable to provide key themes from your entries");
-                digestBox2.setText("To change this please go into account settings and save changes to 'Opt Into Journal Processing'");
+                digestBox2.setVisible(false);
                 copyButton.setDisable(true);
+                doctorSection.setVisible(false);
                 StatsSection.setVisible(false);
+                Graph1.setVisible(false);
+                Graph2.setVisible(false);
             } else if (entries == null || entries.isEmpty()) {
-                titleLabel.setText("No journal  entries yet");
+                titleLabel.setText("No journal entries yet");
                 digestBox1.setText("You haven't written any journal entries yet. Start journaling to see your monthly digest!");
-                digestBox2.setText("You haven't written any journal entries yet. Start journaling to see your monthly digest!");
+                digestBox2.setVisible(false);
+                doctorSection.setVisible(false);
                 copyButton.setDisable(true);
                 StatsSection.setVisible(false);
-
+                Graph1.setVisible(false);
+                Graph2.setVisible(false);
             } else {
                 DigestGenerator dg = new DigestGenerator(app);
                 Digest d = dg.generateDigest();
                 List<List<String>> messages = d.getMessages();
                 System.out.println(d.getMonthlyAnalysis());
                 StatsSection.setVisible(true);
+                doctorSection.setVisible(true);
+                Graph1.setVisible(true);
+                Graph2.setVisible(true);
+                digestBox2.setVisible(true);
                 String digest1Text = "", digest2Text = "";
                 for (String item : messages.get(0)) {
                     if (item != null && !item.isBlank()) {
@@ -75,9 +95,12 @@ public class DigestController extends BaseController {
                 }
                 digestBox1.setText(digest1Text);
                 digestBox2.setText(digest2Text);
+                lineChart.getData().add(d.getMoodPairs());
+                pieChart.setData(d.getPieData());
                 MostWrapped.setText("• Your most talked about topic is: " + d.getMostFrequent());
                 SadWrapped.setText("• You've spoken most negatively about: " + d.getMostNegative());
                 LongestWrapped.setText("• It's been the longest since you've talked about: " + d.getLongestTime(database.getJournalEntriesByUserID(app.getCurrentUser().getUserID()), app.getSecretKey()));
+
             }
         } catch (Exception e) {
             displayError("Failed to load digest. Please try again.");

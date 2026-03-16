@@ -22,6 +22,7 @@ module uk.ac.soton.comp2300.sexual_health_journal {
     requires org.jspecify;
     requires org.apache.commons.codec;
 
+    opens uk.ac.soton.comp2300.sexual_health_journal.model.data to com.fasterxml.jackson.databind;
     opens uk.ac.soton.comp2300.sexual_health_journal.model.services to com.fasterxml.jackson.databind;
     opens uk.ac.soton.comp2300.sexual_health_journal to javafx.fxml;
     opens uk.ac.soton.comp2300.sexual_health_journal.controller to javafx.fxml;
