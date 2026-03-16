@@ -10,8 +10,9 @@ public class User {
     private String sex;
     private Preferences preferences;
     private String relationshipStatus;
+    private String genderIdentity;
 
-    public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences, String relationshipStatus) {
+    public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences, String relationshipStatus,  String genderIdentity) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
@@ -19,15 +20,17 @@ public class User {
         this.preferences = preferences;
         this.sex=sex;
         this.relationshipStatus=relationshipStatus;
+        this.genderIdentity=genderIdentity;
     }
 
-    public User(int userID, String userName, String hash, String saltHash, String sex, String relationshipStatus) {
+    public User(int userID, String userName, String hash, String saltHash, String sex, String relationshipStatus, String genderIdentity) {
         this.userID = userID;
         this.userName = userName;
         this.hash = hash;
         this.saltHash = saltHash;
         this.sex=sex;
         this.relationshipStatus=relationshipStatus;
+        this.genderIdentity=genderIdentity;
     }
     public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences) {
         this.userID = userID;
@@ -67,6 +70,7 @@ public class User {
     public Preferences getPreferences() {return preferences;}
     public String getSex() {return sex;}
     public String getRelationshipStatus() {return relationshipStatus;}
+    public String getGenderIdentity() {return genderIdentity;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -82,6 +86,7 @@ public class User {
     public void setPreferences(Preferences preferences) {this.preferences = preferences;}
     public void setSex (String sex) {this.sex=sex;}
     public void setRelationshipStatus(String relationshipStatus) {this.relationshipStatus=relationshipStatus;}
+    public void setGenderIdentity(String genderIdentity) {this.genderIdentity=genderIdentity;}
     @Override
     public String toString() {
         return "User{"+

@@ -15,6 +15,9 @@ public class Encryption {
 
     // Encryption method - takes the users Secret Key and data, and encrypts it, returning a byte array
     public static byte[] encrypt(SecretKey userKey, String data) throws Exception {
+        if (data == null || data.trim().isEmpty()) {
+            return null;
+        }
         byte[] dataInBytes = data.getBytes();
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         encryptionCipher.init(Cipher.ENCRYPT_MODE, userKey);
