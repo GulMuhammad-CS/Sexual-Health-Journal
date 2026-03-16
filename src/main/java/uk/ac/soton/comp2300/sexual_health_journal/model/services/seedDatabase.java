@@ -6,9 +6,6 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.ResourceQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.TopicQueries;
 
-import java.io.File;
-import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -34,10 +31,10 @@ public class seedDatabase {
                 "Contraception", // prioritise
                 "Pregnancy & Fertility",
                 "Sexual Function",
-                "Emotional Wellbeing", // prioritise
-                "Relationship Dynamics", // prioritise
+                "Emotional Wellbeing",
+                "Relationship Dynamics",
                 "Dating & New Partners",
-                "Body Image",    // prioritise
+                "Body Image",
                 "Sexual Identity",
                 "Medical Maintenance"
         );
@@ -48,65 +45,98 @@ public class seedDatabase {
 
 
     /// Add the resources corresponding to the topics!
-    /// TODO: These need to be curated properly
     private void seedResources() throws SQLException {
 
-        // ── Physical Health ──
+        // ── Physical Health ── PRIORITISED
 
         resourceQueries.addResource(  // NEUTRAL, ALL
                 List.of("Physical Health"),
                 "Learn About STIs",
                 "Common signs and symptoms of sexually transmitted infections",
-                "If you notice unusual discharge, sores, or pain, get tested as soon as possible",
-                "sti-symptoms.png",
-                "You've noticed something unusual and are worried it could be an STI...",
-                "https://example.com/sti-symptoms",
+                ".....",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/conditions/sexually-transmitted-infections-stis/",
                 "ALL",
                 "NEUTRAL"
         );
 
 
-
-        // ── Contraception ──
-
-        resourceQueries.addResource( // NEUTRAL, MALE
-                List.of("Contraception"),
-                "Condom Guide",
-                "Everything you need to know about using condoms effectively",
-                "Always check the expiry date and use correctly",
-                "condom.png",
-                "You're about to have sex for the first time...",
-                "https://example.com/condoms",
-                "MALE",
-                "NEUTRAL"
-        );
-        resourceQueries.addResource( // NEUTRAL, FEMALE
-                List.of("Contraception"),
-                "The Pill Guide",
-                "How combined oral contraceptives work and what to do if you miss a dose",
-                "Take at the same time every day for maximum effectiveness",
-                "pill.png",
-                "You've just started taking the pill...",
-                "https://example.com/pill",
-                "FEMALE",
-                "NEUTRAL"
-        );
-
         resourceQueries.addResource(  // NEGATIVE, ALL
-                List.of("Contraception"),
-                "Emergency Contraception",
-                "What to do if contraception fails or is missed",
-                "Most effective the sooner it is taken after unprotected sex",
-                "emergency.png",
-                "You've had unprotected sex and are worried about pregnancy...",
-                "https://example.com/emergency-contraception",
+                List.of("Physical Health"),
+                "HIV Guide",
+                "Information on HIV",
+                "......",
+                "sh24.png",
+                "",
+                "https://sh24.org.uk/stis/hiv",
                 "ALL",
                 "NEGATIVE"
         );
 
-        // ── Pregnancy & Fertility ──
 
-        //TODO: Add positive Pregnancy resource
+
+
+
+        // ── Contraception ── PRIORITISED
+
+        resourceQueries.addResource( // NEUTRAL, MALE
+                List.of("Contraception"),
+                "Condom Guide",
+                "Everything you need to know about Condoms.",
+                "...........",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/healthy-living/contraception/condoms",
+                "MALE",
+                "NEUTRAL"
+        );
+
+        resourceQueries.addResource( // NEUTRAL, ALL
+                List.of("Contraception"),
+                "General Guide To Contraception",
+                "All you need to know about contraception",
+                "......",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/contraception",
+                "ALL",
+                "NEUTRAL"
+        );
+
+        resourceQueries.addResource(  // NEGATIVE, FEMALE
+                List.of("Contraception"),
+                "Emergency Contraception",
+                "A guide on the emergency pill",
+                "......",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/contraception/emergency-contraception",
+                "FEMALE",
+                "NEGATIVE"
+        );
+
+        resourceQueries.addResource(  // NEUTRAL, FEMALE
+                List.of("Contraception"),
+                "A Guide to The Pill",
+                "A guide on the combined pill",
+                "......",
+                "sh24.png",
+                "",
+                "https://sh24.org.uk/contraception/combined-pill",
+                "FEMALE",
+                "NEUTRAL"
+        );
+
+
+
+
+
+
+
+
+        // ── Pregnancy & Fertility ── PRIORITISED
+
         resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
                 "Fertility Awareness",
@@ -234,7 +264,7 @@ public class seedDatabase {
                 "Recognising Unhealthy Relationships",
                 "Warning signs that a relationship may be harmful",
                 "If you feel controlled or afraid, reach out for support",
-                "img.png",
+                "nhs.png",
                 "You're wondering whether your relationship is normal...",
                 "https://example.com/unhealthy-relationships",
                 "ALL",

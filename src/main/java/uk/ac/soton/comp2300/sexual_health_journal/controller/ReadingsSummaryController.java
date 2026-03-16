@@ -52,9 +52,9 @@ public class ReadingsSummaryController extends BaseController {
         static {
             Map<String, Integer> map = new HashMap<>();
             map.put("Pregnancy & Fertility", 10);
-            map.put("Medical Maintenance", 9);
             map.put("Physical Health", 8);
             map.put("Contraception", 7);
+            map.put("Medical Maintenance", 5);
             map.put("Emotional Wellbeing", 2);
             map.put("Relationship Dynamics", 5);
             map.put("Sexual Function", 2);
@@ -191,7 +191,8 @@ public class ReadingsSummaryController extends BaseController {
 
             // Sorts the resources and produces a list of them based on their scores from the resourceScores Map
             List<Resource> sortedResources = resourceScores.entrySet().stream()
-                    .sorted(Map.Entry.<Resource, Double>comparingByValue().reversed())
+                    .sorted(Map.Entry.<Resource, Double>comparingByValue().reversed()
+                            .thenComparing(e -> e.getKey().getresourceTitle()))
                     .map(Map.Entry::getKey)
                     .distinct()
                     .collect(Collectors.toList());
