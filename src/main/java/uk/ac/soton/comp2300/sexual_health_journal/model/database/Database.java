@@ -7,7 +7,9 @@ import javax.crypto.SecretKey;
 import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -403,6 +405,20 @@ public class Database {
         // Reset autoincrement counters
         executeUpdate("DELETE FROM sqlite_sequence WHERE name='Resources'");
         executeUpdate("DELETE FROM sqlite_sequence WHERE name='Topics'");
+    }//This is needed to populate the line chart
+    public Map<String, Integer> getMoodPairs(int userID, String query) throws SQLException {
+        Map<String, Integer> moodByDate = new LinkedHashMap<>();
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, userID);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    moodByDate.put(resultSet.getString("Date"), resultSet.getInt("MoodMeter"));
+                }
+            }
+        }
+        return moodByDate;
     }
 }
 

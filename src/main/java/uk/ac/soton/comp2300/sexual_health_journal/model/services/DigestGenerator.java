@@ -1,5 +1,9 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
 import org.jspecify.annotations.NonNull;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
@@ -37,6 +41,8 @@ public class DigestGenerator {
                     throw new RuntimeException(e);
                 }
             }
+        }if(returnList.size()<4){
+
         }
         return returnList;
     }
@@ -60,11 +66,33 @@ public class DigestGenerator {
         }
         return monthlyMap;
     }
+    public XYChart.Series<String, Number> getChart() {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Daily Mood");
+
+        try {
+            JournalQueries queries = new JournalQueries(database);
+            Map<String, Integer> moodPairs = queries.getMoodPairs(app.getCurrentUser().getUserID());
+
+            List<Map.Entry<String, Integer>> entries = new ArrayList<>(moodPairs.entrySet());
+            Collections.reverse(entries);
+
+            for (Map.Entry<String, Integer> entry : entries) {
+                series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        return series;
+    }
 
     public Digest generateDigest() {
         Map<String, TopicAnalysis> monthlyAnalysis = generateDigestForMonth();
         List<List<String>> messages = generateMessages(monthlyAnalysis);
-        return new Digest(monthlyAnalysis, messages, app);
+        XYChart.Series<String,Number> moodPairs=this.getChart();
+        ObservableList<PieChart.Data> pieData=this.getTopicFrequencyPieData();
+        return new Digest(monthlyAnalysis, messages, moodPairs,pieData,app);
     }
 
     private List<List<String>> generateMessages(Map<String, TopicAnalysis> monthlyPoll) {
@@ -106,5 +134,30 @@ public class DigestGenerator {
         returnStr.add(returnThemes.subList(0, Math.min(2, returnThemes.size())));
         returnStr.add(returnDoctor);
         return returnStr;
+    }
+    private ObservableList<PieChart.Data> getTopicFrequencyPieData() {
+        List<JournalEntry> allEntries = app.getPreviousJournals();
+        List<JournalEntry> lastTen = allEntries.subList(Math.max(0, allEntries.size() - 10), allEntries.size());
+
+        Map<String, Integer> frequencyMap = new HashMap<>();
+        for (JournalEntry entry : lastTen) {
+            try {
+                Map<String, TopicAnalysis> analysis = entry.getAnalysisMap(app.getSecretKey());
+                if (analysis == null) continue;
+                for (Map.Entry<String, TopicAnalysis> e : analysis.entrySet()) {
+                    frequencyMap.merge(e.getKey(), e.getValue().getFrequency(), Integer::sum);
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList();
+        for (Map.Entry<String, Integer> e : frequencyMap.entrySet()) {
+            if (e.getValue() > 0) {
+                pieData.add(new PieChart.Data(e.getKey(), e.getValue()));
+            }
+        }
+        return pieData;
     }
 }
