@@ -204,6 +204,8 @@
                             <!-- Gap before disclaimer -->
                             <Region prefHeight="14.0" />
 
+                            <!-- Dismiss button — muted, below card -->
+
                             <!-- ── AI Disclaimer (shown only when AI-personalised) ── -->
                             <HBox fx:id="disclaimerBox"
                                   alignment="CENTER_LEFT"
@@ -225,6 +227,19 @@
                                            maxWidth="Infinity"
                                            HBox.hgrow="ALWAYS"
                                            styleClass="subtitle-label" />
+                                </children>
+                            </HBox>
+
+                            <HBox alignment="CENTER">
+                                <children>
+                                    <Button fx:id="dismissButton" mnemonicParsing="false"
+                                            text="✕  Not relevant to me"
+                                            styleClass="button"
+                                            style="-fx-text-fill: -fx-text-secondary;
+                                            -fx-background-color: secondary;
+                                            -fx-border-color: -fx-color-bg-panel;
+                                            -fx-font-size: 11.5px;
+                                            -fx-cursor: hand;" />
                                 </children>
                             </HBox>
 

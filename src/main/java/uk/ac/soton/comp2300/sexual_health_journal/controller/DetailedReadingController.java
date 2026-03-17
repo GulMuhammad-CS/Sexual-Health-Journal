@@ -29,6 +29,10 @@ public class DetailedReadingController extends BaseController {
     @FXML private VBox imageContainer;
     @FXML private ImageView resourceImage;
 
+    @FXML private Button dismissButton;
+
+
+
     private Resource resource;
 
     /**
@@ -56,6 +60,11 @@ public class DetailedReadingController extends BaseController {
     private void populate() {
         // Title
         titleLabel.setText(resource.getresourceTitle());
+
+        dismissButton.setOnAction(event -> {
+            app.dismissResource(resource.getResourceID());
+            app.switchToReadingSummary();
+        });
 
         // Summary (used as subtitle/tagline in the card header)
         String summary = resource.getSummary();

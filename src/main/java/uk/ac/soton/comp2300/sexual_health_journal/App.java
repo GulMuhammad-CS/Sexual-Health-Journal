@@ -18,7 +18,9 @@ import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class App extends Application {
     // Attributes required across application
@@ -29,6 +31,13 @@ public class App extends Application {
     private Database database;
     private JournalProcessor journalProcessor;
     private SecretKey secretKey;
+
+    private final Set<Integer> dismissedResourceIds = new HashSet<>();
+
+    public Set<Integer> getDismissedResourceIds() { return dismissedResourceIds; }
+
+    public void dismissResource(int resourceId) { dismissedResourceIds.add(resourceId); }
+
 
     public void setSecretKey(SecretKey secretKey) {
         this.secretKey = secretKey;
@@ -185,5 +194,7 @@ public class App extends Application {
     public void resetLogins() {
         this.currentUser = null;
         this.secretKey = null;
+        this.dismissedResourceIds.clear();
+
     }
 }

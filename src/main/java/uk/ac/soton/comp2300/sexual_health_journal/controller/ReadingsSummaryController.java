@@ -29,6 +29,8 @@ public class ReadingsSummaryController extends BaseController {
     @FXML private Label pageIndicatorLabel;
     @FXML private Label aiDisclaimerLabel;
 
+    @FXML private Button dismissButton;
+
     private List<Resource> resources = new ArrayList<>();
     private int currentIndex = 0;
 
@@ -71,6 +73,7 @@ public class ReadingsSummaryController extends BaseController {
         prevButton.setOnAction(event -> showPrevious());
         nextButton.setOnAction(event -> showNext());
         viewReadingButton.setOnAction(event -> viewCurrentReading());
+        dismissButton.setOnAction(event -> dismissCurrentReading());
 
         loadResources();
         updateCarousel();
@@ -134,11 +137,20 @@ public class ReadingsSummaryController extends BaseController {
         }
 
 
+        resources.removeIf(r -> app.getDismissedResourceIds().contains(r.getResourceID()));
         if (resources.isEmpty() && emptyStateMessage == null) {
             emptyStateMessage = "No relevant resources found for your topics. Try writing more journal entries.";
         }
     }
 
+    private void dismissCurrentReading() {
+        if (resources.isEmpty()) return;
+        Resource current = resources.get(currentIndex);
+        app.dismissResource(current.getResourceID());
+        resources.remove(currentIndex);
+        if (currentIndex >= resources.size() && currentIndex > 0) currentIndex--;
+        updateCarousel();
+    }
 
 
     // Returns a List of Ordered Resources in terms of relevancy to the user
