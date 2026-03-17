@@ -3,7 +3,6 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.services;
 import org.junit.jupiter.api.*;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.*;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
-import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
 import javax.crypto.SecretKey;
 import java.io.File;
@@ -11,7 +10,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -1152,7 +1150,7 @@ public class DatabaseTest {
         assertThrows(SQLException.class, () ->
                 db.addResource(
                         List.of("NonExistentTopic"),
-                        "Title", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                        "Title", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                         "All", "Neutral"
                 ));
     }
@@ -1166,7 +1164,7 @@ public class DatabaseTest {
         try {
             db.addResource(
                     List.of("ValidTopic", "InvalidTopic"),
-                    "Rollback Test", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                    "Rollback Test", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                     "All", "Neutral"
             );
             fail("Should have thrown SQLException");
@@ -1187,7 +1185,7 @@ public class DatabaseTest {
 
         db.addResource(
                 List.of("Testing"),
-                "Test Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "Test Resource", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                 "All", "Neutral"
         );
 
@@ -1250,7 +1248,7 @@ public class DatabaseTest {
         for (int i = 0; i < sexValues.length; i++) {
             db.addResource(
                     List.of("SentimentTest"),
-                    "Resource " + i, "Summary", "Advice", "img.png", "Scenario",
+                    "Resource " + i, "Summary", "Advice", "nhs.png", "Scenario",
                     "https://example.com/" + i,
                     sexValues[i], sentimentValues[i]
             );
@@ -1301,7 +1299,7 @@ public class DatabaseTest {
         db.addTopic("CaseTopic");
         db.addResource(
                 List.of("CaseTopic"),
-                "Case Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "Case Resource", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                 "All", "Neutral"
         );
 
@@ -1343,7 +1341,7 @@ public class DatabaseTest {
         db.addTopic("SafeResource");
         db.addResource(
                 List.of("SafeResource"),
-                "Resource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "Resource", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                 "All", "Neutral"
         );
 
@@ -1358,9 +1356,9 @@ public class DatabaseTest {
         db.addTopic("TopicX");
         db.addTopic("TopicY");
 
-        db.addResource(List.of("TopicX"), "Resource X", "Sum", "Adv", "img.png", "Scen", "https://x.com",
+        db.addResource(List.of("TopicX"), "Resource X", "Sum", "Adv", "nhs.png", "Scen", "https://x.com",
                 "Male", "Negative");
-        db.addResource(List.of("TopicY"), "Resource Y", "Sum", "Adv", "img.png", "Scen", "https://y.com",
+        db.addResource(List.of("TopicY"), "Resource Y", "Sum", "Adv", "nhs.png", "Scen", "https://y.com",
                 "Female", "Positive");
 
         List<Resource> xResources = db.getResourcesForTopic("TopicX");
@@ -1384,7 +1382,7 @@ public class DatabaseTest {
         db.addTopic("ClearTopic2");
         db.addResource(
                 List.of("ClearTopic1", "ClearTopic2"),
-                "ClearResource", "Summary", "Advice", "img.png", "Scenario", "https://example.com",
+                "ClearResource", "Summary", "Advice", "nhs.png", "Scenario", "https://example.com",
                 "All", "Neutral"
         );
 
@@ -1420,7 +1418,7 @@ public class DatabaseTest {
 
         // Add some resources/topics
         db.addTopic("TempTopic");
-        db.addResource(List.of("TempTopic"), "Temp", "Sum", "Adv", "img.png", "Scen", "https://temp.com",
+        db.addResource(List.of("TempTopic"), "Temp", "Sum", "Adv", "nhs.png", "Scen", "https://temp.com",
                 "All", "Neutral");
 
         db.clearDatabase();
@@ -1442,14 +1440,14 @@ public class DatabaseTest {
     @DisplayName("clearDatabase allows re-insertion of topics and resources")
     void testClearDatabaseThenReinsert() throws SQLException {
         db.addTopic("OldTopic");
-        db.addResource(List.of("OldTopic"), "Old", "Sum", "Adv", "img.png", "Scen", "https://old.com",
+        db.addResource(List.of("OldTopic"), "Old", "Sum", "Adv", "nhs.png", "Scen", "https://old.com",
                 "All", "Neutral");
 
         db.clearDatabase();
 
         // Re-insert
         db.addTopic("NewTopic");
-        db.addResource(List.of("NewTopic"), "New", "Sum", "Adv", "img.png", "Scen", "https://new.com",
+        db.addResource(List.of("NewTopic"), "New", "Sum", "Adv", "nhs.png", "Scen", "https://new.com",
                 "All", "Positive");
 
         List<Topic> topics = db.getAllTopics();
@@ -1579,7 +1577,7 @@ public class DatabaseTest {
         // Add resource linked to both topics
         db.addResource(
                 List.of("Lifecycle1", "Lifecycle2"),
-                "Lifecycle Resource", "Summary", "Advice", "img.png", "Scenario",
+                "Lifecycle Resource", "Summary", "Advice", "nhs.png", "Scenario",
                 "https://lifecycle.com",
                 "All", "Positive"
         );
