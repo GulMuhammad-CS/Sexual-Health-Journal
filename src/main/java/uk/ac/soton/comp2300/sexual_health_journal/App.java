@@ -161,9 +161,10 @@ public class App extends Application {
     }
 
     public void switchToTutorialView() {
-        loadBaseLayout();
+        // Clear the base layout so the tutorial takes up the full screen
+        clearBaseLayout();
         TutorialView view = new TutorialView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        scene.setRoot(view.getRoot());
     }
 
     // This function is used to generate a list of just the journal entries relevant to the user,
