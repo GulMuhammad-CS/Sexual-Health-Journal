@@ -1,10 +1,253 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane prefHeight="580.0" prefWidth="700.0" styleClass="root"
+            xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="uk.ac.soton.comp2300.sexual_health_journal.controller.DetailedReadingController">
+
     <children>
-        <Button layoutX="262.0" layoutY="188.0" mnemonicParsing="false" text="Detailed Reading Page" textFill="RED" />
+        <VBox spacing="0.0"
+              AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+
+            <!-- ── Top Navigation Bar ── -->
+            <HBox alignment="CENTER_LEFT" spacing="0.0"
+                  style="-fx-background-color: -fx-color-bg-panel;
+                         -fx-border-color: transparent transparent -fx-color-med transparent;
+                         -fx-border-width: 0 0 1.5px 0;">
+                <padding>
+                    <Insets bottom="12.0" left="28.0" right="28.0" top="12.0" />
+                </padding>
+                <children>
+
+                    <Button fx:id="backButton" mnemonicParsing="false"
+                            text="‹  Back to Readings"
+                            styleClass="button">
+                        <tooltip><Tooltip text="Return to the suggested readings carousel" /></tooltip>
+                    </Button>
+
+                    <Region HBox.hgrow="ALWAYS" />
+
+                </children>
+            </HBox>
+
+            <!-- ── Scrollable Body ── -->
+            <ScrollPane fitToWidth="true" styleClass="modern-scroll-pane"
+                        VBox.vgrow="ALWAYS"
+                        style="-fx-border-color: transparent; -fx-border-width: 0;">
+                <content>
+                    <VBox alignment="TOP_CENTER" spacing="0.0"
+                          style="-fx-background-color: -fx-color-bg-main;">
+                        <padding>
+                            <Insets bottom="50.0" left="55.0" right="55.0" top="32.0" />
+                        </padding>
+                        <children>
+
+                            <!-- ── Main Content Card ── -->
+                            <VBox styleClass="content-card" spacing="0.0">
+
+                                <!-- Card Header — tinted panel background -->
+                                <HBox alignment="CENTER_LEFT" spacing="18.0"
+                                      style="-fx-background-color: -fx-color-bg-panel;
+                                             -fx-background-radius: 10px 10px 0 0;
+                                             -fx-border-color: transparent transparent -fx-color-med transparent;
+                                             -fx-border-width: 0 0 1.5px 0;">
+                                    <padding>
+                                        <Insets bottom="20.0" left="30.0" right="30.0" top="24.0" />
+                                    </padding>
+                                    <children>
+
+                                        <!-- Site logo — hidden when no image -->
+                                        <VBox fx:id="imageContainer"
+                                              alignment="CENTER"
+                                              managed="false" visible="false"
+                                              style="-fx-background-color: #FFFFFF;
+                                                     -fx-background-radius: 8px;
+                                                     -fx-border-color: -fx-color-med;
+                                                     -fx-border-radius: 8px;
+                                                     -fx-border-width: 1.5px;
+                                                     -fx-min-width: 64px;  -fx-max-width: 64px;
+                                                     -fx-min-height: 64px; -fx-max-height: 64px;">
+                                            <padding>
+                                                <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
+                                            </padding>
+                                            <children>
+                                                <ImageView fx:id="resourceImage"
+                                                           fitWidth="52.0" fitHeight="52.0"
+                                                           preserveRatio="true" smooth="true" />
+                                            </children>
+                                        </VBox>
+
+                                        <!-- Title + summary -->
+                                        <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label fx:id="titleLabel"
+                                                       text="Resource Title"
+                                                       styleClass="h1"
+                                                       wrapText="true"
+                                                       maxWidth="Infinity" />
+                                                <Label fx:id="summaryLabel"
+                                                       text="A brief overview of this resource."
+                                                       wrapText="true"
+                                                       maxWidth="Infinity"
+                                                       styleClass="subtitle-label" />
+                                            </children>
+                                        </VBox>
+
+                                    </children>
+                                </HBox>
+
+                                <!-- Card Body -->
+                                <VBox spacing="22.0">
+                                    <padding>
+                                        <Insets bottom="30.0" left="30.0" right="30.0" top="24.0" />
+                                    </padding>
+                                    <children>
+
+                                        <!-- About Section -->
+                                        <VBox spacing="10.0">
+                                            <children>
+                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                    <children>
+                                                        <Label text="◈"
+                                                               style="-fx-text-fill: -fx-color-accent; -fx-font-size: 16px; -fx-font-weight: bold;" />
+                                                        <Label text="About This Resource"
+                                                               styleClass="h3" />
+                                                    </children>
+                                                </HBox>
+                                                <Label fx:id="adviceLabel"
+                                                       text="Advice information will appear here."
+                                                       wrapText="true"
+                                                       maxWidth="Infinity"
+                                                       styleClass="card-description"
+                                                       style="-fx-line-spacing: 4px;" />
+                                            </children>
+                                        </VBox>
+
+                                        <Separator styleClass="card-separator" />
+
+                                        <!-- External Link Section -->
+                                        <VBox spacing="10.0">
+                                            <children>
+                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                    <children>
+                                                        <Label text="⊕"
+                                                               style="-fx-text-fill: -fx-color-accent; -fx-font-size: 16px; -fx-font-weight: bold;" />
+                                                        <Label text="Full Resource"
+                                                               styleClass="h3" />
+                                                    </children>
+                                                </HBox>
+
+                                                <!-- Clickable URL row -->
+                                                <HBox fx:id="urlBox"
+                                                      alignment="CENTER_LEFT"
+                                                      spacing="16.0"
+                                                      style="-fx-background-color: derive(-fx-color-accent, 88%);
+                                                             -fx-background-radius: 8px;
+                                                             -fx-border-color: derive(-fx-color-accent, 50%);
+                                                             -fx-border-radius: 8px;
+                                                             -fx-border-width: 1.5px;
+                                                             -fx-cursor: hand;">
+                                                    <padding>
+                                                        <Insets bottom="13.0" left="18.0" right="14.0" top="13.0" />
+                                                    </padding>
+                                                    <children>
+                                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <Label text="Click to open in your browser"
+                                                                       styleClass="h4" />
+                                                                <Label fx:id="urlLabel"
+                                                                       text="https://..."
+                                                                       styleClass="subtitle-label"
+                                                                       wrapText="true"
+                                                                       maxWidth="Infinity"
+                                                                       style="-fx-font-style: italic;" />
+                                                            </children>
+                                                        </VBox>
+                                                        <Button fx:id="openUrlButton"
+                                                                mnemonicParsing="false"
+                                                                text="Open →"
+                                                                styleClass="button-primary">
+                                                            <tooltip>
+                                                                <Tooltip text="Opens this resource in your default web browser" />
+                                                            </tooltip>
+                                                        </Button>
+                                                    </children>
+                                                </HBox>
+
+                                                <!-- Shown when no URL exists -->
+                                                <Label fx:id="noUrlLabel"
+                                                       text="No external link is available for this resource."
+                                                       styleClass="subtitle-label"
+                                                       managed="false" visible="false"
+                                                       style="-fx-font-style: italic;" />
+                                            </children>
+                                        </VBox>
+
+                                    </children>
+                                </VBox>
+
+                            </VBox>
+
+                            <!-- Gap before disclaimer -->
+                            <Region prefHeight="14.0" />
+
+                            <!-- Dismiss button — muted, below card -->
+
+                            <!-- ── AI Disclaimer (shown only when AI-personalised) ── -->
+                            <HBox fx:id="disclaimerBox"
+                                  alignment="CENTER_LEFT"
+                                  spacing="10.0"
+                                  managed="false" visible="false"
+                                  style="-fx-background-color: -fx-color-bg-panel;
+                                         -fx-background-radius: 6px;
+                                         -fx-border-color: -fx-color-med;
+                                         -fx-border-radius: 6px;
+                                         -fx-border-width: 1px;">
+                                <padding>
+                                    <Insets bottom="10.0" left="14.0" right="14.0" top="10.0" />
+                                </padding>
+                                <children>
+                                    <Label text="ⓘ"
+                                           style="-fx-text-fill: -fx-text-secondary; -fx-font-size: 14px;" />
+                                    <Label text="Suggested using AI journal analysis — results may not always be accurate."
+                                           wrapText="true"
+                                           maxWidth="Infinity"
+                                           HBox.hgrow="ALWAYS"
+                                           styleClass="subtitle-label" />
+                                </children>
+                            </HBox>
+
+                            <HBox alignment="CENTER">
+                                <children>
+                                    <Button fx:id="dismissButton" mnemonicParsing="false"
+                                            text="✕  Not relevant to me"
+                                            styleClass="button"
+                                            style="-fx-text-fill: -fx-text-secondary;
+                                            -fx-background-color: secondary;
+                                            -fx-border-color: -fx-color-bg-panel;
+                                            -fx-font-size: 11.5px;
+                                            -fx-cursor: hand;" />
+                                </children>
+                            </HBox>
+
+                        </children>
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+        </VBox>
     </children>
 </AnchorPane>
