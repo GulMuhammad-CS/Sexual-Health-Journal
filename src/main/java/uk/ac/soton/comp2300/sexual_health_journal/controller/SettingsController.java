@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.TopicRanking;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
 
 import static uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption.encrypt;
@@ -36,12 +37,12 @@ public class SettingsController extends BaseController {
         bindResponseLabelVisibility();
 
         // TODO: populate settings page based on *current* user preferences (from the DB).
-        setupCurrentSettings();
+
         // Populate lists within UI - likely to occur within setupCurrentSettings once setup
         populateTopics();
         populateRelationshipStatus();
         populateGender(); // Changed method name
-
+        setupCurrentSettings();
         // Bind visibility of manual topic selection to AI processing opt-out
         manualTopicSection.visibleProperty().bind(processingCheck.selectedProperty().not());
         manualTopicSection.managedProperty().bind(manualTopicSection.visibleProperty());
@@ -94,14 +95,39 @@ public class SettingsController extends BaseController {
                 System.out.println("AI Processing enabled - skipping manual topic ranking serialization.");
             }
         // TODO: take items selected in UI
-        String status = relationshipStatusBox.getValue();
-        try{
-            byte[] encStatus=encrypt(app.getSecretKey(), status);
-            String statusQuery="UPDATE Users SET RelationshipStatus = ? WHERE UserID = ?";
-            database.executeUpdate(statusQuery, encStatus,app.getCurrentUser().getUserID());
-        } catch (Exception e) {
-            displayError("Failed to save relationship status: " + e.getMessage());
-        }
+// ... [rest of the onSave code above this remains the same] ...
+
+            String status = relationshipStatusBox.getValue();
+            String gender = genderChoiceBox.getValue();
+
+            // Grab the primitive booleans from the CheckBoxes
+            boolean isHighContrast = highContrastCheck.isSelected();
+            boolean isProcessing = processingCheck.isSelected();
+            boolean isDeletion = deleteCheck.isSelected();
+
+            try {
+                byte[] encStatus = encrypt(app.getSecretKey(), status);
+                byte[] encGender = encrypt(app.getSecretKey(), gender);
+
+                String userQuery = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
+                database.executeUpdate(userQuery, encStatus, encGender, app.getCurrentUser().getUserID());
+
+
+                String prefQuery = "UPDATE Preferences SET JournalProcessing = ?, JournalDeletion = ?, HighContrastColour = ? WHERE UserID = ?";
+                database.executeUpdate(prefQuery, isProcessing, isDeletion, isHighContrast, app.getCurrentUser().getUserID());
+
+
+                app.getCurrentUser().setRelationshipStatus(encStatus);
+                app.getCurrentUser().setGenderIdentity(encGender);
+
+                app.getCurrentUser().getPreferences().setJournalProcessing(isProcessing);
+                app.getCurrentUser().getPreferences().setJournalDeletion(isDeletion);
+                app.getCurrentUser().getPreferences().setHighContrastColour(isHighContrast);
+
+            } catch (Exception e) {
+                displayError("Failed to save relationship status: " + e.getMessage());
+            }
+
 
 
             // TODO: Save all settings (including jsonString) to DB preferences
@@ -126,7 +152,25 @@ public class SettingsController extends BaseController {
     }
 
     public void setupCurrentSettings() {
-        // TODO:Populate current settings layout based on *current* user object
+        try {
+            byte[] savedRelStatus = app.getCurrentUser().getRelationshipStatus();
+            if (savedRelStatus != null && savedRelStatus.length > 0) {
+                relationshipStatusBox.setValue(Encryption.decrypt(app.getSecretKey(), savedRelStatus));
+            }
+
+
+            byte[] savedGender = app.getCurrentUser().getGenderIdentity();
+            if (savedGender != null && savedGender.length > 0) {
+                genderChoiceBox.setValue(Encryption.decrypt(app.getSecretKey(), savedGender));
+            }
+            processingCheck.setSelected(app.getCurrentUser().getPreferences().isJournalProcessing());
+            deleteCheck.setSelected(app.getCurrentUser().getPreferences().isJournalDeletion());
+            highContrastCheck.setSelected(app.getCurrentUser().getPreferences().isHighContrastColour());
+
+        } catch(Exception e) {
+            displayError("Failed to load settings: " + e.getMessage());
+            e.printStackTrace(); // Good for debugging in the console
+        }
     }
 
     private void populateTopics() {

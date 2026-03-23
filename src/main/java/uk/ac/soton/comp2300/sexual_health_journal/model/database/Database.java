@@ -51,8 +51,8 @@ public class Database {
                 "Hash TEXT NOT NULL," +
                 "SaltHash TEXT NOT NULL," +
                 "Sex TEXT NOT NULL," +
-                "RelationshipStatus TEXT," +
-                "GenderIdentity TEXT"+
+                "RelationshipStatus BLOB," +
+                "GenderIdentity BLOB"+
                 ");";
         String createPreferencesTable = "CREATE TABLE IF NOT EXISTS Preferences(" +
                 "UserID INTEGER PRIMARY KEY," +
@@ -147,8 +147,8 @@ public class Database {
                     String hash = resultSet.getString("Hash");
                     String saltHash = resultSet.getString("SaltHash");
                     String sex= resultSet.getString("Sex");
-                    String relationshipStatus = resultSet.getString("RelationshipStatus");
-                    String genderIdentity = resultSet.getString("GenderIdentity");
+                    byte[] relationshipStatus = resultSet.getBytes("RelationshipStatus");
+                    byte[] genderIdentity = resultSet.getBytes("GenderIdentity");
                     boolean generalTerms = resultSet.getBoolean("GeneralTerms");
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");

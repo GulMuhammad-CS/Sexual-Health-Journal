@@ -6,9 +6,9 @@ import javafx.beans.property.SimpleBooleanProperty;
 public class Preferences {
     int userID;
     private final BooleanProperty generalTerms;
-    private final BooleanProperty journalProcessing;
-    private final BooleanProperty journalDeletion;
-    private final BooleanProperty highContrastColour;
+    private BooleanProperty journalProcessing;
+    private BooleanProperty journalDeletion;
+    private BooleanProperty highContrastColour;
 
     public Preferences(int userID, boolean generalTerms, boolean journalProcessing, boolean journalDeletion,  boolean highContrastColour) {
         this.userID = userID;
@@ -50,6 +50,11 @@ public class Preferences {
         return journalDeletion.get();
     }
     public boolean isHighContrastColour() {return highContrastColour.get();}
+    public void setJournalProcessing(boolean value) {
+        this.journalProcessing.set(value);
+    }
+    public void setJournalDeletion(boolean deletion){ this.journalDeletion.set(deletion); }
+    public void setHighContrastColour(boolean contrast) { this.highContrastColour.set(contrast); }
 
     @Override
     public String toString() {

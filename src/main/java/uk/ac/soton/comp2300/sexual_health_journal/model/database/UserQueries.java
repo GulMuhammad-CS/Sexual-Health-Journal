@@ -7,6 +7,7 @@ import java.io.File;
 import javax.crypto.SecretKey;
 import java.security.NoSuchAlgorithmException;
 import java.sql.*;
+import java.util.Base64;
 
 public class UserQueries {
 
@@ -32,22 +33,14 @@ public class UserQueries {
 
         try {
             connection.setAutoCommit(false);
-            String insertSQL = "INSERT INTO Users (UserName, Hash, SaltHash, Sex, RelationshipStatus, GenderIdentity) VALUES (?, ?, ?, ?, ?, ?)";
+            // Insert user without encrypted fields initially
+            String insertSQL = "INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)";
 
             try (PreparedStatement preparedStatement = connection.prepareStatement(insertSQL)) {
                 preparedStatement.setString(1, username);
                 preparedStatement.setString(2, newHash);
                 preparedStatement.setString(3, newSalt);
                 preparedStatement.setString(4, sex);
-
-
-                preparedStatement.setString(5, relationshipStatus);
-
-
-
-                preparedStatement.setString(6, genderIdentity);
-
-
                 preparedStatement.executeUpdate();
             }
 
@@ -55,14 +48,37 @@ public class UserQueries {
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery("SELECT last_insert_rowid()")) {
 
-                // Note: Added resultSet.next() to properly advance the cursor to the first row!
                 if (resultSet.next()) {
                     newUserID = resultSet.getInt(1);
                 }
             }
 
             if (newUserID == -1) throw new SQLException("Failed to create user ID.");
+            SecretKey userKey = Encryption.generateKey(password, newSalt);
+            byte[] encryptedRelStatus = null;
+            if (relationshipStatus != null) {
+                encryptedRelStatus = Encryption.encrypt(userKey, relationshipStatus);
+            }
+            byte[] encryptedGenderId = null;
+            if (genderIdentity != null) {
+                encryptedGenderId = Encryption.encrypt(userKey, genderIdentity);
+            }
+            String updateSQL = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
+            try (PreparedStatement updateStmt = connection.prepareStatement(updateSQL)) {
+                if (encryptedRelStatus != null) {
+                    updateStmt.setBytes(1, encryptedRelStatus);
+                } else {
+                    updateStmt.setNull(1, Types.BLOB);
+                }
 
+                if (encryptedGenderId != null) {
+                    updateStmt.setBytes(2, encryptedGenderId);
+                } else {
+                    updateStmt.setNull(2, Types.BLOB);
+                }
+                updateStmt.setInt(3, newUserID);
+                updateStmt.executeUpdate();
+            }
             String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)";
             try (PreparedStatement prefStmt = connection.prepareStatement(insertPrefSql)) {
                 prefStmt.setInt(1, newUserID);
@@ -75,7 +91,7 @@ public class UserQueries {
 
             connection.commit();
 
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             connection.rollback();
             throw ex;
         } finally {
@@ -104,5 +120,3 @@ public class UserQueries {
         throw new Exception("Invalid password");
     }
 }
-
-

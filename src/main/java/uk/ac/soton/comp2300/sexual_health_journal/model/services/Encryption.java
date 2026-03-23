@@ -32,7 +32,6 @@ public class Encryption {
 
     // Decryption method - takes a byte array of the encrypted data returns a String of the decrypted contents
     public static String decrypt(SecretKey userKey, byte[] data) throws Exception {
-
         ByteBuffer byteBuffer = ByteBuffer.wrap(data);
         byte[] iv = new byte[12];
         byteBuffer.get(iv);
