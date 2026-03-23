@@ -30,30 +30,32 @@
               styleClass="carousel-arrow"/>
 
       <StackPane HBox.hgrow="ALWAYS">
-         <VBox fx:id="tutorialCard" alignment="TOP_LEFT" spacing="10.0"
-               styleClass="content-card" maxHeight="450.0" maxWidth="600.0">
+         <VBox fx:id="tutorialCard" alignment="TOP_CENTER" spacing="15.0"
+               styleClass="content-card" maxWidth="700.0">
 
             <padding>
-               <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+               <Insets bottom="15.0" left="25.0" right="25.0" top="20.0" />
             </padding>
 
-            <ImageView fx:id="featureImageView"
-                       fitWidth="350.0"
-                       preserveRatio="true" />
-
             <Label fx:id="featureTitleLabel" text="Feature Title"
-                   styleClass="h2" wrapText="true" />
+                   styleClass="h2" wrapText="true" alignment="CENTER" textAlignment="CENTER" />
 
-            <Label fx:id="featureDescriptionLabel"
-                   text="Feature description will load here."
-                   wrapText="true"
-                   styleClass="card-description"
-                   alignment="TOP_LEFT"
-                   textAlignment="LEFT" />
+            <!-- Using a StackPane or VBox wrapper to allow image to scale dynamically while preserving aspect ratio -->
+            <VBox alignment="CENTER" VBox.vgrow="ALWAYS" minHeight="0">
+                <ImageView fx:id="featureImageView"
+                           preserveRatio="true" />
+            </VBox>
 
-            <Region VBox.vgrow="ALWAYS" />
+            <VBox alignment="TOP_LEFT" minHeight="-Infinity">
+                <Label fx:id="featureDescriptionLabel"
+                       text="Feature description will load here."
+                       wrapText="true"
+                       styleClass="card-description"
+                       alignment="TOP_LEFT"
+                       textAlignment="LEFT" />
+            </VBox>
 
-            <HBox alignment="CENTER_RIGHT" spacing="15.0">
+            <HBox alignment="CENTER_RIGHT" spacing="15.0" minHeight="-Infinity">
                <Label fx:id="stepIndicatorLabel" text="1 / 5"
                       styleClass="page-indicator" />
                <Button fx:id="finishButton" mnemonicParsing="false" text="Get Started"

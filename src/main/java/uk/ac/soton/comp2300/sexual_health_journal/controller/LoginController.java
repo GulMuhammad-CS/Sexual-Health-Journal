@@ -5,9 +5,12 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import javax.crypto.SecretKey;
+import java.util.List;
 
 public class LoginController extends BaseController {
     @FXML private TextField usernameField;
@@ -46,7 +49,16 @@ public class LoginController extends BaseController {
             User user=this.database.getUser(username);
             this.app.setCurrentUser(user);
             this.app.setSecretKey(secretKey);
-            this.app.switchToHome();
+
+            // Check if the user has any journals. If not, consider them a first-time user and show the tutorial.
+            JournalQueries journalQueries = new JournalQueries(this.database);
+            List<JournalEntry> userJournals = journalQueries.getAllEntries(user.getUserID());
+            
+            if (userJournals == null || userJournals.isEmpty()) {
+                this.app.switchToTutorialView();
+            } else {
+                this.app.switchToHome();
+            }
         }
         catch(Exception e){
             onClear();
