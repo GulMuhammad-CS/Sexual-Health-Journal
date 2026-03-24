@@ -58,10 +58,14 @@ public class UserQueries {
             byte[] encryptedRelStatus = null;
             if (relationshipStatus != null) {
                 encryptedRelStatus = Encryption.encrypt(userKey, relationshipStatus);
+            } else{
+                encryptedRelStatus = null;
             }
             byte[] encryptedGenderId = null;
             if (genderIdentity != null) {
                 encryptedGenderId = Encryption.encrypt(userKey, genderIdentity);
+            } else{
+                encryptedGenderId = null;
             }
             String updateSQL = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
             try (PreparedStatement updateStmt = connection.prepareStatement(updateSQL)) {
@@ -85,7 +89,7 @@ public class UserQueries {
                 prefStmt.setBoolean(2, prefs.isGeneralTerms());
                 prefStmt.setBoolean(3, prefs.isJournalProcessing());
                 prefStmt.setBoolean(4, prefs.isJournalDeletion());
-                prefStmt.setBoolean(5, false);
+                prefStmt.setBoolean(5, prefs.isHighContrastColour());
                 prefStmt.executeUpdate();
             }
 

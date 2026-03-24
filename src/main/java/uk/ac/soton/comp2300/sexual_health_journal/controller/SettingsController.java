@@ -106,8 +106,8 @@ public class SettingsController extends BaseController {
             boolean isDeletion = deleteCheck.isSelected();
 
             try {
-                byte[] encStatus = encrypt(app.getSecretKey(), status);
-                byte[] encGender = encrypt(app.getSecretKey(), gender);
+                byte[] encStatus = (status != null) ? Encryption.encrypt(app.getSecretKey(), status) : null;
+                byte[] encGender = (gender != null) ? Encryption.encrypt(app.getSecretKey(), gender) : null;
 
                 String userQuery = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
                 database.executeUpdate(userQuery, encStatus, encGender, app.getCurrentUser().getUserID());
