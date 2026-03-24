@@ -75,6 +75,19 @@ public class seedDatabase {
         );
 
 
+        resourceQueries.addResource(  // NEGATIVE, ALL
+                List.of("Physical Health"),
+                "Chlamydia Guide",
+                "Information on Chlamydia",
+                "......",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/illnesses-and-conditions/sexual-and-reproductive/chlamydia/",
+                "ALL",
+                "NEGATIVE"
+        );
+
+
 
 
 
@@ -137,25 +150,25 @@ public class seedDatabase {
 
         // ── Pregnancy & Fertility ── PRIORITISED
 
-        resourceQueries.addResource( // NEUTRAL, FEMALE
+        resourceQueries.addResource( // NEUTRAL, MALE
                 List.of("Pregnancy & Fertility"),
-                "Fertility Awareness",
-                "Understanding your fertility cycle and reproductive health",
-                "Tracking your cycle can help you understand your body better",
-                "fertility.png",
+                "Supporting Your Partner During Pregnancy",
+                "Learn about how to support your partner during pregnancy",
+                "....",
+                "nhs.png",
                 "You want to learn more about how your cycle works...",
-                "https://example.com/fertility",
-                "FEMALE",
+                "https://www.nhs.uk/best-start-in-life/pregnancy/advice-for-partners/",
+                "MALE",
                 "NEUTRAL"
         );
         resourceQueries.addResource( // NEUTRAL, FEMALE
                 List.of("Pregnancy & Fertility"),
-                "Pregnancy Testing Guide",
-                "When and how to take a pregnancy test for accurate results",
-                "Tests are most accurate from the first day of a missed period",
-                "pregnancy-test.png",
-                "Your period is late and you're wondering whether to take a test...",
-                "https://example.com/pregnancy-test",
+                "The Signs Of Pregnancy",
+                "A guide to the signs and symptoms of pregnancy.",
+                "....",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/pregnancy/trying-for-a-baby/signs-and-symptoms-of-pregnancy/",
                 "FEMALE",
                 "NEUTRAL"
         );
@@ -163,77 +176,104 @@ public class seedDatabase {
                 List.of("Pregnancy & Fertility"),
                 "Unplanned Pregnancy Options",
                 "Understanding your choices if you have an unplanned pregnancy",
-                "There is no wrong decision — support is available for every option",
-                "unplanned.png",
-                "You've found out you're pregnant and aren't sure what to do...",
-                "https://example.com/unplanned-pregnancy",
+                "",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/service-search/other-health-services/unplanned-pregnancy-information-and-support",
                 "FEMALE",
                 "NEGATIVE"
         );
 
-        resourceQueries.addResource( // NEUTRAL, MALE
+        resourceQueries.addResource( // NEGATIVE, FEMALE
                 List.of("Pregnancy & Fertility"),
-                "Neutral Pregnancy resource for Men",
-                "Understanding your choices if you have an unplanned pregnancy",
-                "There is no wrong decision — support is available for every option",
-                "unplanned.png",
-                "You've found out you're pregnant and aren't sure what to do...",
-                "https://example.com/unplanned-pregnancy",
-                "MALE",
+                "Abuse During Pregnancy",
+                "Learn about the different forms of abuse that can take place during pregnancy",
+                "",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/ready-steady-baby/pregnancy/relationships-and-wellbeing-in-pregnancy/violence-and-abuse-in-pregnancy/",
+                "FEMALE",
+                "NEGATIVE"
+        );
+
+        resourceQueries.addResource( //  NEUTRAL, ALL
+                List.of("Pregnancy & Fertility"),
+                "Your Guide to Pregnancy",
+                "A general guide to pregnancy.",
+                "",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/ready-steady-baby/pregnancy",
+                "ALL",
                 "NEUTRAL"
         );
+
+
+
+
 
 
 
         // ── Sexual Function ──
 
-        resourceQueries.addResource( // NEGATIVE, ALL
+        resourceQueries.addResource( // NEGATIVE, FEMALE
                 List.of("Sexual Function"),
                 "Issues With Sex",
                 "Common issues and causes of discomfort during sex",
-                "Issues during sex are common — don't suffer in silence",
-                "issues-sex.png",
-                "You've been experiencing discomfort during intercourse...",
-                "https://example.com/pain-during-sex",
+                "...",
+                "nhs.png",
+                "",
+                "https://www.gmmh.nhs.uk/tackling-pain-and-difficulty-with-penetrative-sex-guide/",
+                "FEMALE",
+                "NEGATIVE"
+        );
+
+        resourceQueries.addResource( // NEGATIVE, MALE
+                List.of("Sexual Function"),
+                "What is Erectile Dysfunction?",
+                "Common issues and causes of ED during sex",
+                "...",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/illnesses-and-conditions/sexual-and-reproductive/erectile-dysfunction-impotence",
+                "MALE",
+                "NEGATIVE"
+        );
+
+        resourceQueries.addResource( // NEGATIVE, ALL
+                List.of("Sexual Function"),
+                "Guide to Libido",
+                "A guide to libido (sex drive)",
+                "...",
+                "nhsinform.png",
+                "",
+                "https://www.nhsinform.scot/illnesses-and-conditions/sexual-and-reproductive/loss-of-libido/",
                 "ALL",
                 "NEGATIVE"
         );
+
+
+
+
 
         // ── Emotional Wellbeing ──
 
+
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Emotional Wellbeing"),
-                "Neutral Emotional Wellbeing Resource",
-                "bla bla bla",
-                "bla bla",
-                "anxiety.png",
+                "Mental Health Support",
+                "When and how to access mental health services",
                 "",
-                "https://example.com/neutral-emotional-wellbeing",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/mental-health/",
                 "ALL",
                 "NEUTRAL"
         );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Emotional Wellbeing"),
-                "Seeking Professional Support",
-                "When and how to access mental health services",
-                "Your GP is a good first point of contact for mental health concerns",
-                "support.png",
-                "You've been struggling with your mental health and don't know where to turn...",
-                "https://example.com/mental-health-support",
-                "ALL",
-                "NEGATIVE"
-        );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Emotional Wellbeing"),
-                "Processing Regret and Guilt",
-                "Dealing with difficult feelings after sexual experiences",
-                "Your feelings are valid — talking to someone you trust can help",
-                "regret.png",
-                "You're feeling guilty or regretful about a recent experience...",
-                "https://example.com/processing-regret",
-                "ALL",
-                "NEGATIVE"
-        );
+
+
+
+
 
         // ── Relationship Dynamics ──
 
@@ -241,118 +281,55 @@ public class seedDatabase {
                 List.of("Relationship Dynamics"),
                 "Healthy Relationships",
                 "What makes a relationship healthy and how to recognise warning signs",
-                "Communication is key to any healthy relationship",
-                "relationships.png",
-                "You're feeling unsure about your relationship...",
-                "https://example.com/relationships",
+                "",
+                "barnardos.png",
+                "",
+                "https://www.barnardos.org.uk/get-support/support-for-young-people/mental-health/relationships/unhealthy-relationships",
                 "ALL",
                 "NEUTRAL"
         );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Relationship Dynamics"),
-                "Communication in Relationships",
-                "Practical tips for talking openly with your partner",
-                "Use 'I feel' statements and listen actively",
-                "communication.png",
-                "You're finding it hard to talk to your partner about something important...",
-                "https://example.com/communication",
-                "ALL",
-                "NEGATIVE"
-        );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Relationship Dynamics"),
-                "Recognising Unhealthy Relationships",
-                "Warning signs that a relationship may be harmful",
-                "If you feel controlled or afraid, reach out for support",
-                "nhs.png",
-                "You're wondering whether your relationship is normal...",
-                "https://example.com/unhealthy-relationships",
-                "ALL",
-                "NEGATIVE"
-        );
 
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Relationship Dynamics"),
-                "Getting Help in an abusive relationship NOTE: COULD REMOVE BASED ON ACCURACY",
-                "Warning signs that a relationship may be harmful",
-                "If you feel controlled or afraid, reach out for support",
-                "unhealthy.png",
-                "You're wondering whether your relationship is normal...",
-                "https://example.com/unhealthy-relationships",
-                "ALL",
-                "NEGATIVE"
-        );
+
 
         // ── Dating & New Partners ──
 
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Dating & New Partners"),
                 "So You've Met someone new....",
-                "general advice about meeting someone new",
-                "blabla",
-                "consent.png",
-                "blabla",
-                "https://example.com/consent",
+                "Starting a new relationship can be exciting but also daunting - there's lots to figure out.",
+                "...",
+                "brook.png",
+                "",
+                "https://www.brook.org.uk/your-life/things-you-only-know-when-you-start-a-new-relationship/",
                 "ALL",
                 "NEUTRAL"
-        );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Dating & New Partners"),
-                "New Partner Checkup",
-                "Why getting tested before or after a new partner matters",
-                "Both partners should consider getting tested as a sign of mutual respect",
-                "new-partner.png",
-                "You've recently started seeing someone new...",
-                "https://example.com/new-partner-checkup",
-                "ALL",
-                "NEGATIVE"
         );
 
         // ── Body Image ──
 
         resourceQueries.addResource(
                 List.of("Body Image"), // NEGATIVE, ALL
-                "Body Image and Intimacy",
-                "How body image concerns can affect sexual wellbeing",
-                "Focus on what your body can do rather than how it looks",
-                "body-image.png",
-                "You're feeling self-conscious about being intimate with someone...",
-                "https://example.com/body-image",
+                "Body Image and Self-Esteem",
+                "How body image concerns can affect our sexual & general wellbeing",
+                "...",
+                "nhs.png",
+                "",
+                "https://hampshirecamhs.nhs.uk/issue/body-image-self-esteem/",
                 "ALL",
                 "NEGATIVE"
         );
+
+
         // ── Sexual Identity ──
 
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Sexual Identity"),
-                "Exploring Your Sexuality",
-                "A guide for those questioning their sexual orientation",
-                "There is no rush to label yourself — take your time",
-                "sexuality.png",
-                "You've been questioning who you're attracted to...",
-                "https://example.com/exploring-sexuality",
-                "ALL",
-                "NEUTRAL"
-        );
-        resourceQueries.addResource( // NEGATIVE, ALL
-                List.of("Sexual Identity"),
-                "Gender Identity Support",
-                "Understanding and exploring gender identity",
-                "Support is available whether you're questioning or certain",
-                "gender.png",
-                "You've been thinking about your gender identity...",
-                "https://example.com/gender-identity",
-                "ALL",
-                "NEGATIVE"
-        );
-        resourceQueries.addResource( // NEUTRAL, ALL
-                List.of("Sexual Identity"),
-                "Coming Out Guide",
-                "Advice and support for coming out to friends, family, or colleagues",
-                "Come out on your own terms and timeline — there is no wrong way",
-                "coming-out.png",
-                "You're thinking about telling someone important about your identity...",
-                "https://example.com/coming-out",
+                "Sexuality & Gender Identity",
+                "A guide to questions about Sexuality & Gender Identity",
+                "",
+                "nhs.png",
+                "",
+                "https://hampshirecamhs.nhs.uk/issue/sexuality-and-gender-identity/",
                 "ALL",
                 "NEUTRAL"
         );
@@ -362,11 +339,11 @@ public class seedDatabase {
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Medical Maintenance"),
                 "Sexual Health Checkup Guide",
-                "Why regular checkups matter and what to expect",
-                "Book a checkup every 6 months if sexually active",
-                "checkup.png",
-                "You're thinking about getting a sexual health checkup...",
-                "https://example.com/checkup",
+                "A guide ot visiting a sexual health clinic",
+                "...",
+                "nhs.png",
+                "",
+                "https://www.nhs.uk/live-well/sexual-health/visiting-an-sti-clinic/",
                 "ALL",
                 "NEUTRAL"
         );
