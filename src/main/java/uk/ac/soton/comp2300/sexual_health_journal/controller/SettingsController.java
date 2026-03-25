@@ -73,7 +73,7 @@ public class SettingsController extends BaseController {
     }
     
     private void onSave() {
-        // TODO: implement functionality to delete journals older than 90 days (if selected)
+        // TODO: implement functionality to delete journals older than 90 days - on LOGIN!
         try {
             boolean isHighContrast = highContrastCheck.isSelected();
             boolean isProcessing = processingCheck.isSelected();
@@ -117,7 +117,6 @@ public class SettingsController extends BaseController {
                 ObjectMapper objectMapper = new ObjectMapper();
                 jsonString = objectMapper.writeValueAsString(topicRanking);
                 encTopicRanking = Encryption.encrypt(app.getSecretKey(), jsonString);
-                System.out.println("Serialized Topic Ranking (Enum Names): " + jsonString);
             }
 
             if (isDeletion) {
