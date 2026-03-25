@@ -60,6 +60,7 @@ public class Database {
                 "JournalProcessing BOOLEAN NOT NULL," +
                 "JournalDeletion BOOLEAN NOT NULL," +
                 "HighContrastColour BOOLEAN NOT NULL," +
+                "TopicRanking BLOB," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID));";
         String createJournalTable = "CREATE TABLE IF NOT EXISTS JournalEntries(" +
                 "JournalID INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -133,7 +134,7 @@ public class Database {
     // Connects to the database and constructs a User object based on their username
     public User getUser(String username) throws SQLException {
         String query = "SELECT u.UserID, u.UserName, u.Hash, u.SaltHash, u.Sex, u.RelationshipStatus , u.GenderIdentity ," +
-                "p.GeneralTerms, p.JournalProcessing, p.JournalDeletion, p.HighContrastColour " +
+                "p.GeneralTerms, p.JournalProcessing, p.JournalDeletion, p.HighContrastColour, p.TopicRanking " +
                 "FROM Users u " +
                 "LEFT JOIN Preferences p ON u.UserID = p.UserID " +
                 "WHERE u.UserName = ?";
@@ -153,7 +154,8 @@ public class Database {
                     boolean journalProcessing = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletion = resultSet.getBoolean("JournalDeletion");
                     boolean highContrastColour = resultSet.getBoolean("HighContrastColour");
-                    Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion,  highContrastColour);
+                    byte[] topicRanking = resultSet.getBytes("TopicRanking");
+                    Preferences preferences= new Preferences(generalTerms, journalProcessing, journalDeletion,  highContrastColour, topicRanking);
                     return new User(userID, userName, hash, saltHash, sex, preferences, relationshipStatus, genderIdentity);
                 } else{
                     return null;
@@ -166,7 +168,7 @@ public class Database {
 
     // Connects to the database and returns a Preferences Object corresponding to the userID
     public Preferences getPreferences(Integer userID) throws SQLException {
-        String query = "SELECT UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour FROM Preferences WHERE UserID= ?;";
+        String query = "SELECT UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour, TopicRanking FROM Preferences WHERE UserID= ?;";
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, userID);
@@ -176,7 +178,8 @@ public class Database {
                     boolean journalProcessingRaw = resultSet.getBoolean("JournalProcessing");
                     boolean journalDeletionRaw = resultSet.getBoolean("JournalDeletion");
                     boolean highContrastColourRaw = resultSet.getBoolean("HighContrastColour");
-                    return new Preferences(userID, generalTermsRaw, journalProcessingRaw, journalDeletionRaw,  highContrastColourRaw);
+                    byte[] topicRankingRaw = resultSet.getBytes("TopicRanking");
+                    return new Preferences(userID, generalTermsRaw, journalProcessingRaw, journalDeletionRaw,  highContrastColourRaw, topicRankingRaw);
 
                 } else {
                     return null;

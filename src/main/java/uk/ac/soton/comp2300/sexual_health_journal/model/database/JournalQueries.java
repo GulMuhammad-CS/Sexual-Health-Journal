@@ -53,4 +53,14 @@ public class JournalQueries {
         String sql = "SELECT Date, MoodMeter FROM JournalEntries WHERE UserID = ? ORDER BY Date DESC LIMIT 10;";
         return database.getMoodPairs(userid, sql);
     }
+
+    public void deleteProcessingHistory(int userId) throws SQLException {
+        String sql = "UPDATE JournalEntries SET Analysis = NULL WHERE UserID = ?";
+        database.executeUpdate(sql, userId);
+    }
+
+    public void deleteOldEntries(int userId, String cutoffDate) throws SQLException {
+        String sql = "DELETE FROM JournalEntries WHERE UserID = ? AND Date < ?";
+        database.executeUpdate(sql, userId, cutoffDate);
+    }
 }
