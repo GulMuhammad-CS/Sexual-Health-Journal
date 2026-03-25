@@ -18,7 +18,7 @@
     public class backdateUser {
         protected Database database;
         private JournalProcessor jp;
-        private Preferences preferences = new Preferences(-1, true, true, true ,false);
+        private Preferences preferences = new Preferences(-1, true, true, true ,false, null);
         private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
         public User createNewUser() {
             UserQueries uq = new UserQueries(this.database);

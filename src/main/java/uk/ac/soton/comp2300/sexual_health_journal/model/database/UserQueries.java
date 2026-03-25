@@ -83,13 +83,14 @@ public class UserQueries {
                 updateStmt.setInt(3, newUserID);
                 updateStmt.executeUpdate();
             }
-            String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)";
+            String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour, TopicRanking) VALUES (?, ?, ?, ?, ?, ?)";
             try (PreparedStatement prefStmt = connection.prepareStatement(insertPrefSql)) {
                 prefStmt.setInt(1, newUserID);
                 prefStmt.setBoolean(2, prefs.isGeneralTerms());
                 prefStmt.setBoolean(3, prefs.isJournalProcessing());
                 prefStmt.setBoolean(4, prefs.isJournalDeletion());
                 prefStmt.setBoolean(5, prefs.isHighContrastColour());
+                prefStmt.setNull(6, Types.BLOB);
                 prefStmt.executeUpdate();
             }
 

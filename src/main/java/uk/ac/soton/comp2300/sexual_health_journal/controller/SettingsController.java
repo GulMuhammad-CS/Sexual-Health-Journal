@@ -5,7 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.TopicRanking;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
 
@@ -70,11 +73,35 @@ public class SettingsController extends BaseController {
     }
     
     private void onSave() {
+        // TODO: implement functionality to delete journals older than 90 days - on LOGIN!
         try {
-            String jsonString = null;
+            boolean isHighContrast = highContrastCheck.isSelected();
+            boolean isProcessing = processingCheck.isSelected();
+            boolean isDeletion = deleteCheck.isSelected();
 
+            boolean wasProcessing = app.getCurrentUser().getPreferences().isJournalProcessing();
+            boolean wasDeletion = app.getCurrentUser().getPreferences().isJournalDeletion();
+
+            if (!isProcessing && wasProcessing) {
+                boolean confirmed = confirmSaveAction(
+                        "Disable AI Processing?",
+                        "Are you sure you want to disable AI processing? This will permanently delete your journal analysis data."
+                );
+                if (!confirmed) return; // Abort the save entirely if the user cancels
+
+                try {
+                    JournalQueries journalQueries = new JournalQueries(database);
+                    journalQueries. deleteProcessingHistory(app.getCurrentUser().getUserID());
+                } catch (Exception e) {
+                    System.err.println("Minor error. Failed to purge processing history: " + e.getMessage());
+                }
+            }
+
+            String jsonString = null;
+            byte[] encTopicRanking = null;
             // Only serialize manual topic rankings if the user has opted out of AI processing
-            if (!processingCheck.isSelected()) {
+            if (!isProcessing) {
+
                 // Convert UI strings back to ENUM names for storage
                 List<String> rankedEnums = rankedTopicsList.getItems().stream()
                         .map(this::toEnumName)
@@ -89,21 +116,31 @@ public class SettingsController extends BaseController {
                 // Serialize to JSON
                 ObjectMapper objectMapper = new ObjectMapper();
                 jsonString = objectMapper.writeValueAsString(topicRanking);
-
-                System.out.println("Serialized Topic Ranking (Enum Names): " + jsonString);
-            } else {
-                System.out.println("AI Processing enabled - skipping manual topic ranking serialization.");
+                encTopicRanking = Encryption.encrypt(app.getSecretKey(), jsonString);
             }
-        // TODO: take items selected in UI
-// ... [rest of the onSave code above this remains the same] ...
+
+            if (isDeletion) {
+                if (!wasDeletion) {
+                    boolean confirmed = confirmSaveAction(
+                            "Enable Automatic Deletion?",
+                            "Any journal entries older than 90 days will be permanently deleted right now, and automatically in the future."
+                    );
+                    if (!confirmed) return;
+                }
+
+                try {
+                    // Calculate exactly 90 days ago
+                    String cutoffDate = LocalDate.now().minusDays(90).format(DateTimeFormatter.ISO_LOCAL_DATE);
+                    JournalQueries journalQueries = new JournalQueries(database);
+                    journalQueries.deleteOldEntries(app.getCurrentUser().getUserID(), cutoffDate);
+                    System.out.println("Cleaned up journals older than 90 days.");
+                } catch (Exception e) {
+                    System.err.println("Minor error. Failed to delete old journals: " + e.getMessage());
+                }
+            }
 
             String status = relationshipStatusBox.getValue();
             String gender = genderChoiceBox.getValue();
-
-            // Grab the primitive booleans from the CheckBoxes
-            boolean isHighContrast = highContrastCheck.isSelected();
-            boolean isProcessing = processingCheck.isSelected();
-            boolean isDeletion = deleteCheck.isSelected();
 
             try {
                 byte[] encStatus = (status != null) ? Encryption.encrypt(app.getSecretKey(), status) : null;
@@ -113,8 +150,8 @@ public class SettingsController extends BaseController {
                 database.executeUpdate(userQuery, encStatus, encGender, app.getCurrentUser().getUserID());
 
 
-                String prefQuery = "UPDATE Preferences SET JournalProcessing = ?, JournalDeletion = ?, HighContrastColour = ? WHERE UserID = ?";
-                database.executeUpdate(prefQuery, isProcessing, isDeletion, isHighContrast, app.getCurrentUser().getUserID());
+                String prefQuery = "UPDATE Preferences SET JournalProcessing = ?, JournalDeletion = ?, HighContrastColour = ?, TopicRanking = ? WHERE UserID = ?";
+                database.executeUpdate(prefQuery, isProcessing, isDeletion, isHighContrast, encTopicRanking, app.getCurrentUser().getUserID());
 
 
                 app.getCurrentUser().setRelationshipStatus(encStatus);
@@ -123,21 +160,19 @@ public class SettingsController extends BaseController {
                 app.getCurrentUser().getPreferences().setJournalProcessing(isProcessing);
                 app.getCurrentUser().getPreferences().setJournalDeletion(isDeletion);
                 app.getCurrentUser().getPreferences().setHighContrastColour(isHighContrast);
+                app.getCurrentUser().getPreferences().setTopicRanking(encTopicRanking);
 
             } catch (Exception e) {
                 displayError("Failed to save relationship status: " + e.getMessage());
             }
-
-
-
-            // TODO: Save all settings (including jsonString) to DB preferences
-            // TODO: create/reuse a method in USER.java that refreshes their preferences from the DB or just update manually here
 
             displaySuccess("Settings saved successfully");
 
         } catch (JsonProcessingException e) {
             displayError("Failed to save settings: " + e.getMessage());
             e.printStackTrace();
+        } catch (Exception e) {
+            displayError("Failed to save settings: " + e.getMessage());
         }
     }
 
@@ -167,6 +202,31 @@ public class SettingsController extends BaseController {
             deleteCheck.setSelected(app.getCurrentUser().getPreferences().isJournalDeletion());
             highContrastCheck.setSelected(app.getCurrentUser().getPreferences().isHighContrastColour());
 
+            byte[] savedRanking = app.getCurrentUser().getPreferences().getTopicRanking();
+
+            if (savedRanking != null && savedRanking.length > 0 && !processingCheck.isSelected()) {
+                // Decrypt and Deserialise
+                String decryptedJson = Encryption.decrypt(app.getSecretKey(), savedRanking);
+                ObjectMapper mapper = new ObjectMapper();
+                TopicRanking ranking = mapper.readValue(decryptedJson, TopicRanking.class);
+
+                // Clear default population and load saved state
+                rankedTopicsList.getItems().clear();
+                excludedTopicsList.getItems().clear();
+
+                for (String topicEnum : ranking.getRankedTopics()) {
+                    JournalTopic topic = JournalTopic.valueOf(topicEnum);
+                    rankedTopicsList.getItems().add(topic.getTopicName());
+                }
+                for (String topicEnum : ranking.getExcludedTopics()) {
+                    JournalTopic topic = JournalTopic.valueOf(topicEnum);
+                    excludedTopicsList.getItems().add(topic.getTopicName());
+                }
+
+            } else {
+                // Fallback to default full list if no valid saved ranking exists
+                populateTopics();
+            }
         } catch(Exception e) {
             displayError("Failed to load settings: " + e.getMessage());
             e.printStackTrace(); // Good for debugging in the console
@@ -232,5 +292,13 @@ public class SettingsController extends BaseController {
             excludedTopicsList.getItems().remove(selected);
             rankedTopicsList.getItems().add(selected);
         }
+    }
+
+    private boolean confirmSaveAction(String header, String content) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Action");
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+        return alert.showAndWait().filter(response -> response == ButtonType.OK).isPresent();
     }
 }

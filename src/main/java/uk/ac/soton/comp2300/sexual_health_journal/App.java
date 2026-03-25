@@ -123,7 +123,6 @@ public class App extends Application {
         }
     }
 
-
     public void switchDigest() {
         loadBaseLayout();
         DigestView view = new DigestView(this);

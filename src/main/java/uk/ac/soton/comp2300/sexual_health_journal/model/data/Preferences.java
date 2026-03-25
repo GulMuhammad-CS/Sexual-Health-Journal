@@ -9,6 +9,7 @@ public class Preferences {
     private BooleanProperty journalProcessing;
     private BooleanProperty journalDeletion;
     private BooleanProperty highContrastColour;
+    private byte[] topicRanking;
 
     public Preferences(int userID, boolean generalTerms, boolean journalProcessing, boolean journalDeletion,  boolean highContrastColour) {
         this.userID = userID;
@@ -16,12 +17,24 @@ public class Preferences {
         this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
         this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
         this.highContrastColour = new SimpleBooleanProperty(highContrastColour);
+        this.topicRanking = null;
     }
-    public Preferences(boolean  generalTerms, boolean journalProcessing, boolean journalDeletion,   boolean highContrastColour) {
+
+    public Preferences(int userID, boolean generalTerms, boolean journalProcessing, boolean journalDeletion,  boolean highContrastColour, byte[] topicRanking) {
+        this.userID = userID;
         this.generalTerms = new SimpleBooleanProperty(generalTerms);
         this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
         this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
         this.highContrastColour = new SimpleBooleanProperty(highContrastColour);
+        this.topicRanking = topicRanking;
+    }
+
+    public Preferences(boolean  generalTerms, boolean journalProcessing, boolean journalDeletion, boolean highContrastColour, byte[] topicRanking) {
+        this.generalTerms = new SimpleBooleanProperty(generalTerms);
+        this.journalProcessing = new SimpleBooleanProperty(journalProcessing);
+        this.journalDeletion = new SimpleBooleanProperty(journalDeletion);
+        this.highContrastColour = new SimpleBooleanProperty(highContrastColour);
+        this.topicRanking = topicRanking;
     }
 
     public int getUserID() {
@@ -55,6 +68,8 @@ public class Preferences {
     }
     public void setJournalDeletion(boolean deletion){ this.journalDeletion.set(deletion); }
     public void setHighContrastColour(boolean contrast) { this.highContrastColour.set(contrast); }
+    public byte[] getTopicRanking() {return topicRanking;}
+    public void setTopicRanking(byte[] topicRanking) {this.topicRanking = topicRanking;}
 
     @Override
     public String toString() {
