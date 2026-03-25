@@ -13,6 +13,8 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.view.TermsView;
 
+import static uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption.encrypt;
+
 public class RegistrationController extends BaseController {
     @FXML private TextField usernameField;
     @FXML private Label passwordLabel;
@@ -36,7 +38,7 @@ public class RegistrationController extends BaseController {
 
     // Terms and preference defaults
     private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
-    private Preferences preferences = new Preferences(-1, false, false, false);
+    private Preferences preferences = new Preferences(-1, false, false, false, false);
 
     public RegistrationController() {
     }
@@ -98,8 +100,9 @@ public class RegistrationController extends BaseController {
         String gender = genderChoiceBox.getValue();
         String relationshipStatus = relationshipStatusBox.getValue();
 
-        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty() || sex == null || relationshipStatus == null || gender == null) {
-            displayError("Please fill in all fields");
+
+        if (username.isEmpty() || password.isEmpty() || confirmedPassword.isEmpty() || sex == null) {
+            displayError("Please fill in all required fields");
         } else if (username.length() < 6 || username.length() > 20) {
             displayError("Username must be between 6 and 20 characters.");
         } else if (!username.matches("^[a-zA-Z0-9]*$")) {
@@ -110,7 +113,7 @@ public class RegistrationController extends BaseController {
             displayError(PASSWORD_STRENGTH_TEXT);
         } else {
             // Note: DB schema might need updating to store relationship status if not already present
-            attemptRegistration(username, password, sex);
+            attemptRegistration(username, password, sex, relationshipStatus, gender);
         }
     }
 
@@ -148,14 +151,14 @@ public class RegistrationController extends BaseController {
     }
 
     // Attempts to register user in the database, displaying error if registration fails
-    private void attemptRegistration(String username, String password, String sex) {
+    private void attemptRegistration(String username, String password, String sex, String  relationshipStatus, String  genderIdentity) {
         UserQueries userQueries = new UserQueries(this.database);
         try {
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
-            userQueries.registerUser(username, password, sex, this.preferences);
+            userQueries.registerUser(username, password, sex, relationshipStatus, genderIdentity,this.preferences);
             onClear();
             displaySuccess(String.format("Successfully registered user: %s", username));
-            this.preferences = new Preferences(-1, false, false, false);
+            this.preferences = new Preferences(-1, false, false, false, false);
             this.acceptedTerms.set(false);
         } catch (Exception e) {
 

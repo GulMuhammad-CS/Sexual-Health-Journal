@@ -55,12 +55,12 @@ public class DatabaseTest {
         user2ID = user2.getUserID();
 
         // Create preferences for test user 1
-        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
-                testUserID, true, true, false);
+        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)",
+                testUserID, true, true, false, false);
 
         // Create preferences for test user 2
-        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
-                user2ID, false, true, true);
+        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)",
+                user2ID, false, true, true, false);
     }
 
     @AfterAll

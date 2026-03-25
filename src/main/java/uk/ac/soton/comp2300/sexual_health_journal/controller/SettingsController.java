@@ -6,7 +6,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.TopicRanking;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
+
+import static uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption.encrypt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,12 +37,12 @@ public class SettingsController extends BaseController {
         bindResponseLabelVisibility();
 
         // TODO: populate settings page based on *current* user preferences (from the DB).
-        setupCurrentSettings();
+
         // Populate lists within UI - likely to occur within setupCurrentSettings once setup
         populateTopics();
         populateRelationshipStatus();
         populateGender(); // Changed method name
-
+        setupCurrentSettings();
         // Bind visibility of manual topic selection to AI processing opt-out
         manualTopicSection.visibleProperty().bind(processingCheck.selectedProperty().not());
         manualTopicSection.managedProperty().bind(manualTopicSection.visibleProperty());
@@ -69,32 +72,67 @@ public class SettingsController extends BaseController {
     private void onSave() {
         try {
             String jsonString = null;
-            
+
             // Only serialize manual topic rankings if the user has opted out of AI processing
             if (!processingCheck.isSelected()) {
                 // Convert UI strings back to ENUM names for storage
                 List<String> rankedEnums = rankedTopicsList.getItems().stream()
                         .map(this::toEnumName)
                         .collect(Collectors.toList());
-                        
+
                 List<String> excludedEnums = excludedTopicsList.getItems().stream()
                         .map(this::toEnumName)
                         .collect(Collectors.toList());
-                        
+
                 TopicRanking topicRanking = new TopicRanking(rankedEnums, excludedEnums);
 
                 // Serialize to JSON
                 ObjectMapper objectMapper = new ObjectMapper();
                 jsonString = objectMapper.writeValueAsString(topicRanking);
-                
+
                 System.out.println("Serialized Topic Ranking (Enum Names): " + jsonString);
             } else {
                 System.out.println("AI Processing enabled - skipping manual topic ranking serialization.");
             }
+        // TODO: take items selected in UI
+// ... [rest of the onSave code above this remains the same] ...
+
+            String status = relationshipStatusBox.getValue();
+            String gender = genderChoiceBox.getValue();
+
+            // Grab the primitive booleans from the CheckBoxes
+            boolean isHighContrast = highContrastCheck.isSelected();
+            boolean isProcessing = processingCheck.isSelected();
+            boolean isDeletion = deleteCheck.isSelected();
+
+            try {
+                byte[] encStatus = (status != null) ? Encryption.encrypt(app.getSecretKey(), status) : null;
+                byte[] encGender = (gender != null) ? Encryption.encrypt(app.getSecretKey(), gender) : null;
+
+                String userQuery = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
+                database.executeUpdate(userQuery, encStatus, encGender, app.getCurrentUser().getUserID());
+
+
+                String prefQuery = "UPDATE Preferences SET JournalProcessing = ?, JournalDeletion = ?, HighContrastColour = ? WHERE UserID = ?";
+                database.executeUpdate(prefQuery, isProcessing, isDeletion, isHighContrast, app.getCurrentUser().getUserID());
+
+
+                app.getCurrentUser().setRelationshipStatus(encStatus);
+                app.getCurrentUser().setGenderIdentity(encGender);
+
+                app.getCurrentUser().getPreferences().setJournalProcessing(isProcessing);
+                app.getCurrentUser().getPreferences().setJournalDeletion(isDeletion);
+                app.getCurrentUser().getPreferences().setHighContrastColour(isHighContrast);
+
+            } catch (Exception e) {
+                displayError("Failed to save relationship status: " + e.getMessage());
+            }
+
+
 
             // TODO: Save all settings (including jsonString) to DB preferences
             // TODO: create/reuse a method in USER.java that refreshes their preferences from the DB or just update manually here
-            
+
             displaySuccess("Settings saved successfully");
 
         } catch (JsonProcessingException e) {
@@ -102,7 +140,7 @@ public class SettingsController extends BaseController {
             e.printStackTrace();
         }
     }
-    
+
     // Helper to convert UI String back to Enum name
     private String toEnumName(String displayName) {
         for (JournalTopic topic : JournalTopic.values()) {
@@ -114,7 +152,25 @@ public class SettingsController extends BaseController {
     }
 
     public void setupCurrentSettings() {
-        // TODO:Populate current settings layout based on *current* user object
+        try {
+            byte[] savedRelStatus = app.getCurrentUser().getRelationshipStatus();
+            if (savedRelStatus != null && savedRelStatus.length > 0) {
+                relationshipStatusBox.setValue(Encryption.decrypt(app.getSecretKey(), savedRelStatus));
+            }
+
+
+            byte[] savedGender = app.getCurrentUser().getGenderIdentity();
+            if (savedGender != null && savedGender.length > 0) {
+                genderChoiceBox.setValue(Encryption.decrypt(app.getSecretKey(), savedGender));
+            }
+            processingCheck.setSelected(app.getCurrentUser().getPreferences().isJournalProcessing());
+            deleteCheck.setSelected(app.getCurrentUser().getPreferences().isJournalDeletion());
+            highContrastCheck.setSelected(app.getCurrentUser().getPreferences().isHighContrastColour());
+
+        } catch(Exception e) {
+            displayError("Failed to load settings: " + e.getMessage());
+            e.printStackTrace(); // Good for debugging in the console
+        }
     }
 
     private void populateTopics() {
@@ -133,7 +189,7 @@ public class SettingsController extends BaseController {
                 "Prefer Not to Say"
         );
     }
-    
+
     private void populateGender() {
         genderChoiceBox.getItems().clear();
         genderChoiceBox.getItems().addAll(
