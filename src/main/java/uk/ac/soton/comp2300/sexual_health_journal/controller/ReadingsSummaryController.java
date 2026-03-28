@@ -1,14 +1,18 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Resource;
+import uk.ac.soton.comp2300.sexual_health_journal.model.data.TopicRanking;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.ResourceQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalTopic;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 
@@ -115,12 +119,15 @@ public class ReadingsSummaryController extends BaseController {
 
         } else { // for the opt-out users
 
-            orderedTopics = new ArrayList<>(DEFAULT_TOPICS);
-            for (String topic : orderedTopics) {
+
+            List<List<String>> ranking = resolveOptOutRanking();
+            List<String> rankedTopics  = ranking.get(0);
+            List<String> excludedTopics = ranking.get(1);
+
+            for (String topic : rankedTopics) {
+                if (excludedTopics.contains(topic)) continue;
                 try {
-                    for (Resource resource : resourceQueries.getResourcesForTopic(topic)) {
-                        orderedResources.add(resource);
-                    }
+                    orderedResources.addAll(resourceQueries.getResourcesForTopic(topic));
                 } catch (Exception e) {
                     System.out.println("Error fetching resources for topic '" + topic + "': " + e.getMessage());
                 }
@@ -131,13 +138,12 @@ public class ReadingsSummaryController extends BaseController {
         // adds to the local list the resources we want to display
         resources.addAll(orderedResources);
 
-        // Makes sure only the top 5 of these are shown for the opted-in user
-        if (currentUser.getPreferences().isJournalProcessing()) {
-            resources = resources.subList(0, Math.min(5, orderedResources.size()));
-        }
-
-
         resources.removeIf(r -> app.getDismissedResourceIds().contains(r.getResourceID()));
+
+        // Cap results: 5 for opted-in (digest-ranked), 10 for opted-out (topic-ranked)
+        int cap = currentUser.getPreferences().isJournalProcessing() ? 5 : 10;
+        resources = new ArrayList<>(resources.subList(0, Math.min(cap, resources.size())));
+
         if (resources.isEmpty() && emptyStateMessage == null) {
             emptyStateMessage = "No relevant resources found for your topics. Try writing more journal entries.";
         }
@@ -150,6 +156,33 @@ public class ReadingsSummaryController extends BaseController {
         resources.remove(currentIndex);
         if (currentIndex >= resources.size() && currentIndex > 0) currentIndex--;
         updateCarousel();
+    }
+
+    private List<List<String>> resolveOptOutRanking() {
+        try {
+            byte[] savedRanking = app.getCurrentUser().getPreferences().getTopicRanking();
+            if (savedRanking != null && savedRanking.length > 0) {
+                String json = Encryption.decrypt(app.getSecretKey(), savedRanking);
+                TopicRanking ranking = new ObjectMapper().readValue(json, TopicRanking.class);
+
+                List<String> ranked = new ArrayList<>();
+                for (String enumName : ranking.getRankedTopics()) {
+                    try { ranked.add(JournalTopic.valueOf(enumName).getTopicName()); }
+                    catch (IllegalArgumentException ignored) {}
+                }
+
+                List<String> excluded = new ArrayList<>();
+                for (String enumName : ranking.getExcludedTopics()) {
+                    try { excluded.add(JournalTopic.valueOf(enumName).getTopicName()); }
+                    catch (IllegalArgumentException ignored) {}
+                }
+
+                return List.of(ranked, excluded);
+            }
+        } catch (Exception e) {
+            System.out.println("Could not load topic ranking, falling back to defaults: " + e.getMessage());
+        }
+        return List.of(new ArrayList<>(DEFAULT_TOPICS), Collections.emptyList());
     }
 
 
@@ -335,5 +368,6 @@ public class ReadingsSummaryController extends BaseController {
             ctrl.attachEvents();              // now populate() sees it
         }
     }
+
 
 }
