@@ -47,8 +47,8 @@ public class UserQueriesTest {
     }
 
     // Helper to create a default Preferences object
-    private Preferences makePrefs(boolean general, boolean processing, boolean deletion) {
-        return new Preferences(0, general, processing, deletion);
+    private Preferences makePrefs(boolean general, boolean processing, boolean deletion, boolean contrast) {
+        return new Preferences(0, general, processing, deletion, contrast);
     }
 
     // ========================================================================
@@ -59,7 +59,7 @@ public class UserQueriesTest {
     @Order(1)
     @DisplayName("Register a new user successfully")
     void testRegisterNewUser() throws Exception {
-        userQueries.registerUser("alice", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("alice", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User user = db.getUser("alice");
         assertNotNull(user);
@@ -70,7 +70,7 @@ public class UserQueriesTest {
     @Order(2)
     @DisplayName("Registered user has a positive user ID")
     void testRegisteredUserHasPositiveId() throws Exception {
-        userQueries.registerUser("bob", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("bob", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User user = db.getUser("bob");
         assertNotNull(user);
@@ -81,7 +81,7 @@ public class UserQueriesTest {
     @Order(3)
     @DisplayName("Registered user has hash and salt stored")
     void testRegisteredUserHasHashAndSalt() throws Exception {
-        userQueries.registerUser("charlie", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("charlie", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User user = db.getUser("charlie");
         assertNotNull(user);
@@ -96,7 +96,7 @@ public class UserQueriesTest {
     @DisplayName("Registered user password is not stored in plaintext")
     void testPasswordNotStoredPlaintext() throws Exception {
         String password = "password123";
-        userQueries.registerUser("diana", password, "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("diana", password, "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User user = db.getUser("diana");
         assertNotNull(user);
@@ -107,7 +107,7 @@ public class UserQueriesTest {
     @Order(5)
     @DisplayName("Register creates preferences for the user")
     void testRegisterCreatesPreferences() throws Exception {
-        userQueries.registerUser("eve", "password123", "Prefer Not to Say", makePrefs(true, false, true));
+        userQueries.registerUser("eve", "password123", "Prefer Not to Say", null, null, makePrefs(true, false, true, false));
 
         User user = db.getUser("eve");
         assertNotNull(user);
@@ -123,7 +123,7 @@ public class UserQueriesTest {
     @Order(6)
     @DisplayName("Register with all preferences false")
     void testRegisterWithAllPrefsFalse() throws Exception {
-        userQueries.registerUser("frank", "password123", "Prefer Not to Say", makePrefs(false, false, false));
+        userQueries.registerUser("frank", "password123", "Prefer Not to Say", null, null, makePrefs(false, false, false, false));
 
         User user = db.getUser("frank");
         Preferences prefs = db.getPreferences(user.getUserID());
@@ -138,7 +138,7 @@ public class UserQueriesTest {
     @Order(7)
     @DisplayName("Register with all preferences true")
     void testRegisterWithAllPrefsTrue() throws Exception {
-        userQueries.registerUser("grace", "password123", "Prefer Not to Say", makePrefs(true, true, true));
+        userQueries.registerUser("grace", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, true, true));
 
         User user = db.getUser("grace");
         Preferences prefs = db.getPreferences(user.getUserID());
@@ -147,15 +147,16 @@ public class UserQueriesTest {
         assertTrue(prefs.generalTermsProperty().get());
         assertTrue(prefs.isJournalProcessing());
         assertTrue(prefs.journalDeletionProperty().get());
+        assertTrue(prefs.highContrastColourProperty().get());
     }
 
     @Test
     @Order(8)
     @DisplayName("Register multiple users successfully")
     void testRegisterMultipleUsers() throws Exception {
-        userQueries.registerUser("user1", "password123", "Prefer Not to Say", makePrefs(true, true, false));
-        userQueries.registerUser("user2", "password456", "Prefer Not to Say", makePrefs(false, true, true));
-        userQueries.registerUser("user3", "password789", "Prefer Not to Say", makePrefs(true, false, false));
+        userQueries.registerUser("user1", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
+        userQueries.registerUser("user2", "password456", "Prefer Not to Say", null, null, makePrefs(false, true, true, false));
+        userQueries.registerUser("user3", "password789", "Prefer Not to Say", null, null, makePrefs(true, false, false, false));
 
         assertNotNull(db.getUser("user1"));
         assertNotNull(db.getUser("user2"));
@@ -166,8 +167,8 @@ public class UserQueriesTest {
     @Order(9)
     @DisplayName("Multiple registered users get unique IDs")
     void testMultipleUsersGetUniqueIds() throws Exception {
-        userQueries.registerUser("uniqueA", "password123", "Prefer Not to Say", makePrefs(true, true, false));
-        userQueries.registerUser("uniqueB", "password456", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("uniqueA", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
+        userQueries.registerUser("uniqueB", "password456", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User userA = db.getUser("uniqueA");
         User userB = db.getUser("uniqueB");
@@ -180,8 +181,8 @@ public class UserQueriesTest {
     @DisplayName("Different users with same password get different hashes")
     void testSamePasswordDifferentHashes() throws Exception {
         String sharedPassword = "samePassword123";
-        userQueries.registerUser("hashA", sharedPassword, "Prefer Not to Say", makePrefs(true, true, false));
-        userQueries.registerUser("hashB", sharedPassword, "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("hashA", sharedPassword, "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
+        userQueries.registerUser("hashB", sharedPassword, "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         User userA = db.getUser("hashA");
         User userB = db.getUser("hashB");
@@ -196,7 +197,7 @@ public class UserQueriesTest {
     @DisplayName("Register user with exactly 8 character password succeeds")
     void testRegisterWithMinLengthPassword() throws Exception {
         assertDoesNotThrow(() ->
-                userQueries.registerUser("minpass", "12345678", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("minpass", "12345678", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("minpass"));
     }
@@ -207,7 +208,7 @@ public class UserQueriesTest {
     void testRegisterWithLongPassword() throws Exception {
         String longPassword = "a".repeat(200);
         assertDoesNotThrow(() ->
-                userQueries.registerUser("longpass", longPassword, "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("longpass", longPassword, "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("longpass"));
     }
@@ -217,7 +218,7 @@ public class UserQueriesTest {
     @DisplayName("Register user with special characters in username")
     void testRegisterWithSpecialCharsUsername() throws Exception {
         assertDoesNotThrow(() ->
-                userQueries.registerUser("user-name_123.test", "password123", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("user-name_123.test", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("user-name_123.test"));
     }
@@ -227,7 +228,7 @@ public class UserQueriesTest {
     @DisplayName("Register user with Unicode username")
     void testRegisterWithUnicodeUsername() throws Exception {
         assertDoesNotThrow(() ->
-                userQueries.registerUser("用户名", "password123", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("用户名", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("用户名"));
     }
@@ -237,7 +238,7 @@ public class UserQueriesTest {
     @DisplayName("Register user with special characters in password")
     void testRegisterWithSpecialCharsPassword() throws Exception {
         assertDoesNotThrow(() ->
-                userQueries.registerUser("specialpass", "p@$$w0rd!#%&", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("specialpass", "p@$$w0rd!#%&", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("specialpass"));
     }
@@ -250,10 +251,10 @@ public class UserQueriesTest {
     @Order(16)
     @DisplayName("Register with duplicate username throws exception")
     void testRegisterDuplicateUsername() throws Exception {
-        userQueries.registerUser("duplicate", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("duplicate", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
-                userQueries.registerUser("duplicate", "differentPass123", "Prefer Not to Say", makePrefs(false, false, false)));
+                userQueries.registerUser("duplicate", "differentPass123", "Prefer Not to Say", null, null, makePrefs(false, false, false, false)));
 
         assertEquals("Username already in use", exception.getMessage());
     }
@@ -262,13 +263,13 @@ public class UserQueriesTest {
     @Order(17)
     @DisplayName("Duplicate registration doesn't overwrite existing user")
     void testDuplicateRegistrationDoesntOverwrite() throws Exception {
-        userQueries.registerUser("protect", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("protect", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
         User originalUser = db.getUser("protect");
         int originalId = originalUser.getUserID();
         String originalHash = originalUser.getHash();
 
         try {
-            userQueries.registerUser("protect", "newpassword123", "Prefer Not to Say", makePrefs(false, false, true));
+            userQueries.registerUser("protect", "newpassword123", "Prefer Not to Say", null, null, makePrefs(false, false, true, false));
         } catch (Exception ignored) {
         }
 
@@ -281,11 +282,11 @@ public class UserQueriesTest {
     @Order(18)
     @DisplayName("Duplicate registration doesn't overwrite preferences")
     void testDuplicateRegistrationDoesntOverwritePrefs() throws Exception {
-        userQueries.registerUser("protectprefs", "password123", "Prefer Not to Say", makePrefs(true, false, true));
+        userQueries.registerUser("protectprefs", "password123", "Prefer Not to Say", null, null, makePrefs(true, false, true, false));
         User user = db.getUser("protectprefs");
 
         try {
-            userQueries.registerUser("protectprefs", "newpassword123", "Prefer Not to Say", makePrefs(false, true, false));
+            userQueries.registerUser("protectprefs", "newpassword123", "Prefer Not to Say", null, null, makePrefs(false, true, false, false));
         } catch (Exception ignored) {
         }
 
@@ -300,7 +301,7 @@ public class UserQueriesTest {
     @DisplayName("Register with password shorter than 8 characters throws exception")
     void testRegisterShortPassword() {
         Exception exception = assertThrows(Exception.class, () ->
-                userQueries.registerUser("shortpw", "1234567", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("shortpw", "1234567", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertEquals("Password too short", exception.getMessage());
     }
@@ -310,7 +311,7 @@ public class UserQueriesTest {
     @DisplayName("Register with 7 character password throws exception")
     void testRegisterSevenCharPassword() {
         Exception exception = assertThrows(Exception.class, () ->
-                userQueries.registerUser("sevenpw", "abcdefg", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("sevenpw", "abcdefg", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertEquals("Password too short", exception.getMessage());
     }
@@ -320,7 +321,7 @@ public class UserQueriesTest {
     @DisplayName("Register with 1 character password throws exception")
     void testRegisterOneCharPassword() {
         Exception exception = assertThrows(Exception.class, () ->
-                userQueries.registerUser("onepw", "a", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("onepw", "a", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertEquals("Password too short", exception.getMessage());
     }
@@ -330,7 +331,7 @@ public class UserQueriesTest {
     @DisplayName("Register with empty password throws exception")
     void testRegisterEmptyPassword() {
         Exception exception = assertThrows(Exception.class, () ->
-                userQueries.registerUser("emptypw", "", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("emptypw", "", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertEquals("Password too short", exception.getMessage());
     }
@@ -340,7 +341,7 @@ public class UserQueriesTest {
     @DisplayName("Short password doesn't create a user in the database")
     void testShortPasswordDoesntCreateUser() throws SQLException {
         try {
-            userQueries.registerUser("ghostuser", "short", "Prefer Not to Say", makePrefs(true, true, false));
+            userQueries.registerUser("ghostuser", "short", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
         } catch (Exception ignored) {
         }
 
@@ -352,7 +353,7 @@ public class UserQueriesTest {
     @DisplayName("Short password doesn't create preferences")
     void testShortPasswordDoesntCreatePrefs() throws Exception {
         try {
-            userQueries.registerUser("ghostprefs", "short", "Prefer Not to Say", makePrefs(true, true, false));
+            userQueries.registerUser("ghostprefs", "short", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
         } catch (Exception ignored) {
         }
 
@@ -370,7 +371,7 @@ public class UserQueriesTest {
         String maliciousUsername = "'; DROP TABLE Users; --";
 
         assertDoesNotThrow(() ->
-                userQueries.registerUser(maliciousUsername, "password123", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser(maliciousUsername, "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         // Table should still exist
         assertNotNull(db.getUser(maliciousUsername));
@@ -381,7 +382,7 @@ public class UserQueriesTest {
     @DisplayName("SQL injection in password is prevented")
     void testSqlInjectionInPassword() throws Exception {
         assertDoesNotThrow(() ->
-                userQueries.registerUser("safeuser", "'; DROP TABLE Users; --password", "Prefer Not to Say", makePrefs(true, true, false)));
+                userQueries.registerUser("safeuser", "'; DROP TABLE Users; --password", "Prefer Not to Say", null, null, makePrefs(true, true, false, false)));
 
         assertNotNull(db.getUser("safeuser"));
     }
@@ -394,7 +395,7 @@ public class UserQueriesTest {
     @Order(27)
     @DisplayName("Successful registration creates both user and preferences atomically")
     void testRegistrationAtomicity() throws Exception {
-        userQueries.registerUser("atomic", "password123", "Prefer Not to Say", makePrefs(true, false, true));
+        userQueries.registerUser("atomic", "password123", "Prefer Not to Say", null, null, makePrefs(true, false, true, false));
 
         User user = db.getUser("atomic");
         assertNotNull(user);
@@ -412,7 +413,7 @@ public class UserQueriesTest {
     @Order(28)
     @DisplayName("Verify login with correct credentials returns a key")
     void testVerifyLoginCorrectCredentials() throws Exception {
-        userQueries.registerUser("loginuser", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("loginuser", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("loginuser", "password123");
         assertNotNull(key);
@@ -422,7 +423,7 @@ public class UserQueriesTest {
     @Order(29)
     @DisplayName("Verify login returns a valid encryption key")
     void testVerifyLoginReturnsValidKey() throws Exception {
-        userQueries.registerUser("keyuser", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("keyuser", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("keyuser", "password123");
         assertNotNull(key);
@@ -434,7 +435,7 @@ public class UserQueriesTest {
     @Order(30)
     @DisplayName("Verify login key can encrypt and decrypt data")
     void testVerifyLoginKeyWorksForEncryption() throws Exception {
-        userQueries.registerUser("cryptouser", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("cryptouser", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("cryptouser", "password123");
 
@@ -449,7 +450,7 @@ public class UserQueriesTest {
     @Order(31)
     @DisplayName("Verify login returns consistent key for same credentials")
     void testVerifyLoginConsistentKey() throws Exception {
-        userQueries.registerUser("consistent", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("consistent", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key1 = userQueries.verifyLogin("consistent", "password123");
         SecretKey key2 = userQueries.verifyLogin("consistent", "password123");
@@ -462,7 +463,7 @@ public class UserQueriesTest {
     @DisplayName("Verify login with special characters in password")
     void testVerifyLoginSpecialCharsPassword() throws Exception {
         String specialPass = "p@$$w0rd!#%&";
-        userQueries.registerUser("speciallogin", specialPass, "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("speciallogin", specialPass, "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("speciallogin", specialPass);
         assertNotNull(key);
@@ -473,7 +474,7 @@ public class UserQueriesTest {
     @DisplayName("Verify login with long password")
     void testVerifyLoginLongPassword() throws Exception {
         String longPass = "a".repeat(200);
-        userQueries.registerUser("longlogin", longPass, "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("longlogin", longPass, "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("longlogin", longPass);
         assertNotNull(key);
@@ -483,7 +484,7 @@ public class UserQueriesTest {
     @Order(34)
     @DisplayName("Verify login with Unicode username")
     void testVerifyLoginUnicodeUsername() throws Exception {
-        userQueries.registerUser("ユーザー", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("ユーザー", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey key = userQueries.verifyLogin("ユーザー", "password123");
         assertNotNull(key);
@@ -497,7 +498,7 @@ public class UserQueriesTest {
     @Order(35)
     @DisplayName("Verify login with wrong password throws exception")
     void testVerifyLoginWrongPassword() throws Exception {
-        userQueries.registerUser("wrongpw", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("wrongpw", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("wrongpw", "wrongpassword"));
@@ -529,7 +530,7 @@ public class UserQueriesTest {
     @Order(38)
     @DisplayName("Verify login with empty password throws exception")
     void testVerifyLoginEmptyPassword() throws Exception {
-        userQueries.registerUser("emptypwlogin", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("emptypwlogin", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("emptypwlogin", ""));
@@ -541,7 +542,7 @@ public class UserQueriesTest {
     @Order(39)
     @DisplayName("Verify login is case-sensitive for username")
     void testVerifyLoginCaseSensitiveUsername() throws Exception {
-        userQueries.registerUser("CaseSensitive", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("CaseSensitive", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("casesensitive", "password123"));
@@ -553,7 +554,7 @@ public class UserQueriesTest {
     @Order(40)
     @DisplayName("Verify login is case-sensitive for password")
     void testVerifyLoginCaseSensitivePassword() throws Exception {
-        userQueries.registerUser("casepass", "Password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("casepass", "Password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("casepass", "password123"));
@@ -565,7 +566,7 @@ public class UserQueriesTest {
     @Order(41)
     @DisplayName("Verify login with password that has leading/trailing spaces")
     void testVerifyLoginPasswordWithSpaces() throws Exception {
-        userQueries.registerUser("spaceuser", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("spaceuser", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("spaceuser", " password123 "));
@@ -577,7 +578,7 @@ public class UserQueriesTest {
     @Order(42)
     @DisplayName("Verify login with similar but different password")
     void testVerifyLoginSimilarPassword() throws Exception {
-        userQueries.registerUser("similar", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("similar", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("similar", "password124"));
@@ -603,7 +604,7 @@ public class UserQueriesTest {
     @Order(44)
     @DisplayName("SQL injection in login password is prevented")
     void testVerifyLoginSqlInjectionPassword() throws Exception {
-        userQueries.registerUser("sqlinject", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("sqlinject", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         Exception exception = assertThrows(Exception.class, () ->
                 userQueries.verifyLogin("sqlinject", "' OR '1'='1"));
@@ -619,8 +620,8 @@ public class UserQueriesTest {
     @Order(45)
     @DisplayName("Different users get different encryption keys")
     void testDifferentUsersGetDifferentKeys() throws Exception {
-        userQueries.registerUser("keyUserA", "password123", "Prefer Not to Say", makePrefs(true, true, false));
-        userQueries.registerUser("keyUserB", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("keyUserA", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
+        userQueries.registerUser("keyUserB", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey keyA = userQueries.verifyLogin("keyUserA", "password123");
         SecretKey keyB = userQueries.verifyLogin("keyUserB", "password123");
@@ -633,8 +634,8 @@ public class UserQueriesTest {
     @Order(46)
     @DisplayName("One user's key cannot decrypt another user's data")
     void testCrossUserKeyDecryptionFails() throws Exception {
-        userQueries.registerUser("encryptA", "passwordAAA", "Prefer Not to Say", makePrefs(true, true, false));
-        userQueries.registerUser("encryptB", "passwordBBB", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("encryptA", "passwordAAA", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
+        userQueries.registerUser("encryptB", "passwordBBB", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         SecretKey keyA = userQueries.verifyLogin("encryptA", "passwordAAA");
         SecretKey keyB = userQueries.verifyLogin("encryptB", "passwordBBB");
@@ -656,10 +657,10 @@ public class UserQueriesTest {
     void testFullRegistrationAndLoginCycle() throws Exception {
         String username = "fullcycle";
         String password = "password123";
-        Preferences prefs = makePrefs(true, false, true);
+        Preferences prefs = makePrefs(true, false, true, false);
 
         // Register
-        userQueries.registerUser(username, password, "Prefer Not to Say", prefs);
+        userQueries.registerUser(username, password, "Prefer Not to Say", null, null, prefs);
 
         // Verify user exists
         User user = db.getUser(username);
@@ -691,7 +692,7 @@ public class UserQueriesTest {
         String username = "journaluser";
         String password = "securePass123";
 
-        userQueries.registerUser(username, password, "Prefer Not to Say", makePrefs(true, true, true));
+        userQueries.registerUser(username, password, "Prefer Not to Say", null, null, makePrefs(true, true, true, false));
 
         // Login and get key
         SecretKey key = userQueries.verifyLogin(username, password);
@@ -720,7 +721,7 @@ public class UserQueriesTest {
     @Order(49)
     @DisplayName("Failed login doesn't affect subsequent successful login")
     void testFailedLoginDoesntAffectSubsequent() throws Exception {
-        userQueries.registerUser("resilient", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("resilient", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         // Failed login attempt
         assertThrows(Exception.class, () ->
@@ -735,7 +736,7 @@ public class UserQueriesTest {
     @Order(50)
     @DisplayName("Multiple failed logins don't lock the account")
     void testMultipleFailedLoginsDontLock() throws Exception {
-        userQueries.registerUser("notlocked", "password123", "Prefer Not to Say", makePrefs(true, true, false));
+        userQueries.registerUser("notlocked", "password123", "Prefer Not to Say", null, null, makePrefs(true, true, false, false));
 
         for (int i = 0; i < 10; i++) {
             int finalI = i;
