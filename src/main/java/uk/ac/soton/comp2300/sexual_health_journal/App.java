@@ -26,6 +26,7 @@ public class App extends Application {
     // Attributes required across application
     private Stage primaryStage;
     private Scene scene;
+    private boolean isHighContrast=false;
     private BorderPane baseLayout;
     private User currentUser;
     private Database database;
@@ -66,9 +67,55 @@ public class App extends Application {
         primaryStage.setTitle("Sexual Health Journal");
         primaryStage.setScene(scene);
 
+
         // Switches to log in to start and displays window
         switchToLogin();
         primaryStage.show();
+    }
+    public void showView(UIView view) {
+        if (scene == null) {
+            scene = new Scene(view.getRoot());
+            primaryStage.setScene(scene);
+        } else {
+            scene.setRoot(view.getRoot());
+        }
+        // Ensure the current theme is applied to the scene
+        applyCurrentTheme();
+    }
+
+
+
+    public void updateTheme(boolean isHighContrast) {
+        this.isHighContrast = isHighContrast;
+        applyCurrentTheme();
+    }
+
+    private void applyCurrentTheme() {
+        if (scene != null) {
+            // This clears the Global Rulebook
+            scene.getStylesheets().clear();
+
+            // Ensure this path matches your folder structure exactly!
+            String cssFile = isHighContrast ? "highContrastStyles.css" : "styles.css";
+            var resource = getClass().getResource("css/" + cssFile);
+
+            if (resource != null) {
+                scene.getStylesheets().add(resource.toExternalForm());
+            } else {
+                System.err.println("CSS Resource not found: " + cssFile);
+            }
+        }
+    }
+    private void showFullScreen(UIView view) {
+        clearBaseLayout(); // Reset the sidebar layout reference
+        scene.setRoot(view.getRoot());
+        applyCurrentTheme();
+    }
+    private void showInBaseLayout(UIView view) {
+        loadBaseLayout(); // Ensures the BorderPane and Sidebars are present
+        // Assuming your MainView (BaseLayout) center is another BorderPane or Pane
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        applyCurrentTheme();
     }
 
     public static void main(String[] args) {
@@ -92,6 +139,7 @@ public class App extends Application {
             MainView mainView = new MainView(this);
             baseLayout = (BorderPane) mainView.getRoot();
             scene.setRoot(baseLayout);
+            applyCurrentTheme();
         }
     }
 
@@ -99,71 +147,53 @@ public class App extends Application {
         baseLayout = null;
     }
     public void switchToLogin() {
-        clearBaseLayout();
-        LoginView loginView = new LoginView(this);
-        scene.setRoot(loginView.getRoot());
+        showFullScreen(new LoginView(this));
     }
 
     public void switchToHome() {
-        loadBaseLayout();
-        HomeView view = new HomeView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout(new HomeView(this));
     }
 
     public DetailedReadingController switchToDetailedReading() {
         try {
+            loadBaseLayout();
             DetailedReadingView view = new DetailedReadingView(this);
             ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
-            DetailedReadingController controller = (DetailedReadingController) view.getController();
-            // NO attachEvents() here
-            return controller;
+            applyCurrentTheme();
+            return (DetailedReadingController) view.getController();
         } catch (Exception e) {
-            System.out.println("Failed to load detailed reading view: " + e.getMessage());
+            System.err.println("Failed to load detailed reading view: " + e.getMessage());
             return null;
         }
     }
 
     public void switchDigest() {
-        loadBaseLayout();
-        DigestView view = new DigestView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout(new DigestView(this));
     }
 
     public void switchToJournalInput() {
-        loadBaseLayout();
-        JournalInputView view = new JournalInputView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout(new JournalInputView(this));
     }
 
     public void switchToRegistration() {
-        clearBaseLayout();
-        RegistrationView registrationView = new RegistrationView(this);
-        scene.setRoot(registrationView.getRoot());
+        showFullScreen(new RegistrationView(this));
     }
 
     public void switchToPreviousOverview() {
-        loadBaseLayout();
-        PreviousOverviewView view = new PreviousOverviewView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout(new PreviousOverviewView(this));
     }
 
     public void switchToSettingsView() {
-        loadBaseLayout();
-        SettingsView view = new SettingsView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout( new SettingsView(this));
     }
 
     public void switchToReadingSummary() {
-        loadBaseLayout();
-        ReadingsSummaryView view = new ReadingsSummaryView(this);
-        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        showInBaseLayout( new ReadingsSummaryView(this));
     }
 
     public void switchToTutorialView() {
         // Clear the base layout so the tutorial takes up the full screen
-        clearBaseLayout();
-        TutorialView view = new TutorialView(this);
-        scene.setRoot(view.getRoot());
+        showFullScreen(new TutorialView(this));
     }
 
     // This function is used to generate a list of just the journal entries relevant to the user,
@@ -187,8 +217,11 @@ public class App extends Application {
         loadBaseLayout();
         PreviousIndividualView view = new PreviousIndividualView(this);
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        applyCurrentTheme();
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
-        c.setJournalEntry(this.getPreviousJournals().get(index), index);
+        if (c != null) {
+            c.setJournalEntry(this.getPreviousJournals().get(index), index);
+        }
     }
 
     public void resetLogins() {

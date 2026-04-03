@@ -76,6 +76,7 @@ public class SettingsController extends BaseController {
         // TODO: implement functionality to delete journals older than 90 days - on LOGIN!
         try {
             boolean isHighContrast = highContrastCheck.isSelected();
+            app.updateTheme(isHighContrast);
             boolean isProcessing = processingCheck.isSelected();
             boolean isDeletion = deleteCheck.isSelected();
 

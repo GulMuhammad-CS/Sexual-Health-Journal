@@ -65,8 +65,8 @@ public class DigestTest {
 
         db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
                 "digestTestUser", hash, salt, "Female");
-        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
-                1, true, true, false);
+        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)",
+                1, true, true, false, false);
 
         User user = db.getUser("digestTestUser");
         testUserID = user.getUserID();

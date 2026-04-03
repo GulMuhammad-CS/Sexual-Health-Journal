@@ -3,6 +3,8 @@ package uk.ac.soton.comp2300.sexual_health_journal.model.database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Preferences;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
+import uk.ac.soton.comp2300.sexual_health_journal.view.UIView;
+
 import java.io.File;
 import javax.crypto.SecretKey;
 import java.security.NoSuchAlgorithmException;
