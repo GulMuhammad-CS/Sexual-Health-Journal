@@ -92,28 +92,25 @@ public class App extends Application {
 
     private void applyCurrentTheme() {
         if (scene != null) {
-            // This clears the Global Rulebook
-            scene.getStylesheets().clear();
 
-            // Ensure this path matches your folder structure exactly!
-            String cssFile = isHighContrast ? "highContrastStyles.css" : "styles.css";
-            var resource = getClass().getResource("css/" + cssFile);
+            javafx.application.Platform.runLater(() -> {
+                scene.getStylesheets().clear();
+                String cssFile = isHighContrast ? "highContrastStyles.css" : "styles.css";
+                var resource = getClass().getResource("css/" + cssFile);
 
-            if (resource != null) {
-                scene.getStylesheets().add(resource.toExternalForm());
-            } else {
-                System.err.println("CSS Resource not found: " + cssFile);
-            }
+                if (resource != null) {
+                    scene.getStylesheets().add(resource.toExternalForm());
+                }
+            });
         }
     }
     private void showFullScreen(UIView view) {
-        clearBaseLayout(); // Reset the sidebar layout reference
+        clearBaseLayout();
         scene.setRoot(view.getRoot());
         applyCurrentTheme();
     }
     private void showInBaseLayout(UIView view) {
-        loadBaseLayout(); // Ensures the BorderPane and Sidebars are present
-        // Assuming your MainView (BaseLayout) center is another BorderPane or Pane
+        loadBaseLayout();
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
         applyCurrentTheme();
     }
@@ -133,7 +130,7 @@ public class App extends Application {
     }
     public JournalProcessor getJournalProcessor() { return  journalProcessor; }
 
-    // Loads the base layout used for sidebars in most windows
+
     public void loadBaseLayout() {
         if (baseLayout == null) {
             MainView mainView = new MainView(this);
@@ -192,12 +189,11 @@ public class App extends Application {
     }
 
     public void switchToTutorialView() {
-        // Clear the base layout so the tutorial takes up the full screen
+
         showFullScreen(new TutorialView(this));
     }
 
-    // This function is used to generate a list of just the journal entries relevant to the user,
-    // while this is similar to a function in JournalQueries it is importantly distinct because it handles errors
+
     public List<JournalEntry> getPreviousJournals() {
         List<JournalEntry> list = new ArrayList<>();
         try {
@@ -212,7 +208,6 @@ public class App extends Application {
         return list;
     }
 
-    // This function switches to a generic, previous individual view before instantly telling it what Journal Entry it should expect
     public void switchToReadPreviousJournal(int index) {
         loadBaseLayout();
         PreviousIndividualView view = new PreviousIndividualView(this);
