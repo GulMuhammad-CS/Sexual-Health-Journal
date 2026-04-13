@@ -24,6 +24,7 @@
                <Label fx:id="titleLabel" styleClass="h1" text="Your Monthly Digest" wrapText="true" />
             </VBox>
             <Button fx:id="copyButton" mnemonicParsing="false" text="Copy">
+               <tooltip><Tooltip text="Copy digest to clipboard" /></tooltip>
                <graphic>
                   <ImageView fitHeight="20.0" fitWidth="20.0" preserveRatio="true">
                      <image>
