@@ -18,7 +18,7 @@ public class UIView {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + fxmlPath));
             this.root = loader.load();
 
-            setStyle();
+            //setStyle();
             Object controller = loader.getController();
             if (controller instanceof BaseController) {
                 this.controller = (BaseController) controller;
@@ -32,10 +32,11 @@ public class UIView {
     }
 
     // Sets window styling
-    private void setStyle() {
-        String cssPath = Objects.requireNonNull(App.class.getResource("css/styles.css")).toExternalForm();
-        this.root.getStylesheets().add(cssPath);
-    }
+//    private void setStyle() {
+//        String cssPath = Objects.requireNonNull(App.class.getResource("css/styles.css")).toExternalForm();
+//        this.root.getStylesheets().add(cssPath);
+//    }
+
 
     public Parent getRoot() {
         return root;

@@ -99,6 +99,7 @@ public class DigestGenerator {
         // remove the internal call to generateDigestForMonth() — use the parameter directly
         List<String> returnThemes = new ArrayList<>();
         List<String> returnDoctor = new ArrayList<>();
+        List<String> returnPartner = new ArrayList<>();
 
         List<String> topTwo = monthlyPoll.entrySet().stream()
                 .sorted(Comparator.comparingInt((Map.Entry<String, TopicAnalysis> e) ->
@@ -128,11 +129,41 @@ public class DigestGenerator {
         if (returnDoctor.size()==0){
             returnDoctor.add("You haven't mentioned any topics about your health negatively, be sure to stay on top things that come up");
         }if(returnDoctor.size()==1){returnDoctor.add("");}
+        
+        // Populate partner conversation starters
+        if (monthlyPoll.containsKey("Pregnancy & Fertility")) {
+            returnPartner.add("Talk to your partner about your pregnancy and how you're feeling about the next steps.");
+        }
+        if (monthlyPoll.containsKey("Physical Health") && monthlyPoll.get("Physical Health").getAverageSentiment() < -0.3) {
+            returnPartner.add("Consider sharing with your partner how you've been feeling physically and any concerns you have.");
+        }
+        if (monthlyPoll.containsKey("Contraception") && monthlyPoll.get("Contraception").getAverageSentiment() < -0.3) {
+            returnPartner.add("Discuss with your partner your thoughts on your current contraception and if it's working for you both.");
+        }
+        if (monthlyPoll.containsKey("Sexual Function") && monthlyPoll.get("Sexual Function").getAverageSentiment() < -0.3) {
+            returnPartner.add("Consider having an open conversation with your partner about your sexual experiences and what you might both need.");
+        }
+        if (monthlyPoll.containsKey("Medical Maintenance") && monthlyPoll.get("Medical Maintenance").getAverageSentiment() < -0.4) {
+            returnPartner.add("Talk to your partner about your experiences with healthcare providers and any support you might need.");
+        }
+        if (monthlyPoll.containsKey("Emotional Wellbeing") && monthlyPoll.get("Emotional Wellbeing").getAverageSentiment() < -0.4) {
+            returnPartner.add("It might be helpful to share with your partner how you've been feeling emotionally lately.");
+        }
+        if (monthlyPoll.containsKey("Relationships") && monthlyPoll.get("Relationships").getAverageSentiment() < -0.4) {
+            returnPartner.add("Consider discussing your relationship with your partner, focusing on how you can both feel more supported.");
+        }
+        if (monthlyPoll.containsKey("Body Image") && monthlyPoll.get("Body Image").getAverageSentiment() < -0.4) {
+            returnPartner.add("Sharing your thoughts on your body image with your partner might help them understand how best to support you.");
+        }
+        if (returnPartner.size() == 0) {
+            returnPartner.add("There are no pressing topics identified this month, but regular check-ins with your partner are always a good idea!");
+        }
 
         returnThemes.addAll(topTwo);
         List<List<String>> returnStr = new ArrayList<>();
         returnStr.add(returnThemes.subList(0, Math.min(2, returnThemes.size())));
         returnStr.add(returnDoctor);
+        returnStr.add(returnPartner);
         return returnStr;
     }
     private ObservableList<PieChart.Data> getTopicFrequencyPieData() {

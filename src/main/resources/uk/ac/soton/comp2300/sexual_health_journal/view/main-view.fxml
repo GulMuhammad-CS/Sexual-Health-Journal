@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
@@ -16,6 +17,7 @@
         <VBox alignment="TOP_CENTER" prefWidth="160.0" spacing="15.0" styleClass="primary-sidebar" BorderPane.alignment="CENTER">
             <children>
                 <Button fx:id="HomeButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Home" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="Go to the home dashboard" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -26,6 +28,7 @@
                 </Button>
 
                 <Button fx:id="InputButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="New" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="Create a new journal entry" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -36,6 +39,7 @@
                 </Button>
 
                 <Button fx:id="PreviousButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Past Entries" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="View your past journal entries" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -46,6 +50,7 @@
                 </Button>
 
                 <Button fx:id="DigestButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Generate Digest" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="Generate a summary digest of your journals" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -56,6 +61,7 @@
                 </Button>
 
                 <Button fx:id="ReadingSummaryButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Suggested Reading" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="View suggested readings based on your entries" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -66,6 +72,7 @@
                 </Button>
 
                 <Button fx:id="TutorialButton" contentDisplay="TOP" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Tutorial" textAlignment="CENTER" wrapText="true">
+                    <tooltip><Tooltip text="View application tutorial" /></tooltip>
                     <graphic>
                         <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -89,6 +96,7 @@
                         <Label fx:id="currentUserLabel" styleClass="h4" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="LogInButton" contentDisplay="TOP" mnemonicParsing="false" prefHeight="40.0" prefWidth="50.0">
+                            <tooltip><Tooltip text="Log out of your account" /></tooltip>
                             <graphic>
                                 <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -98,6 +106,7 @@
                             </graphic>
                         </Button>
                         <Button fx:id="SettingsButton" contentDisplay="TOP" mnemonicParsing="false" prefHeight="40.0" prefWidth="50.0">
+                            <tooltip><Tooltip text="Open settings" /></tooltip>
                             <graphic>
                                 <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                                     <image>

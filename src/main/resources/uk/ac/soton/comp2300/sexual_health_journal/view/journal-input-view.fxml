@@ -34,8 +34,12 @@
         <HBox alignment="CENTER_RIGHT" spacing="15">
             <children>
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="cancelButton" cancelButton="true" styleClass="button" text="Cancel" />
-                <Button fx:id="submitButton" defaultButton="true" styleClass="button-primary" text="Save Entry" />
+                <Button fx:id="cancelButton" cancelButton="true" styleClass="button" text="Cancel">
+                    <tooltip><Tooltip text="Cancel this entry and discard changes" /></tooltip>
+                </Button>
+                <Button fx:id="submitButton" defaultButton="true" styleClass="button-primary" text="Save Entry">
+                    <tooltip><Tooltip text="Save your journal entry" /></tooltip>
+                </Button>
             </children>
         </HBox>
     </VBox>

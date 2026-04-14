@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -30,9 +31,15 @@
             </VBox>
       <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
          <children>
-                  <Button fx:id="previousButton" mnemonicParsing="false" text="Prev." />
-                  <Button fx:id="nextButton" mnemonicParsing="false" text="Next" />
-                  <Button fx:id="delButton" mnemonicParsing="false" text="Delete" />
+                  <Button fx:id="previousButton" mnemonicParsing="false" text="Prev.">
+                      <tooltip><Tooltip text="View your previous journal entry" /></tooltip>
+                  </Button>
+                  <Button fx:id="nextButton" mnemonicParsing="false" text="Next">
+                      <tooltip><Tooltip text="View your next journal entry" /></tooltip>
+                  </Button>
+                  <Button fx:id="delButton" mnemonicParsing="false" text="Delete">
+                      <tooltip><Tooltip text="Delete this journal entry" /></tooltip>
+                  </Button>
          </children>
          <VBox.margin>
             <Insets />
