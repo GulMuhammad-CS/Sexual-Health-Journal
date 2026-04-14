@@ -1,10 +1,10 @@
 package uk.ac.soton.comp2300.sexual_health_journal.controller;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
 
 import java.util.Optional;
 
@@ -17,20 +17,25 @@ public class MainController extends BaseController {
     @FXML private Button SettingsButton;
     @FXML private Button LogInButton;
     @FXML private Button ReadingSummaryButton;
-
+    @FXML private Label currentUserLabel;
+    
     // Attaches events for all navigation in the sidebars
     @Override
     public void attachEvents() {
-        HomeButton.setOnAction((ActionEvent event) -> app.switchToHome());
-        InputButton.setOnAction((ActionEvent event) -> app.switchToJournalInput());
-        DigestButton.setOnAction((ActionEvent event) -> app.switchDigest());
-        PreviousButton.setOnAction((ActionEvent event) -> app.switchToPreviousOverview());
-        TutorialButton.setOnAction((ActionEvent event) -> app.switchToTutorialView());
-        SettingsButton.setOnAction((ActionEvent event) -> app.switchToSettingsView());
-        LogInButton.setOnAction((ActionEvent event) -> onLogOut());
-        //DetailedButton.setOnAction((ActionEvent event) -> app.switchToDetailedReading());
-        ReadingSummaryButton.setOnAction((ActionEvent event) -> app.switchToReadingSummary());
+        HomeButton.setOnAction(event -> app.switchToHome());
+        InputButton.setOnAction(event -> app.switchToJournalInput());
+        DigestButton.setOnAction(event -> app.switchDigest());
+        PreviousButton.setOnAction(event -> app.switchToPreviousOverview());
+        TutorialButton.setOnAction(event -> app.switchToTutorialView());
+        SettingsButton.setOnAction(event -> app.switchToSettingsView());
+        LogInButton.setOnAction(event -> onLogOut());
+        ReadingSummaryButton.setOnAction(event -> app.switchToReadingSummary());
+
+        if (app != null && app.getCurrentUser() != null) {
+            currentUserLabel.setText("Logged in as: " + app.getCurrentUser().getUserName());
+        }
     }
+
     private void onLogOut() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Log Out");

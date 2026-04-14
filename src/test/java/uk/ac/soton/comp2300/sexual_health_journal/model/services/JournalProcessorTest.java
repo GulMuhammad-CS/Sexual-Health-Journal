@@ -32,10 +32,6 @@ public class JournalProcessorTest {
         }, "Model initialization took too long - check resources.");
     }
 
-    // ==================================================================================
-    // 1. Classification Accuracy Tests (Semantic Correctness)
-    // ==================================================================================
-
     /**
      * Data provider for semantic classification tests.
      * Maps input phrases to their expected JournalTopic.
@@ -74,10 +70,6 @@ public class JournalProcessorTest {
         assertTrue(analysis.getFrequency() > 0, "Topic identified but frequency is 0");
     }
 
-    // ==================================================================================
-    // 2. Sentiment Analysis & Context Overrides
-    // ==================================================================================
-
     @Test
     @DisplayName("Sentiment Context Override: 'Positive' medical test")
     void testMedicalSentimentContext() {
@@ -106,10 +98,6 @@ public class JournalProcessorTest {
         assertTrue(analysis.getAverageSentiment() < -0.1,
                 "Missed pill should force negative sentiment. Actual: " + analysis.getAverageSentiment());
     }
-
-    // ==================================================================================
-    // 3. Context Window Logic (The "Smart" Classification)
-    // ==================================================================================
 
     @Test
     @DisplayName("Context Window: Disambiguating Vague Sentences")
