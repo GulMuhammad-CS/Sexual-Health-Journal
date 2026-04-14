@@ -59,7 +59,7 @@ public class Database {
                 "GeneralTerms BOOLEAN NOT NULL," +
                 "JournalProcessing BOOLEAN NOT NULL," +
                 "JournalDeletion BOOLEAN NOT NULL," +
-                "HighContrastColour BOOLEAN NOT NULL," +
+                "HighContrastColour BOOLEAN," +
                 "TopicRanking BLOB," +
                 "FOREIGN KEY(UserID) REFERENCES Users(UserID));";
         String createJournalTable = "CREATE TABLE IF NOT EXISTS JournalEntries(" +

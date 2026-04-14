@@ -8,6 +8,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -72,8 +73,12 @@
                             <ListView fx:id="rankedTopicsList" prefHeight="200.0" HBox.hgrow="ALWAYS" styleClass="modern-list-view" />
 
                             <VBox spacing="10.0" alignment="CENTER">
-                                <Button fx:id="moveUpButton" text="▲" styleClass="icon-button" />
-                                <Button fx:id="moveDownButton" text="▼" styleClass="icon-button" />
+                                <Button fx:id="moveUpButton" text="▲" styleClass="icon-button">
+                                    <tooltip><Tooltip text="Move selected topic up" /></tooltip>
+                                </Button>
+                                <Button fx:id="moveDownButton" text="▼" styleClass="icon-button">
+                                    <tooltip><Tooltip text="Move selected topic down" /></tooltip>
+                                </Button>
                             </VBox>
                         </HBox>
                     </VBox>
@@ -82,8 +87,12 @@
                         <Label text="Spacer" styleClass="form-label" visible="false" />
 
                         <VBox spacing="15.0" alignment="CENTER" VBox.vgrow="ALWAYS">
-                            <Button fx:id="excludeButton" text="Hide ➔" minWidth="95.0" prefWidth="95.0" styleClass="button-secondary"/>
-                            <Button fx:id="includeButton" text="⬅ Show" minWidth="95.0" prefWidth="95.0" styleClass="button-secondary"/>
+                            <Button fx:id="excludeButton" text="Hide ➔" minWidth="95.0" prefWidth="95.0" styleClass="button-secondary">
+                                <tooltip><Tooltip text="Exclude this topic from suggestions" /></tooltip>
+                            </Button>
+                            <Button fx:id="includeButton" text="⬅ Show" minWidth="95.0" prefWidth="95.0" styleClass="button-secondary">
+                                <tooltip><Tooltip text="Include this topic in suggestions" /></tooltip>
+                            </Button>
                         </VBox>
                     </VBox>
 
@@ -99,8 +108,12 @@
 
             <HBox alignment="CENTER_RIGHT" spacing="15.0">
                 <Label fx:id="responseLabel" styleClass="response-label" />
-                <Button fx:id="cancelButton" text="Cancel" styleClass="button-secondary" cancelButton="true" />
-                <Button fx:id="saveButton" text="Save Changes" styleClass="button-primary" defaultButton="true" />
+                <Button fx:id="cancelButton" text="Cancel" styleClass="button-secondary" cancelButton="true">
+                    <tooltip><Tooltip text="Cancel changes" /></tooltip>
+                </Button>
+                <Button fx:id="saveButton" text="Save Changes" styleClass="button-primary" defaultButton="true">
+                    <tooltip><Tooltip text="Save your changes" /></tooltip>
+                </Button>
             </HBox>
 
         </VBox>
