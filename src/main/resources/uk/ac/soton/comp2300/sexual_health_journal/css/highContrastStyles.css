@@ -621,12 +621,12 @@
 
 .chart-vertical-grid-lines {
     -fx-stroke: #CCCCCC;
-    -fx-stroke-dash-array: 0; /* Solid lines for better visibility */
+
 }
 
 .chart-horizontal-grid-lines {
     -fx-stroke: #CCCCCC;
-    -fx-stroke-dash-array: 0;
+
 }
 
 .chart-vertical-zero-line,
