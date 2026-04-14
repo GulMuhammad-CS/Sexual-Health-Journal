@@ -56,19 +56,21 @@ public class UserQueries {
             }
 
             if (newUserID == -1) throw new SQLException("Failed to create user ID.");
+
             SecretKey userKey = Encryption.generateKey(password, newSalt);
             byte[] encryptedRelStatus = null;
             if (relationshipStatus != null) {
                 encryptedRelStatus = Encryption.encrypt(userKey, relationshipStatus);
-            } else{
+            } else {
                 encryptedRelStatus = null;
             }
             byte[] encryptedGenderId = null;
             if (genderIdentity != null) {
                 encryptedGenderId = Encryption.encrypt(userKey, genderIdentity);
-            } else{
+            } else {
                 encryptedGenderId = null;
             }
+
             String updateSQL = "UPDATE Users SET RelationshipStatus = ?, GenderIdentity = ? WHERE UserID = ?";
             try (PreparedStatement updateStmt = connection.prepareStatement(updateSQL)) {
                 if (encryptedRelStatus != null) {
@@ -85,6 +87,7 @@ public class UserQueries {
                 updateStmt.setInt(3, newUserID);
                 updateStmt.executeUpdate();
             }
+
             String insertPrefSql = "INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour, TopicRanking) VALUES (?, ?, ?, ?, ?, ?)";
             try (PreparedStatement prefStmt = connection.prepareStatement(insertPrefSql)) {
                 prefStmt.setInt(1, newUserID);

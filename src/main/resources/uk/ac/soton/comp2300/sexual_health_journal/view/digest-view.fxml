@@ -61,6 +61,19 @@
                       styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS" maxWidth="Infinity" />
          </VBox>
 
+         <VBox alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card"
+               VBox.vgrow="ALWAYS" fillWidth="true" fx:id="partnerSection" visible="false" managed="false">
+            <padding>
+               <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+            </padding>
+            <Label styleClass="h2" text="Conversation starters with your partner:" />
+            <TextArea fx:id="digestBox3" editable="false" focusTraversable="false"
+                      prefHeight="200.0"
+                      promptText="Partner conversation starters loading..."
+                      style="-fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; -fx-font-size: 16px;"
+                      styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS" maxWidth="Infinity" />
+         </VBox>
+
          <VBox fx:id="StatsSection" alignment="TOP_LEFT" maxWidth="800.0" styleClass="content-card" VBox.vgrow="ALWAYS" fillWidth="true" spacing="8.0">
             <padding>
                <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
