@@ -10,6 +10,8 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.UserQueries;
 import javax.crypto.SecretKey;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class LoginController extends BaseController {
@@ -50,11 +52,24 @@ public class LoginController extends BaseController {
             this.app.setCurrentUser(user);
             this.app.setSecretKey(secretKey);
 
-            // Check if the user has any journals. If not, consider them a first-time user and show the tutorial.
             JournalQueries journalQueries = new JournalQueries(this.database);
-            List<JournalEntry> userJournals = journalQueries.getAllEntries(user.getUserID());
+            List<JournalEntry> initialJournals = journalQueries.getAllEntries(user.getUserID());
+            boolean hasExistingJournals = (initialJournals != null && !initialJournals.isEmpty());
             
-            if (userJournals == null || userJournals.isEmpty()) {
+            // Perform auto-deletion of old journals if they have opted in
+            if (user.getPreferences().isJournalDeletion()) {
+                try {
+                    String cutoffDate = LocalDate.now().minusDays(90).format(DateTimeFormatter.ISO_LOCAL_DATE);
+                    journalQueries.deleteOldEntries(user.getUserID(), cutoffDate);
+                    System.out.println("Auto-deleted entries older than 90 days during login.");
+                } catch (Exception e) {
+                    System.err.println("Failed to perform auto-deletion during login: " + e.getMessage());
+                }
+            }
+
+            // If they didn't have journals when logging in, redirect to tutorial.
+            // If they did have journals (even if they just got deleted), go to the home page.
+            if (!hasExistingJournals) {
                 this.app.switchToTutorialView();
             } else {
                 this.app.switchToHome();
