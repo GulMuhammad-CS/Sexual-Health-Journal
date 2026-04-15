@@ -30,6 +30,7 @@
             </VBox>
       <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
          <children>
+                  <Button fx:id="editButton" mnemonicParsing="false" text="Edit" />
                   <Button fx:id="previousButton" mnemonicParsing="false" text="Prev." />
                   <Button fx:id="nextButton" mnemonicParsing="false" text="Next" />
                   <Button fx:id="delButton" mnemonicParsing="false" text="Delete" />

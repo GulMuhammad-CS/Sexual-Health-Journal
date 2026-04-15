@@ -8,6 +8,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 import java.util.Comparator;
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
@@ -19,6 +20,7 @@ public class PreviousIndividualController extends BaseController {
     @FXML private Label titleLabel;
     @FXML private Button nextButton;
     @FXML private Button previousButton;
+    @FXML private Button editButton;
     @FXML private Button delButton;
     @FXML private Slider moodSlider;
     @FXML private Label mainTopicText;
@@ -27,10 +29,17 @@ public class PreviousIndividualController extends BaseController {
     public void attachEvents() {
         // Button event handling
         previousButton.setOnAction(event -> goToPrevious());
+        editButton.setOnAction(event->editJournal());
         nextButton.setOnAction(event -> goToNext());
         delButton.setOnAction(event -> onDelete());
     }
-
+    private void editJournal(){
+        try {
+            app.switchToEditJournal(this.journalEntry.getContent(app.getSecretKey()),this.journalEntry.getMood());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
     // This function switches to the next journal entry
     private JournalEntry getNextJournalEntry(int index) {
         List<JournalEntry> journals = app.getPreviousJournals();
@@ -60,6 +69,12 @@ public class PreviousIndividualController extends BaseController {
             } catch (Exception e) {
                 app.switchToHome();
                 System.out.println("Error");
+            }
+            System.out.println(!this.journalEntry.getDate().equals(LocalDate.now()));
+            System.out.println(this.journalEntry.getDate());
+            System.out.println(LocalDate.now());
+            if (!this.journalEntry.getDate().equals(LocalDate.now().toString())) {
+                editButton.setVisible(false);
             }
             titleLabel.setText(this.journalEntry.getDate());
             moodSlider.setValue(this.journalEntry.getMood());

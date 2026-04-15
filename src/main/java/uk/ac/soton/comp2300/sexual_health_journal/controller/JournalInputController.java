@@ -33,7 +33,7 @@ public class JournalInputController extends BaseController {
     @FXML private Button submitButton;
     @FXML private Button cancelButton;
     @FXML private Slider moodSlider;
-
+    private boolean EditOverride=false;
     // Constants to validate journal length requirements
     private static final int CONTENT_MIN_LENGTH = 10;
     private static final int CONTENT_MAX_LENGTH = 5000;
@@ -45,6 +45,7 @@ public class JournalInputController extends BaseController {
     private int mood;
 
     public void attachEvents() {
+        this.EditOverride=false;
         initialiseFormatting();
         bindResponseLabelVisibility();
 
@@ -76,6 +77,16 @@ public class JournalInputController extends BaseController {
         return Arrays.stream(topic.name().split("_"))
                 .map(word -> word.charAt(0) + word.substring(1).toLowerCase())
                 .collect(Collectors.joining(" "));
+    }public void importEditJournal(String journal, int existingMood) {
+        this.attachEvents();
+        this.EditOverride = true;
+        journalBox.disableProperty().unbind();
+        journalBox.setDisable(false);
+        contentArea.setDisable(false);
+        this.contentArea.setText(journal);
+        this.mood = existingMood;
+        moodSlider.setValue(existingMood);
+        moodSlider.setDisable(false);
     }
     public void initialiseFormatting() { //Done to make the text go over multiple lines
         String day = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
@@ -83,7 +94,7 @@ public class JournalInputController extends BaseController {
         journalPrompt.setText("My Sexual Health Reflection for " + day);
         journalBox.disableProperty().bind(journalWritten);
         try {
-            if (new JournalQueries(database).journalEntryForDate(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE))) {
+            if (new JournalQueries(database).journalEntryForDate(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE))&& (!this.EditOverride)) {
                 journalWritten.set(true);
                 headerLabel.setText("You have already journaled today!");
                 journalPrompt.setText("Well done! Feel free to check out your previous journal entries.");
@@ -173,6 +184,12 @@ public class JournalInputController extends BaseController {
         try {
             List<String> topics = new ArrayList<>();
             // Executes Journal Save Query
+            if(this.EditOverride){
+                this.EditOverride=false;
+                JournalQueries jq=new JournalQueries(database);
+                System.out.println("attempting to delete previous today's journal");
+                jq.removeJournalEntry(app.getCurrentUser().getUserID(),LocalDate.now().format(DateTimeFormatter.ISO_DATE));
+            }
             JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey(), mood);
 
             if (app.getCurrentUser().getPreferences().isJournalProcessing()){

@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import uk.ac.soton.comp2300.sexual_health_journal.controller.DetailedReadingController;
+import uk.ac.soton.comp2300.sexual_health_journal.controller.JournalInputController;
 import uk.ac.soton.comp2300.sexual_health_journal.controller.PreviousIndividualController;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
@@ -190,6 +191,12 @@ public class App extends Application {
         ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
         PreviousIndividualController c = (PreviousIndividualController) view.getController();
         c.setJournalEntry(this.getPreviousJournals().get(index), index);
+    }public void switchToEditJournal(String journal, int mood){
+        loadBaseLayout();
+        JournalInputView view= new JournalInputView(this);
+        ((BorderPane) baseLayout.getCenter()).setCenter(view.getRoot());
+        JournalInputController c = (JournalInputController) view.getController();
+        c.importEditJournal(journal, mood);
     }
 
     public void resetLogins() {
