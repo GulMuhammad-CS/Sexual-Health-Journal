@@ -9,10 +9,29 @@ public class User {
     private String saltHash;
     private String sex;
     private Preferences preferences;
-//    private boolean generalTerms;
-//    private boolean journalProcessing;
-//    private boolean journalDeletion;
+    private byte[] relationshipStatus;
+    private byte[] genderIdentity;
 
+    public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences, byte[] relationshipStatus,  byte[] genderIdentity) {
+        this.userID = userID;
+        this.userName = userName;
+        this.hash = hash;
+        this.saltHash = saltHash;
+        this.preferences = preferences;
+        this.sex=sex;
+        this.relationshipStatus=relationshipStatus;
+        this.genderIdentity=genderIdentity;
+    }
+
+    public User(int userID, String userName, String hash, String saltHash, String sex, byte[] relationshipStatus, byte[] genderIdentity) {
+        this.userID = userID;
+        this.userName = userName;
+        this.hash = hash;
+        this.saltHash = saltHash;
+        this.sex=sex;
+        this.relationshipStatus=relationshipStatus;
+        this.genderIdentity=genderIdentity;
+    }
     public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences) {
         this.userID = userID;
         this.userName = userName;
@@ -50,6 +69,8 @@ public class User {
     }
     public Preferences getPreferences() {return preferences;}
     public String getSex() {return sex;}
+    public byte[] getRelationshipStatus() {return relationshipStatus;}
+    public byte[] getGenderIdentity() {return genderIdentity;}
     public void setCurrentUserName(String currentUserName) {
         User.currentUserName = currentUserName;
     }
@@ -64,6 +85,8 @@ public class User {
     }
     public void setPreferences(Preferences preferences) {this.preferences = preferences;}
     public void setSex (String sex) {this.sex=sex;}
+    public void setRelationshipStatus(byte[] relationshipStatus) {this.relationshipStatus=relationshipStatus;}
+    public void setGenderIdentity(byte[] genderIdentity) {this.genderIdentity=genderIdentity;}
     @Override
     public String toString() {
         return "User{"+

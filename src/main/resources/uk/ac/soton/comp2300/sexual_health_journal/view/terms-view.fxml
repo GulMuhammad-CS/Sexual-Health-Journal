@@ -49,7 +49,7 @@
       </ScrollPane>
    </center>
    <bottom>
-      <VBox spacing="20.0" style="-fx-background-color: -fx-color-bg-panel; -fx-border-color: -fx-color-med; -fx-border-width: 1px 0 0 0;" BorderPane.alignment="CENTER">
+      <VBox spacing="20.0" styleClass="terms-footer-panel" BorderPane.alignment="CENTER">
          <padding>
             <Insets bottom="20.0" left="25.0" right="25.0" top="20.0" />
          </padding>

@@ -18,16 +18,16 @@
     public class backdateUser {
         protected Database database;
         private JournalProcessor jp;
-        private Preferences preferences = new Preferences(-1, true, true, false);
+        private Preferences preferences = new Preferences(-1, true, true, true ,false, null);
         private BooleanProperty acceptedTerms = new SimpleBooleanProperty(false);
         public User createNewUser() {
             UserQueries uq = new UserQueries(this.database);
             this.preferences.generalTermsProperty().set(this.acceptedTerms.get());
 
             try {
-                String name="johns";
+                String name="Pat";
                 String sex="Female";
-                uq.registerUser(name, "password", sex, this.preferences); //username will have to change as database is updated (due to no two users having the same name)
+                uq.registerUser(name, "password", sex, null,  null,this.preferences); //username will have to change as database is updated (due to no two users having the same name)
                 return this.database.getUser(name);
             } catch (Exception e) {
                 throw new RuntimeException("Problem adding to database, try changing the username"+e);

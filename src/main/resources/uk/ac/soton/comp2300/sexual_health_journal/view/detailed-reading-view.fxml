@@ -239,7 +239,11 @@
                                             -fx-background-color: secondary;
                                             -fx-border-color: -fx-color-bg-panel;
                                             -fx-font-size: 11.5px;
-                                            -fx-cursor: hand;" />
+                                            -fx-cursor: hand;">
+                                        <tooltip>
+                                            <Tooltip text="Dismiss this reading if it is not relevant to you" />
+                                        </tooltip>
+                                    </Button>
                                 </children>
                             </HBox>
 

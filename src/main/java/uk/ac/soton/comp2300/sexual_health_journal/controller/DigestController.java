@@ -14,6 +14,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 
 import java.util.List;
 
@@ -24,6 +25,8 @@ public class DigestController extends BaseController {
     private TextArea digestBox1;
     @FXML
     private TextArea digestBox2;
+    @FXML
+    private TextArea digestBox3;
     @FXML
     private Button copyButton;
     @FXML
@@ -42,6 +45,8 @@ public class DigestController extends BaseController {
     private VBox Graph2;
     @FXML
     private VBox doctorSection;
+    @FXML
+    private VBox partnerSection;
     @FXML private PieChart pieChart;
 
     @Override
@@ -58,8 +63,13 @@ public class DigestController extends BaseController {
                 titleLabel.setText("You have opted out of processing");
                 digestBox1.setText("Unfortunately due to your account settings, we are unable to provide key themes from your entries");
                 digestBox2.setVisible(false);
+                if (digestBox3 != null) digestBox3.setVisible(false);
                 copyButton.setDisable(true);
                 doctorSection.setVisible(false);
+                if (partnerSection != null) {
+                    partnerSection.setVisible(false);
+                    partnerSection.setManaged(false);
+                }
                 StatsSection.setVisible(false);
                 Graph1.setVisible(false);
                 Graph2.setVisible(false);
@@ -67,7 +77,12 @@ public class DigestController extends BaseController {
                 titleLabel.setText("No journal entries yet");
                 digestBox1.setText("You haven't written any journal entries yet. Start journaling to see your monthly digest!");
                 digestBox2.setVisible(false);
+                if (digestBox3 != null) digestBox3.setVisible(false);
                 doctorSection.setVisible(false);
+                if (partnerSection != null) {
+                    partnerSection.setVisible(false);
+                    partnerSection.setManaged(false);
+                }
                 copyButton.setDisable(true);
                 StatsSection.setVisible(false);
                 Graph1.setVisible(false);
@@ -79,18 +94,40 @@ public class DigestController extends BaseController {
                 System.out.println(d.getMonthlyAnalysis());
                 StatsSection.setVisible(true);
                 doctorSection.setVisible(true);
+
+                String relStatus = "";
+                if (user.getRelationshipStatus() != null) {
+                    relStatus = Encryption.decrypt(app.getSecretKey(), user.getRelationshipStatus());
+                }
+
+                if (partnerSection != null && "In a Relationship".equals(relStatus) && messages.size() > 2 && messages.get(2) != null && !messages.get(2).isEmpty()) {
+                    partnerSection.setVisible(true);
+                    partnerSection.setManaged(true);
+                    digestBox3.setVisible(true);
+                    String digest3Text = "";
+                    for (String item : messages.get(2)) {
+                        if (item != null && !item.isBlank()) {
+                            digest3Text += "• " + item + "\n";
+                        }
+                    }
+                    digestBox3.setText(digest3Text);
+                } else if (partnerSection != null) {
+                    partnerSection.setVisible(false);
+                    partnerSection.setManaged(false);
+                }
+
                 Graph1.setVisible(true);
                 Graph2.setVisible(true);
                 digestBox2.setVisible(true);
                 String digest1Text = "", digest2Text = "";
                 for (String item : messages.get(0)) {
                     if (item != null && !item.isBlank()) {
-                        digest1Text += "•" + item + "\n";
+                        digest1Text += "• " + item + "\n";
                     }
                 }
                 for (String item : messages.get(1)) {
                     if (item != null && !item.isBlank()) {
-                        digest2Text += "•" + item + "\n";
+                        digest2Text += "• " + item + "\n";
                     }
                 }
                 digestBox1.setText(digest1Text);

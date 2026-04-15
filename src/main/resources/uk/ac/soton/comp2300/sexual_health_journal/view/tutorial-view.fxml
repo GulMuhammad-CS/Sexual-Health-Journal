@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -27,7 +28,9 @@
    <HBox alignment="CENTER" spacing="15.0" VBox.vgrow="ALWAYS">
 
       <Button fx:id="prevButton" mnemonicParsing="false" text="‹"
-              styleClass="carousel-arrow"/>
+              styleClass="carousel-arrow">
+          <tooltip><Tooltip text="View previous tutorial slide" /></tooltip>
+      </Button>
 
       <StackPane HBox.hgrow="ALWAYS">
          <VBox fx:id="tutorialCard" alignment="TOP_CENTER" spacing="15.0"
@@ -59,13 +62,17 @@
                <Label fx:id="stepIndicatorLabel" text="1 / 5"
                       styleClass="page-indicator" />
                <Button fx:id="finishButton" mnemonicParsing="false" text="Get Started"
-                       styleClass="button-primary" visible="false" managed="false"/>
+                       styleClass="button-primary" visible="false" managed="false">
+                   <tooltip><Tooltip text="Finish the tutorial and go to home page" /></tooltip>
+               </Button>
             </HBox>
          </VBox>
       </StackPane>
 
       <Button fx:id="nextButton" mnemonicParsing="false" text="›"
-              styleClass="carousel-arrow"/>
+              styleClass="carousel-arrow">
+          <tooltip><Tooltip text="View next tutorial slide" /></tooltip>
+      </Button>
 
    </HBox>
 
