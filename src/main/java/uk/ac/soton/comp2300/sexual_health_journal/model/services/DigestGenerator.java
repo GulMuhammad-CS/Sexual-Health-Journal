@@ -28,7 +28,7 @@ public class DigestGenerator {
     }
 
     private @NonNull List<Map<String, TopicAnalysis>> getFromDB() {
-        LocalDate oneMonthAgo = LocalDate.now().minusMonths(1);
+        LocalDate oneMonthAgo = LocalDate.now().minusDays(30);
         List<JournalEntry> jList = app.getPreviousJournals();
 
         List<Map<String, TopicAnalysis>> returnList = new ArrayList<>();
@@ -36,7 +36,10 @@ public class DigestGenerator {
             LocalDate entryDate = LocalDate.parse(entry.getDate());
             if (entryDate.isAfter(oneMonthAgo)) {
                 try {
-                    returnList.add(entry.getAnalysisMap(app.getSecretKey()));
+                    Map<String, TopicAnalysis> map = entry.getAnalysisMap(app.getSecretKey());
+                    if (map != null) {
+                        returnList.add(map);
+                    }
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
@@ -69,7 +72,9 @@ public class DigestGenerator {
     public XYChart.Series<String, Number> getChart() {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Daily Mood");
-
+        if (app.getCurrentUser() == null) {
+            return series;
+        }
         try {
             JournalQueries queries = new JournalQueries(database);
             Map<String, Integer> moodPairs = queries.getMoodPairs(app.getCurrentUser().getUserID());
@@ -140,6 +145,9 @@ public class DigestGenerator {
         List<JournalEntry> lastTen = allEntries.subList(Math.max(0, allEntries.size() - 10), allEntries.size());
 
         Map<String, Integer> frequencyMap = new HashMap<>();
+        if (app.getCurrentUser() == null) {
+            return FXCollections.observableArrayList();
+        }
         for (JournalEntry entry : lastTen) {
             try {
                 Map<String, TopicAnalysis> analysis = entry.getAnalysisMap(app.getSecretKey());
