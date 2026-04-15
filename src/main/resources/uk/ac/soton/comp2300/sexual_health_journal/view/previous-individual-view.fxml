@@ -31,6 +31,9 @@
             </VBox>
       <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
          <children>
+                  <Button fx:id="editButton" mnemonicParsing="false" text="Edit">
+                      <tooltip><Tooltip text="Edit today's journal entry"/></tooltip>
+                  </Button>
                   <Button fx:id="previousButton" mnemonicParsing="false" text="Prev.">
                       <tooltip><Tooltip text="View your previous journal entry" /></tooltip>
                   </Button>
