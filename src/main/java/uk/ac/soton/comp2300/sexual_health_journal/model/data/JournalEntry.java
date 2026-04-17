@@ -1,15 +1,5 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 
-
-// journalID primary key
-// userID integer
-// Date String
-// Content byte[]
-// Topics byte[]
-
-// Temporary solution:
-// processingData Map<String, TopicAnalysis>
-
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.AnalysisConverter;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
@@ -17,8 +7,6 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 import javax.crypto.SecretKey;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class JournalEntry {
     private int journalID;
@@ -30,8 +18,7 @@ public class JournalEntry {
     private int mood;
     //transient variable to ensure only the correct variable is directly saved
     private transient Map<String, TopicAnalysis> analysisMap;
-    // TODO: Currently has unencrypted processing data - figure out how to store this!
-    private Map<String, TopicAnalysis> processingData;
+    //private Map<String, TopicAnalysis> processingData;
 
     public JournalEntry (int userID, String date, String contents, List<String> topics, SecretKey key) throws Exception {
         this.userID = userID;
@@ -65,7 +52,6 @@ public class JournalEntry {
         this.mood = mood;
     }
 
-
     public int getJournalID() {return this.journalID;}
     public int getUserID() {return userID;}
     public String getDate() {return date;}
@@ -96,8 +82,8 @@ public class JournalEntry {
     }
     public byte[] getencAnalysis() {return encAnalysis;}
     public int getMood() {return this.mood;}
-    public void setJournalID(int jid) {this.journalID = journalID;}
-    public void setUserID(int uid) {this.userID = userID;}
+    public void setJournalID(int jid) {this.journalID = jid;}
+    public void setUserID(int uid) {this.userID = uid;}
     public void setDate(String d) {this.date = d;}
     public void updateContents(String contents, SecretKey key) throws Exception {
         this.encContents = Encryption.encrypt(key,contents);
@@ -113,8 +99,4 @@ public class JournalEntry {
     public void updateTopics(String topics, SecretKey key) throws Exception {
         this.encTopics = Encryption.encrypt(key,topics);
     }
-
-//    public void updateProcessingData(Map<String, TopicAnalysis> data) {
-//        this.processingData = data;
-//    }
 }

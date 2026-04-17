@@ -13,6 +13,7 @@ public class TopicRanking {
         this.excludedTopics = new ArrayList<>();
     }
 
+    // Stores manual topic rankings or exclusions
     public TopicRanking(List<String> rankedTopics, List<String> excludedTopics) {
         this.rankedTopics = rankedTopics != null ? rankedTopics : new ArrayList<>();
         this.excludedTopics = excludedTopics != null ? excludedTopics : new ArrayList<>();

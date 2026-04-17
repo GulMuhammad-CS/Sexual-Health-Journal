@@ -1,6 +1,7 @@
 package uk.ac.soton.comp2300.sexual_health_journal.model.data;
 
 public class User {
+    // User attributes
     public static String currentUserName=null;
     public static int currentUserID=0;
     private int userID;
@@ -12,6 +13,7 @@ public class User {
     private byte[] relationshipStatus;
     private byte[] genderIdentity;
 
+    // Multiple constructors to preserve tests that don't require extra fields
     public User(int userID, String userName, String hash, String saltHash, String sex,Preferences preferences, byte[] relationshipStatus,  byte[] genderIdentity) {
         this.userID = userID;
         this.userName = userName;

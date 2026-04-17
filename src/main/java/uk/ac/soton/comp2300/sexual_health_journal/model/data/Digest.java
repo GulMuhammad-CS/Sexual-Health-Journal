@@ -4,13 +4,10 @@ import javafx.collections.ObservableList;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import uk.ac.soton.comp2300.sexual_health_journal.App;
-import uk.ac.soton.comp2300.sexual_health_journal.model.services.DigestGenerator;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 import javax.crypto.SecretKey;
-import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
