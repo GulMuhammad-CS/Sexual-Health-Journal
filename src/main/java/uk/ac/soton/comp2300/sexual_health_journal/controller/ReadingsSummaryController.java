@@ -119,7 +119,6 @@ public class ReadingsSummaryController extends BaseController {
 
         } else { // for the opt-out users
 
-
             List<List<String>> ranking = resolveOptOutRanking();
             List<String> rankedTopics  = ranking.get(0);
             List<String> excludedTopics = ranking.get(1);
@@ -275,8 +274,7 @@ public class ReadingsSummaryController extends BaseController {
             return sortedTopics;
     }
 
-    // ── Carousel Navigation ──
-
+    //  Carousel Navigation
     private void showPrevious() {
         if (!resources.isEmpty()) {
             currentIndex = (currentIndex - 1 + resources.size()) % resources.size();
@@ -368,6 +366,4 @@ public class ReadingsSummaryController extends BaseController {
             ctrl.attachEvents();              // now populate() sees it
         }
     }
-
-
 }

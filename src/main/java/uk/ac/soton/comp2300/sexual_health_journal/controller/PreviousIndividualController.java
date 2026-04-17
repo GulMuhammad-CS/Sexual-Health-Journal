@@ -6,7 +6,6 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
-import java.util.Comparator;
 import java.util.List;
 import java.time.LocalDate;
 import java.util.Map;
@@ -29,15 +28,18 @@ public class PreviousIndividualController extends BaseController {
     public void attachEvents() {
         // Button event handling
         previousButton.setOnAction(event -> goToPrevious());
-        editButton.setOnAction(event->editJournal());
+        editButton.setOnAction(event -> editJournal());
         nextButton.setOnAction(event -> goToNext());
         delButton.setOnAction(event -> onDelete());
     }
+
+    // Allows the user to edit a journal
     private void editJournal(){
         try {
             app.switchToEditJournal(this.journalEntry.getContent(app.getSecretKey()),this.journalEntry.getMood());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("System Error: Error when trying to edit journals.");
+            e.printStackTrace();
         }
     }
     // This function switches to the next journal entry
@@ -70,15 +72,18 @@ public class PreviousIndividualController extends BaseController {
                 app.switchToHome();
                 System.out.println("Error");
             }
-            System.out.println(!this.journalEntry.getDate().equals(LocalDate.now()));
-            System.out.println(this.journalEntry.getDate());
-            System.out.println(LocalDate.now());
+
+            // Only today's journal is editable
             if (!this.journalEntry.getDate().equals(LocalDate.now().toString())) {
                 editButton.setVisible(false);
             }
+
+            // Populates journal information
             titleLabel.setText(this.journalEntry.getDate());
             moodSlider.setValue(this.journalEntry.getMood());
-            Map<String, TopicAnalysis> analysisMap=this.journalEntry.getAnalysisMap(app.getSecretKey());
+            Map<String, TopicAnalysis> analysisMap = this.journalEntry.getAnalysisMap(app.getSecretKey());
+
+            // Finds main topic discussed in journal (if applicable)
             String mainTopic = analysisMap.entrySet().stream()
                     .filter(entry -> !entry.getKey().equals("General"))
                     .max((entry1, entry2) -> {
@@ -99,10 +104,11 @@ public class PreviousIndividualController extends BaseController {
                     })
                     .map(Map.Entry::getKey)
                     .orElse("General");
+
+            // Displays main topic if opted-in
             if(app.getCurrentUser().getPreferences().isJournalProcessing()){
                 mainTopicText.setText("Today's Core Theme: " + mainTopic);
             }
-
 
             JournalEntry previous = this.getPreviousJournalEntry(this.currentIndex);
             previousButton.setVisible(previous != null);
@@ -129,7 +135,6 @@ public class PreviousIndividualController extends BaseController {
     }
 
     // Attempts to delete the current journal entry
-    // TODO: More robust error handling - use responseLabel to display errors to user
     private void deleteEntry() {
         JournalQueries jq = new JournalQueries(this.database);
         try {
@@ -137,7 +142,7 @@ public class PreviousIndividualController extends BaseController {
             jq.removeJournalEntry(app.getCurrentUser().getUserID(),this.journalEntry.getDate());
             app.switchToPreviousOverview(); // Switch AFTER deletion
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
     }
 

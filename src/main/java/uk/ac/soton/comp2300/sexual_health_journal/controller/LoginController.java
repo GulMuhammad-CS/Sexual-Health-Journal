@@ -22,10 +22,6 @@ public class LoginController extends BaseController {
     @FXML private Button clearButton;
     @FXML private Button registerButton;
 
-
-    public LoginController() {
-    }
-
     @Override
     public void attachEvents() {
         bindResponseLabelVisibility();
@@ -46,6 +42,7 @@ public class LoginController extends BaseController {
             displayError("Please fill in all fields");
             return;
         }
+
         try {
             UserQueries userQueries = new UserQueries(this.database);
             SecretKey secretKey = userQueries.verifyLogin(username, password);
@@ -55,7 +52,6 @@ public class LoginController extends BaseController {
 
             boolean isHighContrast = user.getPreferences().isHighContrastColour();
             this.app.updateTheme(isHighContrast);
-
 
             JournalQueries journalQueries = new JournalQueries(this.database);
             List<JournalEntry> initialJournals = journalQueries.getAllEntries(user.getUserID());

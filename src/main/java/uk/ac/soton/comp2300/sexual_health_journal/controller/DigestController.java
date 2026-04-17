@@ -145,7 +145,6 @@ public class DigestController extends BaseController {
         }
     }
 
-
 //      These are currently commented out as I don't think I should include emotional topics in an email to doctor even if it's important
 //
 // / if (digestBox2.getText().contains("You have mentioned that you are having troubles with your current contraception, you may want to speak to a doctor about alternatives")) {

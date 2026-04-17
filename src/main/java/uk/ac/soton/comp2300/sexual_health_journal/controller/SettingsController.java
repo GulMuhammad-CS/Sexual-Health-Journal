@@ -39,12 +39,10 @@ public class SettingsController extends BaseController {
     public void attachEvents() {
         bindResponseLabelVisibility();
 
-        // TODO: populate settings page based on *current* user preferences (from the DB).
-
         // Populate lists within UI - likely to occur within setupCurrentSettings once setup
         populateTopics();
         populateRelationshipStatus();
-        populateGender(); // Changed method name
+        populateGender();
         setupCurrentSettings();
         // Bind visibility of manual topic selection to AI processing opt-out
         manualTopicSection.visibleProperty().bind(processingCheck.selectedProperty().not());
@@ -73,7 +71,6 @@ public class SettingsController extends BaseController {
     }
     
     private void onSave() {
-        // TODO: implement functionality to delete journals older than 90 days - on LOGIN!
         try {
             boolean isHighContrast = highContrastCheck.isSelected();
             app.updateTheme(isHighContrast);
@@ -88,7 +85,7 @@ public class SettingsController extends BaseController {
                         "Disable AI Processing?",
                         "Are you sure you want to disable AI processing? This will permanently delete your journal analysis data."
                 );
-                if (!confirmed) return; // Abort the save entirely if the user cancels
+                if (!confirmed) return; // Stop the save entirely if the user cancels
 
                 try {
                     JournalQueries journalQueries = new JournalQueries(database);
@@ -100,7 +97,7 @@ public class SettingsController extends BaseController {
 
             String jsonString = null;
             byte[] encTopicRanking = null;
-            // Only serialize manual topic rankings if the user has opted out of AI processing
+            // Only serialise manual topic rankings if the user has opted out of AI processing
             if (!isProcessing) {
 
                 // Convert UI strings back to ENUM names for storage
@@ -230,7 +227,7 @@ public class SettingsController extends BaseController {
             }
         } catch(Exception e) {
             displayError("Failed to load settings: " + e.getMessage());
-            e.printStackTrace(); // Good for debugging in the console
+            e.printStackTrace();
         }
     }
 
