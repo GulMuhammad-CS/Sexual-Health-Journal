@@ -24,7 +24,7 @@ public class seedDatabase {
         seedResources();
     }
 
-    // Adding Topics From JoutnalTopic Enum
+    // Adding Topics From JournalTopic Enum
     private void seedTopics() throws SQLException {
         List<String> topics = List.of(
                 "Physical Health", // prioritise
