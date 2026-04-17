@@ -27,7 +27,7 @@
             try {
                 String name="Pat";
                 String sex="Female";
-                uq.registerUser(name, "Password1!", sex, null,  null,this.preferences); //username will have to change as database is updated (due to no two users having the same name)
+                uq.registerUser(name, "password", sex, null,  null,this.preferences); //username will have to change as database is updated (due to no two users having the same name)
                 return this.database.getUser(name);
             } catch (Exception e) {
                 throw new RuntimeException("Problem adding to database, try changing the username"+e);

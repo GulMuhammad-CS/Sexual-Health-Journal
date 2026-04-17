@@ -5,7 +5,9 @@ import uk.ac.soton.comp2300.sexual_health_journal.App;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
+import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.TopicAnalysis;
 
 import javax.crypto.SecretKey;
 import java.io.File;
@@ -19,36 +21,31 @@ import static org.junit.jupiter.api.Assertions.*;
 public class DigestTest {
 
     private static Database db;
+    private static JournalQueries jq;
     private static SecretKey testKey;
     private static int testUserID;
     private static JournalProcessor jp;
     private static final String TEST_DB_PATH = "test_digest_junit.db";
-    private static final String TEST_PASSWORD = "testPassword123";
+    private static final String TEST_PASSWORD = "pass";
 
-    // ========================================================================
-    // STUB
-    // ========================================================================
-
-    /** Minimal App subclass that feeds controlled data to DigestGenerator */
     private static class StubApp extends App {
         private final List<JournalEntry> entries;
         private final SecretKey key;
         private final Database database;
+        private final User user;
 
-        StubApp(List<JournalEntry> entries, SecretKey key, Database database) {
+        StubApp(List<JournalEntry> entries, SecretKey key, Database database, User user) {
             this.entries  = entries;
             this.key      = key;
             this.database = database;
+            this.user     = user;
         }
 
         @Override public List<JournalEntry> getPreviousJournals() { return entries; }
-        @Override public SecretKey          getSecretKey()        { return key; }
-        @Override public Database           getDatabase()         { return database; }
+        @Override public SecretKey getSecretKey() { return key; }
+        @Override public Database getDatabase() { return database; }
+        @Override public User getCurrentUser() { return user; }
     }
-
-    // ========================================================================
-    // SETUP / TEARDOWN
-    // ========================================================================
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -57,6 +54,7 @@ public class DigestTest {
 
         db = new Database(TEST_DB_PATH);
         db.createDatabase();
+        jq = new JournalQueries(db);
         jp = new JournalProcessor();
 
         String salt = Encryption.generateSalt();
@@ -65,11 +63,12 @@ public class DigestTest {
 
         db.executeUpdate("INSERT INTO Users (UserName, Hash, SaltHash, Sex) VALUES (?, ?, ?, ?)",
                 "digestTestUser", hash, salt, "Female");
-        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion, HighContrastColour) VALUES (?, ?, ?, ?, ?)",
-                1, true, true, false, false);
 
         User user = db.getUser("digestTestUser");
         testUserID = user.getUserID();
+
+        db.executeUpdate("INSERT INTO Preferences (UserID, GeneralTerms, JournalProcessing, JournalDeletion) VALUES (?, ?, ?, ?)",
+                testUserID, true, true, false);
     }
 
     @AfterAll
@@ -78,31 +77,19 @@ public class DigestTest {
         if (testDbFile.exists()) testDbFile.delete();
     }
 
-    // ========================================================================
-    // HELPERS
-    // ========================================================================
-
-    /** Creates and processes a JournalEntry the same way backdateUser does */
     private JournalEntry processedEntry(String content, int daysAgo) throws Exception {
         String date = LocalDate.now().minusDays(daysAgo).format(DateTimeFormatter.ISO_LOCAL_DATE);
         JournalEntry entry = new JournalEntry(testUserID, date, content, null, testKey);
         jp.processJournalEntry(entry, testKey);
+        jq.saveEntry(entry);
         return entry;
     }
 
-    /**
-     * Builds a StubApp backed by the given entries, then runs
-     * DigestGenerator.generateDigest() so every Digest under test is produced
-     * by the real production pipeline.
-     */
-    private Digest digestFrom(List<JournalEntry> entries) {
-        DigestGenerator generator = new DigestGenerator(new StubApp(entries, testKey, db));
+    private Digest digestFrom(List<JournalEntry> entries) throws Exception {
+        User user = db.getUser("digestTestUser");
+        DigestGenerator generator = new DigestGenerator(new StubApp(entries, testKey, db, user));
         return generator.generateDigest();
     }
-
-    // ========================================================================
-    // getMostFrequent TESTS
-    // ========================================================================
 
     @Test
     @Order(1)
@@ -121,7 +108,7 @@ public class DigestTest {
     @Test
     @Order(2)
     @DisplayName("getMostFrequent returns null for empty entry list")
-    void testGetMostFrequentEmptyEntries() {
+    void testGetMostFrequentEmptyEntries() throws Exception {
         Digest d = digestFrom(new ArrayList<>());
         assertNull(d.getMostFrequent());
     }
@@ -156,13 +143,9 @@ public class DigestTest {
         assertEquals(maxFreq, analysis.get(mostFrequent).getFrequency());
     }
 
-    // ========================================================================
-    // getMostNegative TESTS
-    // ========================================================================
-
     @Test
     @Order(5)
-    @DisplayName("getMostNegative result  has the lowest average sentiment in the map")
+    @DisplayName("getMostNegative result has the lowest average sentiment in the map")
     void testGetMostNegativeHasLowestSentiment() throws Exception {
         List<JournalEntry> entries = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
@@ -187,7 +170,7 @@ public class DigestTest {
     @Test
     @Order(6)
     @DisplayName("getMostNegative returns null for empty entry list")
-    void testGetMostNegativeEmptyEntries() {
+    void testGetMostNegativeEmptyEntries() throws Exception {
         Digest d = digestFrom(new ArrayList<>());
         assertNull(d.getMostNegative());
     }
@@ -210,13 +193,9 @@ public class DigestTest {
         }
     }
 
-    // ========================================================================
-    // getLeastFrequent TESTS
-    // ========================================================================
-
     @Test
     @Order(8)
-    @DisplayName("getLeastFrequent result  has the lowest non-zero frequency in the map")
+    @DisplayName("getLeastFrequent result has the lowest non-zero frequency in the map")
     void testGetLeastFrequentHasLowestFrequency() throws Exception {
         List<JournalEntry> entries = new ArrayList<>();
         for (int i = 1; i <= 6; i++) {
@@ -239,7 +218,7 @@ public class DigestTest {
     @Test
     @Order(9)
     @DisplayName("getLeastFrequent returns null for empty entry list")
-    void testGetLeastFrequentEmptyEntries() {
+    void testGetLeastFrequentEmptyEntries() throws Exception {
         Digest d = digestFrom(new ArrayList<>());
         assertNull(d.getLeastFrequent());
     }
@@ -254,10 +233,6 @@ public class DigestTest {
         Digest d = digestFrom(entries);
         assertNull(d.getLeastFrequent());
     }
-
-    // ========================================================================
-    // getLongestTime TESTS
-    // ========================================================================
 
     @Test
     @Order(11)
@@ -277,7 +252,7 @@ public class DigestTest {
     @Test
     @Order(12)
     @DisplayName("getLongestTime returns null for empty entry list")
-    void testGetLongestTimeEmptyList() {
+    void testGetLongestTimeEmptyList() throws Exception {
         Digest d = digestFrom(new ArrayList<>());
         assertNull(d.getLongestTime(new ArrayList<>(), testKey));
     }
@@ -314,10 +289,6 @@ public class DigestTest {
         assertNotNull(result);
         assertTrue(withAnalysis.getAnalysisMap(testKey).containsKey(result));
     }
-
-    // ========================================================================
-    // getMonthlyAnalysis TESTS
-    // ========================================================================
 
     @Test
     @Order(15)
@@ -387,10 +358,6 @@ public class DigestTest {
                 "Entries older than one month should be excluded from the digest");
     }
 
-    // ========================================================================
-    // getMessages TESTS  (DigestGenerator.generateMessages branches)
-    // ========================================================================
-
     @Test
     @Order(19)
     @DisplayName("getMessages always returns exactly 2 lists")
@@ -419,7 +386,7 @@ public class DigestTest {
     @Test
     @Order(21)
     @DisplayName("getMessages first list contains fallback message when no entries are present")
-    void testGetMessagesThemesFallbackWhenEmpty() {
+    void testGetMessagesThemesFallbackWhenEmpty() throws Exception {
         Digest d = digestFrom(new ArrayList<>());
         List<String> themes = d.getMessages().get(0);
         assertFalse(themes.isEmpty());
