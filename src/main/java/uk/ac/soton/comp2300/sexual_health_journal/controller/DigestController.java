@@ -19,34 +19,20 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.services.Encryption;
 import java.util.List;
 
 public class DigestController extends BaseController {
-    @FXML
-    private Label titleLabel;
-    @FXML
-    private TextArea digestBox1;
-    @FXML
-    private TextArea digestBox2;
-    @FXML
-    private TextArea digestBox3;
-    @FXML
-    private Button copyButton;
-    @FXML
-    private Label MostWrapped;
-    @FXML
-    private Label SadWrapped;
-    @FXML
-    private Label LongestWrapped;
-    @FXML
-    private VBox StatsSection;
-    @FXML
-    private LineChart<String, Number> lineChart;
-    @FXML
-    private VBox Graph1;
-    @FXML
-    private VBox Graph2;
-    @FXML
-    private VBox doctorSection;
-    @FXML
-    private VBox partnerSection;
+    @FXML private Label titleLabel;
+    @FXML private TextArea digestBox1;
+    @FXML private TextArea digestBox2;
+    @FXML private TextArea digestBox3;
+    @FXML private Button copyButton;
+    @FXML private Label MostWrapped;
+    @FXML private Label SadWrapped;
+    @FXML private Label LongestWrapped;
+    @FXML private VBox StatsSection;
+    @FXML private LineChart<String, Number> lineChart;
+    @FXML private VBox Graph1;
+    @FXML private VBox Graph2;
+    @FXML private VBox doctorSection;
+    @FXML private VBox partnerSection;
     @FXML private PieChart pieChart;
 
     @Override

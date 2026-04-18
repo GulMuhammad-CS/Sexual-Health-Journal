@@ -141,13 +141,6 @@ public class seedDatabase {
                 "NEUTRAL"
         );
 
-
-
-
-
-
-
-
         // ── Pregnancy & Fertility ── PRIORITISED
 
         resourceQueries.addResource( // NEUTRAL, MALE
