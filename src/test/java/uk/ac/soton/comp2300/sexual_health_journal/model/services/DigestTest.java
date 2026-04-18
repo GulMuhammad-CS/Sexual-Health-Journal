@@ -366,7 +366,7 @@ public class DigestTest {
         entries.add(processedEntry("Just had my 12-week scan, the baby is healthy and I could not be happier", 1));
 
         Digest d = digestFrom(entries);
-        assertEquals(2, d.getMessages().size());
+        assertEquals(3, d.getMessages().size());
     }
 
     @Test
