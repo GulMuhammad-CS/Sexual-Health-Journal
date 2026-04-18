@@ -26,39 +26,24 @@
             </padding>
 
             <children>
-
-                <!-- Title Banner -->
                 <VBox alignment="CENTER" spacing="4.0" styleClass="title-banner">
                     <children>
                         <Label text="Suggested Reading" styleClass="h1" />
                         <Label fx:id="subtitleLabel"
                                text="Explore resources across a range of health topics"
                                styleClass="subtitle-label" />
-                        <!--
-                            Shown only for opted-in users. Populated by the controller
-                            with the user's top journal topics, e.g.:
-                            "Based on your journals: Contraception · Emotional Wellbeing · Physical Health"
-                        -->
                         <Label fx:id="topicsContextLabel"
                                styleClass="topics-context-label"
                                wrapText="true" managed="false" visible="false" />
                     </children>
                 </VBox>
-
-                <!-- Spacer -->
                 <Region prefHeight="10.0" />
-
-                <!-- Carousel Row -->
                 <HBox alignment="CENTER" spacing="20.0">
                     <children>
-
-                        <!-- Left Arrow -->
                         <Button fx:id="prevButton" mnemonicParsing="false" text="‹"
                                 styleClass="carousel-arrow">
                             <tooltip><Tooltip text="View previous reading" /></tooltip>
                         </Button>
-
-                        <!-- Card Container -->
                         <StackPane HBox.hgrow="ALWAYS" maxWidth="480.0">
                             <children>
                                 <VBox fx:id="readingCard" alignment="TOP_LEFT" spacing="10.0"
@@ -67,8 +52,6 @@
                                         <Insets bottom="18.0" left="24.0" right="24.0" top="18.0" />
                                     </padding>
                                     <children>
-
-                                        <!-- Personalised badge, hidden for opted-out users -->
                                         <HBox fx:id="personalisedBadge" alignment="CENTER_LEFT"
                                               spacing="6.0" managed="false" visible="false">
                                             <children>
@@ -77,22 +60,13 @@
                                                        styleClass="personalised-badge" />
                                             </children>
                                         </HBox>
-
-                                        <!-- Reading Title -->
                                         <Label fx:id="readingTitleLabel" text="Reading Title"
                                                styleClass="h2" wrapText="true" maxWidth="400.0" />
-
-                                        <!-- Divider under title -->
                                         <Separator styleClass="card-separator" />
-
-                                        <!-- Reading Description -->
                                         <Label fx:id="readingDescriptionLabel"
                                                text="A brief description of this reading will appear here."
                                                wrapText="true" maxWidth="400.0"
                                                styleClass="card-description" />
-
-                                        <!-- Footer row: page indicator left, action button right -->
-                                        <!-- Footer row: page indicator left, action button right -->
                                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
                                             <children>
                                                 <Label fx:id="pageIndicatorLabel" text="1 / 1"
@@ -119,8 +93,6 @@
 
                     </children>
                 </HBox>
-
-                <!-- Dismiss button — muted, below card -->
                 <HBox alignment="CENTER">
                     <children>
                         <Button fx:id="dismissButton" mnemonicParsing="false"
@@ -137,7 +109,6 @@
                     </children>
                 </HBox>
 
-                <!-- AI Disclaimer — shown only for opted-in users with loaded resources -->
                 <Label fx:id="aiDisclaimerLabel"
                        text="⚠ Journal Processing uses AI and can make mistakes."
                        styleClass="subtitle-label"
@@ -145,7 +116,6 @@
                        alignment="CENTER"
                        maxWidth="Infinity"
                        managed="false" visible="false" />
-
             </children>
         </VBox>
     </children>

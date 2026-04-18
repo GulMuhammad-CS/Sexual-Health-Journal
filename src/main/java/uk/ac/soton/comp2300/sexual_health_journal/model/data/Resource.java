@@ -8,7 +8,6 @@ public class Resource {
     private String image;
     private String scenarioInfo;
     private String url;
-    // New
     private String recommendedSex;
     private String resourceSentiment;
 

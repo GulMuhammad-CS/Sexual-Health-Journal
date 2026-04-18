@@ -11,6 +11,7 @@ public class Preferences {
     private BooleanProperty highContrastColour;
     private byte[] topicRanking;
 
+    // Varying preference constructors to preserve tests that don't require extra fields
     public Preferences(int userID, boolean generalTerms, boolean journalProcessing, boolean journalDeletion,  boolean highContrastColour) {
         this.userID = userID;
         this.generalTerms = new SimpleBooleanProperty(generalTerms);
@@ -37,6 +38,7 @@ public class Preferences {
         this.topicRanking = topicRanking;
     }
 
+    // Setters and getters
     public int getUserID() {
         return userID;
     }
@@ -71,6 +73,7 @@ public class Preferences {
     public byte[] getTopicRanking() {return topicRanking;}
     public void setTopicRanking(byte[] topicRanking) {this.topicRanking = topicRanking;}
 
+    // Useful for debugging
     @Override
     public String toString() {
         return "Preferences{id=" + userID + ", generalTerms=" + generalTerms +", journalProcessing="+journalProcessing+", journalDeletion="+journalDeletion+'}';

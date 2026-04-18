@@ -42,8 +42,6 @@
 
             <Label fx:id="featureTitleLabel" text="Feature Title"
                    styleClass="h2" wrapText="true" alignment="CENTER" textAlignment="CENTER" />
-
-            <!-- Using a StackPane or VBox wrapper to allow image to scale dynamically while preserving aspect ratio -->
             <VBox alignment="CENTER" VBox.vgrow="ALWAYS" minHeight="0">
                 <ImageView fx:id="featureImageView"
                            preserveRatio="true" />

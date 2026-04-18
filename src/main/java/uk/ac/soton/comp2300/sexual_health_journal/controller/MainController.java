@@ -36,6 +36,7 @@ public class MainController extends BaseController {
         }
     }
 
+    // Double checks user wants to log out before completing log out action.
     private void onLogOut() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Log Out");

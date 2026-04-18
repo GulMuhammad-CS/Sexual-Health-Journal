@@ -1,8 +1,6 @@
 package uk.ac.soton.comp2300.sexual_health_journal;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
@@ -16,7 +14,6 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -232,6 +229,5 @@ public class App extends Application {
         this.currentUser = null;
         this.secretKey = null;
         this.dismissedResourceIds.clear();
-
     }
 }

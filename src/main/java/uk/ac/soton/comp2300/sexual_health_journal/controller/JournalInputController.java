@@ -4,7 +4,6 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.text.Text;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.Digest;
 import uk.ac.soton.comp2300.sexual_health_journal.model.data.JournalEntry;
@@ -38,7 +37,7 @@ public class JournalInputController extends BaseController {
     private static final int CONTENT_MIN_LENGTH = 10;
     private static final int CONTENT_MAX_LENGTH = 5000;
 
-    SafetyNet safetyNet=new  SafetyNet();
+    SafetyNet safetyNet = new SafetyNet();
 
     private final SimpleBooleanProperty journalWritten = new SimpleBooleanProperty(false);
 
@@ -65,6 +64,7 @@ public class JournalInputController extends BaseController {
         submitButton.disableProperty().bind(contentArea.textProperty().isEmpty());
         cancelButton.setOnAction(e -> onCancel());
     }
+
     private String getCustomPrompt(){
         DigestGenerator dg=new DigestGenerator(app);
         Digest d=dg.generateDigest();
@@ -72,12 +72,16 @@ public class JournalInputController extends BaseController {
             return ("It appears you've not talked about "+d.getLeastFrequent()+" in a while, why not expand on it?");
         }
         return "Capture your thoughts, feelings, and experiences.";
-    }private String getRandomTopic() {
+    }
+
+    private String getRandomTopic() {
         JournalTopic topic = JournalTopic.values()[new Random().nextInt(JournalTopic.values().length)];
         return Arrays.stream(topic.name().split("_"))
                 .map(word -> word.charAt(0) + word.substring(1).toLowerCase())
                 .collect(Collectors.joining(" "));
-    }public void importEditJournal(String journal, int existingMood) {
+    }
+
+    public void importEditJournal(String journal, int existingMood) {
         this.attachEvents();
         this.EditOverride = true;
         journalBox.disableProperty().unbind();
@@ -88,7 +92,8 @@ public class JournalInputController extends BaseController {
         moodSlider.setValue(existingMood);
         moodSlider.setDisable(false);
     }
-    public void initialiseFormatting() { //Done to make the text go over multiple lines
+
+    public void initialiseFormatting() { // Done to make the text go over multiple lines
         String day = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         headerLabel.setText("Write " + day + "'s journal entry...");
         journalPrompt.setText("My Sexual Health Reflection for " + day);
@@ -98,10 +103,10 @@ public class JournalInputController extends BaseController {
                 journalWritten.set(true);
                 headerLabel.setText("You have already journaled today!");
                 journalPrompt.setText("Well done! Feel free to check out your previous journal entries.");
-            }else if(app.getCurrentUser().getPreferences().isJournalProcessing()){
+            } else if (app.getCurrentUser().getPreferences().isJournalProcessing()) {
                 journalPrompt.setText(getCustomPrompt());
-            }else if(Math.random()<0.2){
-                journalPrompt.setText("One important topic regarding sexual health is "+getRandomTopic()+" consider talking about it");
+            } else if (Math.random()<0.2) {
+                journalPrompt.setText("One topic we think is important to sexual health is " + getRandomTopic() + ". Try talking about it if you think it applies to you.");
             }
         } catch (Exception e) {
             displayError("Internal error. Try reloading this page.");
@@ -174,7 +179,6 @@ public class JournalInputController extends BaseController {
             }
             return;
         }
-
 
         saveJournalEntry(content);
     }

@@ -49,15 +49,15 @@ public class PreviousOverviewController extends BaseController {
                     setGraphic(viewButton);
                 }
             }
-        }); //This establishes the table holding that holds all buttons corresponding to existing entries
+        }); // This establishes the table holding that holds all buttons corresponding to existing entries
     }
 
-    // TODO: moving journal query inside this function, with bespoke error handling
+    // TODO: moving journal query inside this function, with proper error handling
     private void loadJournalData() {
         List<JournalEntry> journals = app.getPreviousJournals();
         Collections.reverse(journals);
         ObservableList<JournalEntry> data = FXCollections.observableArrayList(journals);
-        journalTable.setItems(data); //This populates the table
+        journalTable.setItems(data); // This populates the table
     }
 
     // This procedurally sets the functions or the buttons made to be switchToReadPreviousJournal

@@ -55,8 +55,7 @@ public class DetailedReadingController extends BaseController {
         populate();
     }
 
-    // ── Populates all UI fields from the injected Resource ──────────────────
-
+    // Populates all UI fields from the injected Resource
     private void populate() {
         // Title
         titleLabel.setText(resource.getresourceTitle());
