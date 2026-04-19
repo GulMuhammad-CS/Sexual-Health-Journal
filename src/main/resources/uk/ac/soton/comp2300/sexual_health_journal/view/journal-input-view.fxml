@@ -17,7 +17,7 @@
         <padding>
             <Insets bottom="25" left="25" right="25" top="25" />
         </padding>
-      <Label text="How are We Feeling Today?">
+      <Label text="Reflect on your mood today before you start writing.">
          <font>
             <Font size="15.0" />
          </font>

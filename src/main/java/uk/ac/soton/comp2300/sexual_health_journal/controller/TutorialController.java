@@ -73,22 +73,28 @@ public class TutorialController extends BaseController {
             "Based on what you write about, we curate tailored resources for you. If you write about physical health, you might see resources on STI symptoms. If you opt-out of AI, you can manually select which topics you want to read about in your Settings.",
             "tutorial_readings.png"
         ));
+
+        tutorialPages.add(new TutorialPage(
+                "Detailed Reading Info",
+                "When you click on a reading, you can read a summary of a verified and reliable source that has been curated for you. To read more, you can click on the link provided for the resource as you scroll down.",
+                "tutorial_detailed_reading.png"
+        ));
         
         tutorialPages.add(new TutorialPage(
             "Your Monthly Digest", 
-            "Review your monthly trends on the 'Digest' page. We provide a summary of your mood, frequently mentioned topics, and pointers to bring up with your healthcare professional.",
+            "Review your monthly trends on the 'Digest' page. For example, we provide a summary of your mood, frequently mentioned topics, and pointers to bring up with your healthcare professional.",
             "tutorial_digest.png"
         ));
         
         tutorialPages.add(new TutorialPage(
             "Review Past Entries", 
-            "Visit the 'Previous Entries' tab to look back at your history. You can view all past journals, edit today's journal so far, see the core topic discussed on those days, and delete any entries you no longer wish to keep.",
+            "Visit the 'Previous Entries' tab to look back at your history. You can view all past journals, edit today's journal so far as the day progresses, see the core topic discussed on those days, and delete any entries you no longer wish to keep.",
             "tutorial_history.png"
         ));
 
         tutorialPages.add(new TutorialPage(
             "Privacy & Settings", 
-            "You are in control. Visit 'Settings' to toggle AI processing, manage manual topic rankings, update accessibility preferences, and configure auto-deletion of old journals.", 
+            "You have control over your experience. Visit 'Settings' to toggle AI processing, manage manual topic rankings, update accessibility preferences, and configure auto-deletion of old journals.",
             "tutorial_settings.png"
         ));
 
