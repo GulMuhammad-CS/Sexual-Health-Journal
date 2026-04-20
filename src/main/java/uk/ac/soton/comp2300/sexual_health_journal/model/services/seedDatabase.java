@@ -181,7 +181,7 @@ public class seedDatabase {
                 List.of("Pregnancy & Fertility"),
                 "Abuse During Pregnancy",
                 "Learn about the different forms of abuse that can take place during pregnancy",
-                "If you're experiencing abuse during pregnancy — whether physical, emotional, financial, sexual, or psychological — it's important to know it is never your fault and help is available. Abuse during pregnancy can affect both your own wellbeing and your baby's development, increasing the risk of premature birth and affecting your baby's emotional development, so seeking support is important for both of you. You can speak confidentially to your midwife, GP, or health visitor without fear of judgement, call the Scottish Domestic Abuse and Forced Marriage Helpline (which won't appear on your phone bill), or dial 999 if you feel in immediate danger. If you're at risk, your local authority is also obligated to provide safe housing for you and your baby. If you have experienced or are under pressure regarding FGM, speak to your midwife who can ensure you receive the right care and keep your daughter safe — FGM is illegal in the UK.",
+                "If you're experiencing abuse during pregnancy - whether physical, emotional, financial, sexual, or psychological — it's important to know it is never your fault and help is available. Abuse during pregnancy can affect both your own wellbeing and your baby's development, increasing the risk of premature birth and affecting your baby's emotional development, so seeking support is important for both of you. You can speak confidentially to your midwife, GP, or health visitor without fear of judgement, call the Scottish Domestic Abuse and Forced Marriage Helpline (which won't appear on your phone bill), or dial 999 if you feel in immediate danger. If you're at risk, your local authority is also obligated to provide safe housing for you and your baby. If you have experienced or are under pressure regarding FGM, speak to your midwife who can ensure you receive the right care and keep your daughter safe — FGM is illegal in the UK.",
                 "nhsinform.png",
                 "",
                 "https://www.nhsinform.scot/ready-steady-baby/pregnancy/relationships-and-wellbeing-in-pregnancy/violence-and-abuse-in-pregnancy/",
@@ -320,8 +320,8 @@ public class seedDatabase {
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Medical Maintenance"),
                 "Sexual Health Checkup Guide",
-                "A guide ot visiting a sexual health clinic",
-                "Fetched: Visiting a sexual health clinicVisiting a sexual health clinic is straightforward, confidential, and nothing to feel embarrassed about — staff are there to help without judgement, anyone can attend regardless of age or gender, and you don't even have to give your real name. As well as STI testing and treatment, clinics can offer free condoms, contraception advice, pregnancy testing, PEP for HIV, and help after sexual assault. You'll be asked some questions about your sexual history and may have a urine sample, blood test, or swab taken depending on what you need testing for, and some results and treatments are available on the same day. If you test positive, the clinic can also notify past partners anonymously on your behalf, and if you can't make it to a clinic, your GP, a pharmacy, or the National Sexual Health Helpline on 0300 123 7123 can also offer support and advice.",
+                "A guide to visiting a sexual health clinic",
+                "Visiting a sexual health clinic is straightforward, confidential, and nothing to feel embarrassed about — staff are there to help without judgement, anyone can attend regardless of age or gender, and you don't even have to give your real name. As well as STI testing and treatment, clinics can offer free condoms, contraception advice, pregnancy testing, PEP for HIV, and help after sexual assault. You'll be asked some questions about your sexual history and may have a urine sample, blood test, or swab taken depending on what you need testing for, and some results and treatments are available on the same day. If you test positive, the clinic can also notify past partners anonymously on your behalf, and if you can't make it to a clinic, your GP, a pharmacy, or the National Sexual Health Helpline on 0300 123 7123 can also offer support and advice.",
                 "nhs.png",
                 "",
                 "https://www.nhs.uk/live-well/sexual-health/visiting-an-sti-clinic/",
@@ -330,7 +330,7 @@ public class seedDatabase {
         );
     }
 
-    public static void main(String [] args) throws SQLException {
+    public static void makingDatabase() throws SQLException {
         Database db = new Database("journal_db.db");
         db.createDatabase();
         db.clearDatabase();
