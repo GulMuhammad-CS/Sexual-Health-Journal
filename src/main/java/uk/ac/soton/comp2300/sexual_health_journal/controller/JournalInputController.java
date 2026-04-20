@@ -44,7 +44,6 @@ public class JournalInputController extends BaseController {
     private int mood;
 
     public void attachEvents() {
-        this.EditOverride=false;
         initialiseFormatting();
         bindResponseLabelVisibility();
 
@@ -70,6 +69,8 @@ public class JournalInputController extends BaseController {
         Digest d=dg.generateDigest();
         if(Math.random()<0.4&&d.getLeastFrequent()!=null){
             return ("It appears you've not talked about "+d.getLeastFrequent()+" in a while, why not expand on it?");
+        }if(this.EditOverride){
+            return ("Edit your journal to try and talk about what's happend since writing.");
         }
         return "Capture your thoughts, feelings, and experiences.";
     }
@@ -91,6 +92,9 @@ public class JournalInputController extends BaseController {
         this.mood = existingMood;
         moodSlider.setValue(existingMood);
         moodSlider.setDisable(false);
+        headerLabel.setText("Feel like there's something you missed?");
+        journalPrompt.setText(getCustomPrompt());
+
     }
 
     public void initialiseFormatting() { // Done to make the text go over multiple lines
@@ -191,7 +195,6 @@ public class JournalInputController extends BaseController {
             if(this.EditOverride){
                 this.EditOverride=false;
                 JournalQueries jq=new JournalQueries(database);
-                System.out.println("attempting to delete previous today's journal");
                 jq.removeJournalEntry(app.getCurrentUser().getUserID(),LocalDate.now().format(DateTimeFormatter.ISO_DATE));
             }
             JournalEntry journal = new JournalEntry(app.getCurrentUser().getUserID(), LocalDate.now().format(DateTimeFormatter.ISO_DATE), content, topics, app.getSecretKey(), mood);

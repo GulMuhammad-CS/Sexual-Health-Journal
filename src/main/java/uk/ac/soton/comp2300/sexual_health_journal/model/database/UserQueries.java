@@ -118,7 +118,7 @@ public class UserQueries {
 
         User user = database.getUser(username);
         if (user == null) {
-            throw new Exception("User not found");
+            throw new Exception("Incorrect username or password");
         }
 
         String query_hash = Encryption.hashPassword(password, user.getSaltHash());
@@ -127,6 +127,6 @@ public class UserQueries {
         if (db_hash.equals(query_hash)) {
             return Encryption.generateKey(password, user.getSaltHash());
         }
-        throw new Exception("Invalid password");
+        throw new Exception("Incorrect username or password ");
     }
 }
