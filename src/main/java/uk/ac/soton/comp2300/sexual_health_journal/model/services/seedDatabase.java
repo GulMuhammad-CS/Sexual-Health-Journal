@@ -120,7 +120,7 @@ public class seedDatabase {
         resourceQueries.addResource(  // NEGATIVE, FEMALE
                 List.of("Contraception"),
                 "Emergency Contraception",
-                "A guide on the emergency pill",
+                "A guide to the emergency pill",
                 "If you've had unprotected sex or think your contraception may have failed, act as quickly as possible — the sooner you use emergency contraception, the more effective it is. Your most effective option is the copper IUD, which can be fitted up to 5 days (120 hours) after sex by a nurse or doctor at a sexual health clinic or GP surgery, and can then be kept in as your regular contraception. If you'd prefer the emergency pill, levonorgestrel (e.g. Levonelle) must be taken within 3 days (72 hours), while ulipristal acetate (e.g. ellaOne) can be taken up to 5 days after sex — both are available free from sexual health clinics, most GP surgeries, and some pharmacies, or can be bought at most pharmacies.",
                 "nhs.png",
                 "",
@@ -132,7 +132,7 @@ public class seedDatabase {
         resourceQueries.addResource(  // NEUTRAL, FEMALE
                 List.of("Contraception"),
                 "A Guide To The Pill",
-                "A guide on the combined pill",
+                "A guide to the combined pill",
                 "The combined pill is a highly effective daily contraceptive — over 99% effective when taken correctly — that works by using synthetic versions of oestrogen and progesterone to prevent ovulation. Take it at the same time every day, and after three weeks you can choose if and when to have a bleed, giving you greater control over your cycle. It offers added benefits like lighter periods and reduced acne, but be aware it does not protect against STIs, and carries a small increased risk of thrombosis and breast cancer — though it may lower your risk of womb and ovarian cancer. There are several brands available containing different hormone levels, so if one doesn't suit you, it's worth trying another.",
                 "sh24.png",
                 "",
@@ -262,7 +262,7 @@ public class seedDatabase {
                 List.of("Relationship Dynamics"),
                 "Healthy Relationships",
                 "What makes a relationship healthy and how to recognise warning signs",
-                "A healthy relationship — whether romantic, a friendship, or family — should make you feel happy, respected, and free to be yourself, with good communication, mutual trust, and clear boundaries on both sides. Warning signs of an unhealthy relationship include being criticised, controlled, isolated from friends and family, pressured into sexual or dangerous activities, physically hurt, or having your phone and messages monitored. If something doesn't feel right, trust that instinct and try to speak to a trusted adult or friend — and if you're in immediate danger, call 999. If you're thinking about ending a relationship, plan what you want to say, choose a neutral public place, bring someone with you if possible, and let someone know where you're going beforehand. Support is available through Childline (free, 24/7) or by calling NHS 111 and selecting option 2 for urgent mental health support.",
+                "A healthy relationship - whether romantic, a friendship, or family — should make you feel happy, respected, and free to be yourself, with good communication, mutual trust, and clear boundaries on both sides. Warning signs of an unhealthy relationship include being criticised, controlled, isolated from friends and family, pressured into sexual or dangerous activities, physically hurt, or having your phone and messages monitored. If something doesn't feel right, trust that instinct and try to speak to a trusted adult or friend — and if you're in immediate danger, call 999. If you're thinking about ending a relationship, plan what you want to say, choose a neutral public place, bring someone with you if possible, and let someone know where you're going beforehand. Support is available through Childline (free, 24/7) or by calling NHS 111 and selecting option 2 for urgent mental health support.",
                 "barnardos.png",
                 "",
                 "https://www.barnardos.org.uk/get-support/support-for-young-people/mental-health/relationships/unhealthy-relationships",
@@ -276,9 +276,9 @@ public class seedDatabase {
 
         resourceQueries.addResource( // NEUTRAL, ALL
                 List.of("Dating & New Partners"),
-                "So You've Met someone new....",
+                "So You've Met Someone new....",
                 "Starting a new relationship can be exciting but also daunting - there's lots to figure out.",
-                "Starting a new relationship means accepting that there's no blueprint — communication is everything, and you both need to be clear about what the relationship means to each of you from the outset. Don't lose yourself in the process; your hobbies, friends, and interests are part of who you are, and one person cannot be responsible for all your happiness. Relationships in real life require far more effort than films and books suggest, and it's important to make sure your own needs are being met too — love isn't about constantly putting someone else's needs above your own. Trust through honesty and reliability is central to a healthy relationship, and if jealousy or controlling behaviour starts to emerge, it's important to talk to someone you trust about what's going on.",
+                "Starting a new relationship means accepting that there's no blueprint - communication is everything, and you both need to be clear about what the relationship means to each of you from the outset. Don't lose yourself in the process; your hobbies, friends, and interests are part of who you are, and one person cannot be responsible for all your happiness. Relationships in real life require far more effort than films and books suggest, and it's important to make sure your own needs are being met too — love isn't about constantly putting someone else's needs above your own. Trust through honesty and reliability is central to a healthy relationship, and if jealousy or controlling behaviour starts to emerge, it's important to talk to someone you trust about what's going on.",
                 "brook.png",
                 "",
                 "https://www.brook.org.uk/your-life/things-you-only-know-when-you-start-a-new-relationship/",
