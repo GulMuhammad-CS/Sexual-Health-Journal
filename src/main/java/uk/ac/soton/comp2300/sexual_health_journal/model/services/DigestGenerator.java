@@ -154,7 +154,12 @@ public class DigestGenerator {
         if (topTwo.size()==0){topTwo.add("We haven't been able to identify anything yet, please write more");}
         if (topTwo.size()==1){topTwo.add("");}
         if (monthlyPoll.containsKey("Pregnancy & Fertility")) { //Always mention pregnancy if it comes up
-            returnDoctor.add("You have mentioned your pregnancy, you should speak to your doctor about the next appropriate steps");
+            if(app.getCurrentUser().getSex()=="Female"){
+                returnDoctor.add("You have mentioned your pregnancy, you should speak to your doctor about the next appropriate steps");
+            }
+            else{
+                returnDoctor.add("You have talked about someone's pregnancy, make sure to take the appropriate steps to best position yourself");
+            }
         } if (monthlyPoll.containsKey("Physical Health") && monthlyPoll.get("Physical Health").getAverageSentiment() < -0.3) { //Mention health if discussed negatively
             returnDoctor.add("You have discussed physical symptoms in the journal previously, you should speak to a doctor at your nearest convenience");
         } if (monthlyPoll.containsKey("Contraception") && monthlyPoll.get("Contraception").getAverageSentiment() < -0.3) { // mention contraception if mentioned negatively
