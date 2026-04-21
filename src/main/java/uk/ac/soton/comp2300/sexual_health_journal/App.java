@@ -12,6 +12,7 @@ import uk.ac.soton.comp2300.sexual_health_journal.model.data.User;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.Database;
 import uk.ac.soton.comp2300.sexual_health_journal.model.database.JournalQueries;
 import uk.ac.soton.comp2300.sexual_health_journal.model.services.JournalProcessor;
+import uk.ac.soton.comp2300.sexual_health_journal.model.services.seedDatabase;
 import uk.ac.soton.comp2300.sexual_health_journal.view.*;
 import javax.crypto.SecretKey;
 import java.sql.SQLException;
@@ -48,7 +49,7 @@ public class App extends Application {
 
     // Initialises requirements to start application
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws SQLException {
         journalProcessor = new JournalProcessor();
         try {
             // Creates database
@@ -60,6 +61,8 @@ public class App extends Application {
         }
 
         // Sets initial scene
+        seedDatabase sd = new seedDatabase(database);
+        seedDatabase.makingDatabase();
         this.primaryStage = stage;
         this.scene = new Scene(new BorderPane(), 800, 600);
         primaryStage.setTitle("Sexual Health Journal");
